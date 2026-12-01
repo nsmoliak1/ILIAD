@@ -1,0 +1,16 @@
+{
+  "endpoint": "dili",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 20,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.803,
+    "sd": 0.013
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.894,
+    "sd": 0.003
+  }
+}

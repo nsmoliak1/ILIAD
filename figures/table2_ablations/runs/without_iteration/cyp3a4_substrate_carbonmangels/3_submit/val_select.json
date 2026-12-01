@@ -1,0 +1,44 @@
+{
+ "run_timestamp": "1001_1413",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "amine_ion",
+ "ranked": [
+  {
+   "hypothesis_id": "amine_ion",
+   "val_mean": 0.68,
+   "n_descriptors": 9,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "bulk_prod",
+   "val_mean": 0.674,
+   "n_descriptors": 7,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "bulk_split",
+   "val_mean": 0.673,
+   "n_descriptors": 9,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "softspot",
+   "val_mean": 0.668,
+   "n_descriptors": 12,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "arch",
+   "val_mean": 0.668,
+   "n_descriptors": 14,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "wide",
+   "val_mean": 0.666,
+   "n_descriptors": 20,
+   "card_order": 5
+  }
+ ]
+}

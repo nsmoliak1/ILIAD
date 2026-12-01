@@ -1,0 +1,214 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.803,
+   "sd": 0.00891,
+   "splits": [
+    0.819,
+    0.801,
+    0.795,
+    0.805,
+    0.795
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 0.28,
+  "descriptors": [
+   {
+    "descriptor": "(EState_VSA10 + EState_VSA11) / LabuteASA",
+    "beta_std": -0.239,
+    "se": 0.0249,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "FractionCSP3",
+    "beta_std": -0.287,
+    "se": 0.039,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "HeavyAtomCount",
+    "beta_std": 0.0557,
+    "se": 0.0627,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "MinPartialCharge",
+    "beta_std": 0.0466,
+    "se": 0.0147,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": -0.404,
+    "se": 0.0412,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Nitro_group",
+    "beta_std": 0.26,
+    "se": 0.0407,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticCarbocycles",
+    "beta_std": 0.882,
+    "se": 0.0364,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": 0.0319,
+    "se": 0.0654,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "indicator(Aldehyde) * max(10 - HeavyAtomCount, 0)",
+    "beta_std": 0.121,
+    "se": 0.0056,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Alkyl_halide)",
+    "beta_std": 0.441,
+    "se": 0.00738,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Alkyl_halide) * indicator(Tertiary_amine)",
+    "beta_std": -0.00714,
+    "se": 0.0106,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "indicator(Aniline)",
+    "beta_std": -0.101,
+    "se": 0.0196,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aniline) * NumAromaticRings",
+    "beta_std": -0.0184,
+    "se": 0.0362,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "indicator(Aniline) * indicator(Bicyclic_ring_system)",
+    "beta_std": 0.153,
+    "se": 0.0187,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aniline) * indicator(Methoxy_group)",
+    "beta_std": 0.0634,
+    "se": 0.025,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aromatic_amine)",
+    "beta_std": 0.309,
+    "se": 0.0255,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aromatic_nitro_group) - indicator(Aromatic_nitro_non-ortho)",
+    "beta_std": 0.0782,
+    "se": 0.0249,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aromatic_nitro_non-ortho)",
+    "beta_std": 0.376,
+    "se": 0.0137,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Azide) + indicator(Diazo_group)",
+    "beta_std": 0.501,
+    "se": 0.0334,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Azo_group)",
+    "beta_std": 0.0804,
+    "se": 0.00731,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Carboxylic_acid) + indicator(Ester) + indicator(Unbranched_alkane)",
+    "beta_std": -0.161,
+    "se": 0.0159,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Epoxide)",
+    "beta_std": 0.311,
+    "se": 0.0206,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Hydrazine) + indicator(Hydrazone)",
+    "beta_std": 0.131,
+    "se": 0.0106,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Hydroxamic_acid_or_N-oxide)",
+    "beta_std": 0.158,
+    "se": 0.0201,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Nitro_group) * (indicator(Furan_ring) + indicator(Thiophene_ring) + indicator(Imidazole_ring) + indicator(Thiazole_ring))",
+    "beta_std": 0.375,
+    "se": 0.0623,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Nitro_group) - indicator(Aromatic_nitro_group)",
+    "beta_std": 0.172,
+    "se": 0.0329,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Nitroso_group)",
+    "beta_std": 0.432,
+    "se": 0.00684,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Nitroso_group) * (1 - indicator(NumAromaticRings))",
+    "beta_std": 0.351,
+    "se": 0.0276,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(HeavyAtomCount - 30, 0)",
+    "beta_std": -0.223,
+    "se": 0.0409,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "n10FaRing + nG12FaRing",
+    "beta_std": 0.255,
+    "se": 0.0175,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.23,
+    "se": 0.0254,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAromAtom / HeavyAtomCount",
+    "beta_std": -0.409,
+    "se": 0.0468,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

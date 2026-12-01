@@ -1,0 +1,16 @@
+{
+  "endpoint": "vdss_lombardo",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 16,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.559,
+    "sd": 0.003
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.672,
+    "sd": 0.005
+  }
+}

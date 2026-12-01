@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets: only the README is tracked
+secrets/*
+!secrets/README.md
+
+# TDC downloads
+data/*
+!data/README.md
+
+# Descriptor cache (shipped empty)
+cache/*
+!cache/README.md
+
+# Your own runs
+runs/*
+!runs/README.md
+
+# Analysis tool output
+analysis/out/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/

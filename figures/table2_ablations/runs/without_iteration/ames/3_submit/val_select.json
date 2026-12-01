@@ -1,0 +1,38 @@
+{
+ "run_timestamp": "1001_1446",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "full_broad",
+ "ranked": [
+  {
+   "hypothesis_id": "full_broad",
+   "val_mean": 0.803,
+   "n_descriptors": 32,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "act_joint",
+   "val_mean": 0.787,
+   "n_descriptors": 22,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "flag_core",
+   "val_mean": 0.785,
+   "n_descriptors": 15,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "pi_size",
+   "val_mean": 0.78,
+   "n_descriptors": 18,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "count_elec",
+   "val_mean": 0.77,
+   "n_descriptors": 18,
+   "card_order": 1
+  }
+ ]
+}

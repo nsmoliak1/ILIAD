@@ -1,0 +1,16 @@
+{
+  "endpoint": "hia_hou",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 5,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.995,
+    "sd": 0.001
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.993,
+    "sd": 0.001
+  }
+}

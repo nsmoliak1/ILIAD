@@ -1,0 +1,142 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_Spearman": {
+   "mean": 0.635,
+   "sd": 0.0346,
+   "splits": [
+    0.592,
+    0.611,
+    0.671,
+    0.622,
+    0.681
+   ]
+  },
+  "error_by_target_quantile": {
+   "bin_edges": [
+    0.01,
+    0.24,
+    0.702,
+    1.51,
+    4.1,
+    700.0
+   ],
+   "mae": [
+    0.563,
+    0.627,
+    0.672,
+    1.36,
+    15.3
+   ],
+   "signed_residual": [
+    -0.549,
+    -0.564,
+    -0.338,
+    0.38,
+    14.8
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 0.044,
+  "descriptors": [
+   {
+    "descriptor": "ErG_D_Ac_mid",
+    "beta_std": 0.153,
+    "se": 0.0211,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_neg_Ar_far",
+    "beta_std": 0.00387,
+    "se": 0.0302,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "ErG_neg_Ar_mid",
+    "beta_std": -0.0933,
+    "se": 0.0192,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_neg_Ar_near",
+    "beta_std": -0.116,
+    "se": 0.0115,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_Ar_far",
+    "beta_std": 0.0726,
+    "se": 0.0114,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_Ar_mid",
+    "beta_std": 0.162,
+    "se": 0.0155,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_Ar_near",
+    "beta_std": 0.0859,
+    "se": 0.0101,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_Hf_far",
+    "beta_std": 0.00557,
+    "se": 0.0113,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "ErG_pos_Hf_mid",
+    "beta_std": -0.111,
+    "se": 0.0109,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_Hf_near",
+    "beta_std": 0.0684,
+    "se": 0.0155,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_neg_far",
+    "beta_std": -0.0174,
+    "se": 0.0214,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "ErG_pos_neg_mid",
+    "beta_std": -0.0405,
+    "se": 0.00997,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_neg_near",
+    "beta_std": -0.0346,
+    "se": 0.011,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": -0.00386,
+    "se": 0.0213,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": 0.168,
+    "se": 0.0532,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": -0.409,
+    "se": 0.0699,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

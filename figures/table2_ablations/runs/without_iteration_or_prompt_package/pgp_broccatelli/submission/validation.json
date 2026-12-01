@@ -1,0 +1,184 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.926,
+   "sd": 0.0109,
+   "splits": [
+    0.927,
+    0.914,
+    0.923,
+    0.919,
+    0.946
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 0.351,
+  "descriptors": [
+   {
+    "descriptor": "Amide",
+    "beta_std": -0.0676,
+    "se": 0.079,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "Aromatic_amine",
+    "beta_std": -0.0989,
+    "se": 0.0648,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Ether",
+    "beta_std": -0.802,
+    "se": 0.24,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "FractionCSP3",
+    "beta_std": 0.0552,
+    "se": 0.2,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "Halogen_any",
+    "beta_std": -0.711,
+    "se": 0.239,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Kappa2",
+    "beta_std": 3.23,
+    "se": 0.197,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MaxAbsPartialCharge",
+    "beta_std": 0.315,
+    "se": 0.0589,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Methoxy_group",
+    "beta_std": -0.239,
+    "se": 0.117,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 1.64,
+    "se": 0.258,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP_polar",
+    "beta_std": -1.54,
+    "se": 0.315,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": 0.309,
+    "se": 0.493,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NumAliphaticRings",
+    "beta_std": 0.596,
+    "se": 0.134,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticCarbocycles",
+    "beta_std": 0.411,
+    "se": 0.212,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticRings",
+    "beta_std": 0.605,
+    "se": 0.159,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHAcceptors",
+    "beta_std": 0.419,
+    "se": 0.339,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": -1.22,
+    "se": 0.207,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": -0.93,
+    "se": 0.0953,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA6",
+    "beta_std": -0.975,
+    "se": 0.112,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA7",
+    "beta_std": -0.686,
+    "se": 0.199,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SMR_VSA5",
+    "beta_std": 0.611,
+    "se": 0.153,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SMR_VSA7",
+    "beta_std": 1.44,
+    "se": 0.52,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SlogP_VSA5",
+    "beta_std": -0.811,
+    "se": 0.277,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SlogP_VSA6",
+    "beta_std": -1.23,
+    "se": 0.483,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": 0.673,
+    "se": 0.158,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Tertiary_amine",
+    "beta_std": -0.211,
+    "se": 0.257,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "nN",
+    "beta_std": -1.51,
+    "se": 0.307,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nO",
+    "beta_std": -2.32,
+    "se": 0.361,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

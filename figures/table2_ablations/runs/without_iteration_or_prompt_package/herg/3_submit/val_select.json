@@ -1,0 +1,92 @@
+{
+ "run_timestamp": "1001_1833",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "h05_physchem_extended",
+ "ranked": [
+  {
+   "hypothesis_id": "h05_physchem_extended",
+   "val_mean": 0.857,
+   "n_descriptors": 12,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "h12_lipo_polar_decomposition",
+   "val_mean": 0.846,
+   "n_descriptors": 10,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "h13_curated_union",
+   "val_mean": 0.846,
+   "n_descriptors": 20,
+   "card_order": 12
+  },
+  {
+   "hypothesis_id": "h14_broad_mixed",
+   "val_mean": 0.845,
+   "n_descriptors": 25,
+   "card_order": 13
+  },
+  {
+   "hypothesis_id": "h01_minimal_pharmacophore",
+   "val_mean": 0.843,
+   "n_descriptors": 5,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "h02_cation_aromatic",
+   "val_mean": 0.841,
+   "n_descriptors": 8,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "h03_erg_cation_aryl_distance",
+   "val_mean": 0.828,
+   "n_descriptors": 9,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "h11_chain_ring_split",
+   "val_mean": 0.827,
+   "n_descriptors": 10,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "h04_lipinski_only",
+   "val_mean": 0.825,
+   "n_descriptors": 6,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "h10_shape_topology",
+   "val_mean": 0.824,
+   "n_descriptors": 12,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "h07_slogp_vsa_profile",
+   "val_mean": 0.822,
+   "n_descriptors": 13,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "h06_fragment_scaffolds",
+   "val_mean": 0.817,
+   "n_descriptors": 13,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "h08_peoe_charge_surface",
+   "val_mean": 0.817,
+   "n_descriptors": 13,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "h09_estate_electronic",
+   "val_mean": 0.81,
+   "n_descriptors": 13,
+   "card_order": 8
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "run_timestamp": "1001_1419",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "fullADME",
+ "ranked": [
+  {
+   "hypothesis_id": "fullADME",
+   "val_mean": 0.715,
+   "n_descriptors": 19,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "firstpass",
+   "val_mean": 0.707,
+   "n_descriptors": 13,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "ro5gate",
+   "val_mean": 0.704,
+   "n_descriptors": 14,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "natprod",
+   "val_mean": 0.697,
+   "n_descriptors": 13,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "polarbulk",
+   "val_mean": 0.69,
+   "n_descriptors": 9,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "permcore",
+   "val_mean": 0.688,
+   "n_descriptors": 9,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "surffrac",
+   "val_mean": 0.672,
+   "n_descriptors": 12,
+   "card_order": 2
+  }
+ ]
+}

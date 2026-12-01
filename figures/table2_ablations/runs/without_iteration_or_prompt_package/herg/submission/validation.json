@@ -1,0 +1,94 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.857,
+   "sd": 0.0368,
+   "splits": [
+    0.796,
+    0.845,
+    0.907,
+    0.861,
+    0.876
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 1.05,
+  "descriptors": [
+   {
+    "descriptor": "FractionCSP3",
+    "beta_std": 0.753,
+    "se": 0.162,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.0821,
+    "se": 0.194,
+    "sign_splits": 2
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": 0.446,
+    "se": 0.309,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NumAliphaticRings",
+    "beta_std": 0.0857,
+    "se": 0.114,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NumAromaticRings",
+    "beta_std": 1.57,
+    "se": 0.225,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHAcceptors",
+    "beta_std": -0.108,
+    "se": 0.16,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": 0.0733,
+    "se": 0.141,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "NumHeteroatoms",
+    "beta_std": 0.132,
+    "se": 0.183,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": 0.38,
+    "se": 0.137,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": -0.821,
+    "se": 0.258,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAcid",
+    "beta_std": -0.849,
+    "se": 0.247,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nBase",
+    "beta_std": 0.29,
+    "se": 0.0447,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

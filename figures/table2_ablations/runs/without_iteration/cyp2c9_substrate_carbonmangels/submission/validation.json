@@ -1,0 +1,118 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUPRC": {
+   "mean": 0.371,
+   "sd": 0.0579,
+   "splits": [
+    0.416,
+    0.267,
+    0.408,
+    0.348,
+    0.416
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": -1.67,
+  "descriptors": [
+   {
+    "descriptor": "FractionCSP3",
+    "beta_std": -0.0666,
+    "se": 0.0214,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.127,
+    "se": 0.0986,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": 0.0938,
+    "se": 0.182,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "TopoPSA",
+    "beta_std": -0.451,
+    "se": 0.259,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Allylic_oxidation_site)",
+    "beta_std": -0.307,
+    "se": 0.137,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aryl_methyl_group)",
+    "beta_std": 0.022,
+    "se": 0.0442,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "indicator(Ester) + indicator(Lactone)",
+    "beta_std": -0.392,
+    "se": 0.0656,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(N-dealkylation_substrate_type_2)",
+    "beta_std": -0.4,
+    "se": 0.11,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Para-hydroxyphenyl)",
+    "beta_std": 0.197,
+    "se": 0.0524,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Sulfonamide)",
+    "beta_std": 0.214,
+    "se": 0.0552,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Urea) * indicator(Sulfonamide)",
+    "beta_std": 0.936,
+    "se": 0.146,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(MolWt - 450, 0)",
+    "beta_std": 0.108,
+    "se": 0.0621,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": 0.116,
+    "se": 0.0675,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnionPartial74",
+    "beta_std": -0.0428,
+    "se": 0.0701,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": -0.382,
+    "se": 0.093,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nS",
+    "beta_std": 0.267,
+    "se": 0.0532,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

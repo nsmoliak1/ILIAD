@@ -1,0 +1,16 @@
+{
+  "endpoint": "clearance_hepatocyte_az",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 25,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.414,
+    "sd": 0.01
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.494,
+    "sd": 0.022
+  }
+}

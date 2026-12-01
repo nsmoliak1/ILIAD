@@ -1,0 +1,74 @@
+{
+ "run_timestamp": "1001_1840",
+ "val_key": "val_AUPRC",
+ "direction": "higher_is_better",
+ "chosen": "H11_wide_union",
+ "ranked": [
+  {
+   "hypothesis_id": "H11_wide_union",
+   "val_mean": 0.754,
+   "n_descriptors": 131,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "H10_physchem_plus_slogpvsa_frag",
+   "val_mean": 0.715,
+   "n_descriptors": 49,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "H08_functional_groups",
+   "val_mean": 0.672,
+   "n_descriptors": 40,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "H09_topology_shape",
+   "val_mean": 0.666,
+   "n_descriptors": 23,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "H02_lipo_acid_ionisation",
+   "val_mean": 0.662,
+   "n_descriptors": 19,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "H05_estate_vsa",
+   "val_mean": 0.647,
+   "n_descriptors": 23,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "H03_slogp_vsa",
+   "val_mean": 0.646,
+   "n_descriptors": 16,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "H07_erg_pharmacophore",
+   "val_mean": 0.64,
+   "n_descriptors": 29,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "H06_smr_polarisability",
+   "val_mean": 0.629,
+   "n_descriptors": 15,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "H04_peoe_charge_vsa",
+   "val_mean": 0.614,
+   "n_descriptors": 17,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "H01_physchem_core",
+   "val_mean": 0.603,
+   "n_descriptors": 10,
+   "card_order": 0
+  }
+ ]
+}

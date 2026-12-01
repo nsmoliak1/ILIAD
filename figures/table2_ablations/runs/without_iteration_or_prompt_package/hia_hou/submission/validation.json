@@ -1,0 +1,70 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.989,
+   "sd": 0.00854,
+   "splits": [
+    0.998,
+    0.988,
+    0.998,
+    0.989,
+    0.974
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 5.78,
+  "descriptors": [
+   {
+    "descriptor": "FormalChargeAbs",
+    "beta_std": -3.95,
+    "se": 0.725,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 1.23,
+    "se": 0.212,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Quaternary_nitrogen",
+    "beta_std": -2.23,
+    "se": 0.358,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": -2.77,
+    "se": 0.268,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAcid",
+    "beta_std": -0.333,
+    "se": 0.474,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -1.29,
+    "se": 0.484,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nBase",
+    "beta_std": -1.37,
+    "se": 0.334,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": 0.628,
+    "se": 0.318,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

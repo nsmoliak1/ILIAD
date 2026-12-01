@@ -1,0 +1,44 @@
+{
+ "run_timestamp": "1001_1413",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "gated_exposure",
+ "ranked": [
+  {
+   "hypothesis_id": "gated_exposure",
+   "val_mean": 0.875,
+   "n_descriptors": 20,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "pooled_alerts",
+   "val_mean": 0.851,
+   "n_descriptors": 17,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "lean_core",
+   "val_mean": 0.849,
+   "n_descriptors": 12,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "broad_account",
+   "val_mean": 0.849,
+   "n_descriptors": 35,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "fragmentwise",
+   "val_mean": 0.831,
+   "n_descriptors": 29,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "bulk_transport",
+   "val_mean": 0.827,
+   "n_descriptors": 16,
+   "card_order": 5
+  }
+ ]
+}

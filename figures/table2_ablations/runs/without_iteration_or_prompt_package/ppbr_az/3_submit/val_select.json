@@ -1,0 +1,98 @@
+{
+ "run_timestamp": "1001_1842",
+ "val_key": "val_MAE",
+ "direction": "lower_is_better",
+ "chosen": "h12_combined_core",
+ "ranked": [
+  {
+   "hypothesis_id": "h12_combined_core",
+   "val_mean": 8.79,
+   "n_descriptors": 33,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "h13_wide_vsa",
+   "val_mean": 9.02,
+   "n_descriptors": 35,
+   "card_order": 12
+  },
+  {
+   "hypothesis_id": "h06_smr_vsa",
+   "val_mean": 9.17,
+   "n_descriptors": 14,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "h02_acidbase",
+   "val_mean": 9.2,
+   "n_descriptors": 19,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "h15_counts_estate",
+   "val_mean": 9.24,
+   "n_descriptors": 30,
+   "card_order": 14
+  },
+  {
+   "hypothesis_id": "h03_logp_decomp",
+   "val_mean": 9.26,
+   "n_descriptors": 13,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "h11_parsimonious",
+   "val_mean": 9.33,
+   "n_descriptors": 6,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "h09_topo_shape",
+   "val_mean": 9.35,
+   "n_descriptors": 16,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "h08_halogen_arom",
+   "val_mean": 9.37,
+   "n_descriptors": 17,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "h14_frag_acid_lipo",
+   "val_mean": 9.39,
+   "n_descriptors": 29,
+   "card_order": 13
+  },
+  {
+   "hypothesis_id": "h04_slogp_vsa",
+   "val_mean": 9.41,
+   "n_descriptors": 16,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "h01_baseline",
+   "val_mean": 9.43,
+   "n_descriptors": 9,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "h10_erg_pharm",
+   "val_mean": 9.45,
+   "n_descriptors": 15,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "h07_estate_vsa",
+   "val_mean": 9.52,
+   "n_descriptors": 15,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "h05_peoe_vsa",
+   "val_mean": 9.85,
+   "n_descriptors": 16,
+   "card_order": 4
+  }
+ ]
+}

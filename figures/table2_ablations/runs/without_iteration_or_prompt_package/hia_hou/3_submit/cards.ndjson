@@ -1,0 +1,1 @@
+{"hypothesis_id": "SUBMIT", "hypothesis_note": "h04_ionisation: Ionisation state at gut pH drives poor absorption: acids/anions and permanent cations penalised, plus logP/TPSA context.", "descriptors": ["nAcid", "nBase", "nAnion74", "nCation74", "FormalChargeAbs", "Quaternary_nitrogen", "MolLogP", "TPSA"]}

@@ -1,0 +1,86 @@
+{
+ "run_timestamp": "1001_1828",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "h11_consensus_mix",
+ "ranked": [
+  {
+   "hypothesis_id": "h11_consensus_mix",
+   "val_mean": 0.926,
+   "n_descriptors": 27,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "h10_charge_basicity",
+   "val_mean": 0.924,
+   "n_descriptors": 15,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "h03_lipo_arom_basicN",
+   "val_mean": 0.923,
+   "n_descriptors": 13,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "h09_shape_topology",
+   "val_mean": 0.923,
+   "n_descriptors": 13,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "h07_estate",
+   "val_mean": 0.922,
+   "n_descriptors": 16,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "h12_vsa_union",
+   "val_mean": 0.921,
+   "n_descriptors": 37,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "h06_smr_vsa",
+   "val_mean": 0.918,
+   "n_descriptors": 12,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "h02_rule5_physchem",
+   "val_mean": 0.916,
+   "n_descriptors": 8,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "h08_erg_pharmacophore",
+   "val_mean": 0.915,
+   "n_descriptors": 14,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "h05_peoe_vsa",
+   "val_mean": 0.915,
+   "n_descriptors": 16,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "h01_minimal",
+   "val_mean": 0.913,
+   "n_descriptors": 4,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "h13_lipo_plus_erg",
+   "val_mean": 0.913,
+   "n_descriptors": 17,
+   "card_order": 12
+  },
+  {
+   "hypothesis_id": "h04_slogp_vsa",
+   "val_mean": 0.912,
+   "n_descriptors": 14,
+   "card_order": 3
+  }
+ ]
+}

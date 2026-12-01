@@ -1,0 +1,44 @@
+{
+ "run_timestamp": "1001_1424",
+ "val_key": "val_AUPRC",
+ "direction": "higher_is_better",
+ "chosen": "surface_scaffold",
+ "ranked": [
+  {
+   "hypothesis_id": "surface_scaffold",
+   "val_mean": 0.512,
+   "n_descriptors": 31,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "surface_ion",
+   "val_mean": 0.51,
+   "n_descriptors": 27,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "erg_geom",
+   "val_mean": 0.508,
+   "n_descriptors": 20,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "ion_heme",
+   "val_mean": 0.495,
+   "n_descriptors": 15,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "amine_scaffold",
+   "val_mean": 0.477,
+   "n_descriptors": 22,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "cation_core",
+   "val_mean": 0.463,
+   "n_descriptors": 11,
+   "card_order": 0
+  }
+ ]
+}

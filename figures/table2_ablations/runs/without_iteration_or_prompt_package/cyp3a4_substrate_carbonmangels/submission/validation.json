@@ -1,0 +1,106 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.681,
+   "sd": 0.0532,
+   "splits": [
+    0.678,
+    0.583,
+    0.716,
+    0.693,
+    0.736
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 0.0885,
+  "descriptors": [
+   {
+    "descriptor": "PEOE_VSA1",
+    "beta_std": -0.939,
+    "se": 0.0973,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA10",
+    "beta_std": 0.221,
+    "se": 0.057,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA11",
+    "beta_std": 0.29,
+    "se": 0.0526,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA12",
+    "beta_std": 0.533,
+    "se": 0.0975,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA13",
+    "beta_std": 0.14,
+    "se": 0.0271,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA14",
+    "beta_std": 0.27,
+    "se": 0.0539,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA2",
+    "beta_std": -0.35,
+    "se": 0.06,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA3",
+    "beta_std": -0.301,
+    "se": 0.065,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA4",
+    "beta_std": -0.054,
+    "se": 0.0397,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "PEOE_VSA5",
+    "beta_std": 0.261,
+    "se": 0.0467,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA6",
+    "beta_std": 0.0348,
+    "se": 0.046,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "PEOE_VSA7",
+    "beta_std": 0.592,
+    "se": 0.0795,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA8",
+    "beta_std": 0.523,
+    "se": 0.0444,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA9",
+    "beta_std": 0.504,
+    "se": 0.0411,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

@@ -1,0 +1,1 @@
+{"hypothesis_id": "SUBMIT", "hypothesis_note": "h05_physchem_extended: Lipinski core extended with ring counts, saturation and acid/base balance.", "descriptors": ["MolWt", "MolLogP", "TPSA", "NumHDonors", "NumHAcceptors", "NumRotatableBonds", "NumAromaticRings", "NumAliphaticRings", "FractionCSP3", "NumHeteroatoms", "nBase", "nAcid"]}

@@ -1,0 +1,16 @@
+{
+  "endpoint": "clearance_microsome_az",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 26,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.579,
+    "sd": 0.01
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.582,
+    "sd": 0.009
+  }
+}

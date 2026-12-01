@@ -1,0 +1,378 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "descriptors_with_nan": [],
+  "unknown_descriptors": [],
+  "val_AUPRC": {
+   "mean": 0.735,
+   "sd": 0.0135,
+   "splits": [
+    0.735,
+    0.726,
+    0.755,
+    0.742,
+    0.716
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": -1.22,
+  "descriptors": [
+   {
+    "descriptor": "(EState_VSA9 + EState_VSA10) / LabuteASA",
+    "beta_std": 0.358,
+    "se": 0.0305,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "(PEOE_VSA1 + PEOE_VSA2) / LabuteASA",
+    "beta_std": -0.187,
+    "se": 0.0349,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "(SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7 + SlogP_VSA8 + SlogP_VSA12) / LabuteASA",
+    "beta_std": 0.577,
+    "se": 0.048,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "(nAromAtom / HeavyAtomCount) * max(MolLogP - 3, 0)",
+    "beta_std": -0.0914,
+    "se": 0.0326,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Alkyl_halide",
+    "beta_std": -0.0369,
+    "se": 0.0583,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "Amide",
+    "beta_std": 0.092,
+    "se": 0.0156,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aniline",
+    "beta_std": 0.0566,
+    "se": 0.0119,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aromatic_amine",
+    "beta_std": 0.0507,
+    "se": 0.0146,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aromatic_nitro_group",
+    "beta_std": 0.155,
+    "se": 0.00727,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aryl_methyl_group + Allylic_oxidation_site",
+    "beta_std": 0.0785,
+    "se": 0.0187,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Bicyclic_ring_system",
+    "beta_std": -0.0479,
+    "se": 0.0298,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Dihydropyridine",
+    "beta_std": 0.0724,
+    "se": 0.0236,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ac_Ar_mid",
+    "beta_std": 0.208,
+    "se": 0.0295,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ar_Ar_mid",
+    "beta_std": 0.0287,
+    "se": 0.0185,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ar_F_near",
+    "beta_std": -0.00724,
+    "se": 0.0432,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "ErG_Ar_Hal_near",
+    "beta_std": -0.00624,
+    "se": 0.0292,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "Ester",
+    "beta_std": 0.218,
+    "se": 0.0198,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "FpDensityMorgan2",
+    "beta_std": 0.126,
+    "se": 0.0263,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "FractionCSP3",
+    "beta_std": -0.266,
+    "se": 0.0424,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "HallKierAlpha",
+    "beta_std": 0.0375,
+    "se": 0.0436,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "Hydrazone",
+    "beta_std": 0.0286,
+    "se": 0.0132,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Imide",
+    "beta_std": -0.107,
+    "se": 0.0174,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Imine",
+    "beta_std": 0.0188,
+    "se": 0.0063,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Kappa2",
+    "beta_std": -0.00135,
+    "se": 0.111,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "Kappa3",
+    "beta_std": -0.72,
+    "se": 0.0813,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "LabuteASA",
+    "beta_std": 0.954,
+    "se": 0.144,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MaxAbsEStateIndex",
+    "beta_std": 0.144,
+    "se": 0.0172,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MaxEStateIndex",
+    "beta_std": 0.144,
+    "se": 0.0172,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MinPartialCharge",
+    "beta_std": -0.199,
+    "se": 0.0215,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolMR / HeavyAtomCount",
+    "beta_std": 0.246,
+    "se": 0.0596,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticHeterocycles / (1 + NumAromaticRings)",
+    "beta_std": 0.00981,
+    "se": 0.0243,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "NumAtomStereoCenters",
+    "beta_std": -0.455,
+    "se": 0.0821,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumBridgeheadAtoms",
+    "beta_std": 0.0218,
+    "se": 0.0303,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "NumHAcceptors",
+    "beta_std": -0.503,
+    "se": 0.0256,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": -0.215,
+    "se": 0.0497,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": 0.393,
+    "se": 0.0158,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumSpiroAtoms",
+    "beta_std": -0.0863,
+    "se": 0.0177,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Oxime",
+    "beta_std": -0.0853,
+    "se": 0.0118,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Pyrrole-type_NH",
+    "beta_std": 0.0645,
+    "se": 0.0131,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SMR_VSA10",
+    "beta_std": -0.101,
+    "se": 0.0297,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SPS",
+    "beta_std": -0.113,
+    "se": 0.08,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Sulfonamide",
+    "beta_std": -0.209,
+    "se": 0.0398,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Sulfone",
+    "beta_std": -0.056,
+    "se": 0.0134,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA_ring",
+    "beta_std": 0.0755,
+    "se": 0.0313,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Piperidine_ring) + indicator(Morpholine_ring) + indicator(N-dealkylation_substrate_type_2)",
+    "beta_std": -0.174,
+    "se": 0.0468,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Primary_or_secondary_aliphatic_alcohol)",
+    "beta_std": -0.114,
+    "se": 0.0183,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Sulfonamide) * MolLogP",
+    "beta_std": 0.216,
+    "se": 0.016,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nAnion74)",
+    "beta_std": -0.4,
+    "se": 0.0147,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nCation74)",
+    "beta_std": -0.27,
+    "se": 0.0243,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nCation74) * MolLogP",
+    "beta_std": -0.211,
+    "se": 0.0403,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ln1p(BertzCT) / HeavyAtomCount",
+    "beta_std": -0.985,
+    "se": 0.199,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ln1p(WPath) / HeavyAtomCount",
+    "beta_std": 0.506,
+    "se": 0.179,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(1 - MolLogP, 0)",
+    "beta_std": -0.387,
+    "se": 0.05,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(HeavyAtomCount - 35, 0)",
+    "beta_std": -0.24,
+    "se": 0.0337,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(MolLogP - 3, 0)",
+    "beta_std": -0.025,
+    "se": 0.0354,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "n10FaRing",
+    "beta_std": -0.249,
+    "se": 0.0209,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAromAtom / HeavyAtomCount",
+    "beta_std": -0.17,
+    "se": 0.0364,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nF",
+    "beta_std": 0.163,
+    "se": 0.077,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nS",
+    "beta_std": 0.372,
+    "se": 0.0195,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

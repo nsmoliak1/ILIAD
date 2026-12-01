@@ -1,0 +1,38 @@
+{
+ "run_timestamp": "1001_1406",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "balance",
+ "ranked": [
+  {
+   "hypothesis_id": "balance",
+   "val_mean": 0.962,
+   "n_descriptors": 10,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "dens_charge",
+   "val_mean": 0.962,
+   "n_descriptors": 16,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "core_raw",
+   "val_mean": 0.954,
+   "n_descriptors": 6,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "wide_raw",
+   "val_mean": 0.946,
+   "n_descriptors": 17,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "surf_ion",
+   "val_mean": 0.889,
+   "n_descriptors": 11,
+   "card_order": 1
+  }
+ ]
+}

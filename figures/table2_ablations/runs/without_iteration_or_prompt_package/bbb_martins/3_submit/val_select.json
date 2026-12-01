@@ -1,0 +1,92 @@
+{
+ "run_timestamp": "1001_1834",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "h14_broad_mixed",
+ "ranked": [
+  {
+   "hypothesis_id": "h14_broad_mixed",
+   "val_mean": 0.871,
+   "n_descriptors": 40,
+   "card_order": 13
+  },
+  {
+   "hypothesis_id": "h13_combined_best",
+   "val_mean": 0.864,
+   "n_descriptors": 25,
+   "card_order": 12
+  },
+  {
+   "hypothesis_id": "h04_ionisation_charge",
+   "val_mean": 0.853,
+   "n_descriptors": 10,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "h08_functional_groups",
+   "val_mean": 0.851,
+   "n_descriptors": 19,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "h07_physchem_plus_vsa",
+   "val_mean": 0.848,
+   "n_descriptors": 15,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "h12_erg_pharmacophore",
+   "val_mean": 0.842,
+   "n_descriptors": 13,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "h02_cns_mpo",
+   "val_mean": 0.84,
+   "n_descriptors": 7,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "h01_minimal_physchem",
+   "val_mean": 0.835,
+   "n_descriptors": 3,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "h10_atom_composition",
+   "val_mean": 0.833,
+   "n_descriptors": 12,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "h03_polar_decomposed",
+   "val_mean": 0.832,
+   "n_descriptors": 6,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "h09_shape_size",
+   "val_mean": 0.829,
+   "n_descriptors": 13,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "h06_peoe_vsa",
+   "val_mean": 0.829,
+   "n_descriptors": 15,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "h11_estate_topo",
+   "val_mean": 0.817,
+   "n_descriptors": 14,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "h05_slogp_vsa",
+   "val_mean": 0.77,
+   "n_descriptors": 13,
+   "card_order": 4
+  }
+ ]
+}

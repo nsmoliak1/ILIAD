@@ -1,0 +1,16 @@
+{
+  "endpoint": "herg",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 14,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.82,
+    "sd": 0.009
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.868,
+    "sd": 0.002
+  }
+}

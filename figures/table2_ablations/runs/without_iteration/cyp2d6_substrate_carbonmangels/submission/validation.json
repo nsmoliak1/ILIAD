@@ -1,0 +1,124 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUPRC": {
+   "mean": 0.621,
+   "sd": 0.0876,
+   "splits": [
+    0.529,
+    0.63,
+    0.751,
+    0.52,
+    0.674
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": -1.55,
+  "descriptors": [
+   {
+    "descriptor": "Carbonyl_group",
+    "beta_std": -0.159,
+    "se": 0.0488,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ac_Ar_mid",
+    "beta_std": -0.454,
+    "se": 0.13,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_D_Ar_mid",
+    "beta_std": 0.0673,
+    "se": 0.122,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "ErG_neg_Ar_mid",
+    "beta_std": -1.58,
+    "se": 0.169,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_Ar_far",
+    "beta_std": -0.0257,
+    "se": 0.0824,
+    "sign_splits": 2
+   },
+   {
+    "descriptor": "ErG_pos_Ar_mid",
+    "beta_std": -0.677,
+    "se": 0.225,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_Ar_mid / HeavyAtomCount",
+    "beta_std": 0.637,
+    "se": 0.17,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_Ar_mid / max(ErG_pos_Ar_near, 1)",
+    "beta_std": 0.694,
+    "se": 0.266,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_Ar_near",
+    "beta_std": 0.337,
+    "se": 0.0318,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": -0.353,
+    "se": 0.125,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA / HeavyAtomCount",
+    "beta_std": -0.78,
+    "se": 0.111,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Beta-amino_alcohol)",
+    "beta_std": 0.348,
+    "se": 0.0925,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(ErG_pos_Ar_mid) * indicator(ErG_Ac_pos_mid)",
+    "beta_std": -0.175,
+    "se": 0.0812,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Para-hydroxyphenyl)",
+    "beta_std": 0.0113,
+    "se": 0.0481,
+    "sign_splits": 2
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.371,
+    "se": 0.0796,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAromAtom / HeavyAtomCount",
+    "beta_std": -0.0711,
+    "se": 0.0584,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": 0.266,
+    "se": 0.058,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

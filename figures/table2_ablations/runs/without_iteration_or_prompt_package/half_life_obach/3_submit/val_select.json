@@ -1,0 +1,86 @@
+{
+ "run_timestamp": "1001_1833",
+ "val_key": "val_Spearman",
+ "direction": "higher_is_better",
+ "chosen": "h12_broad_union",
+ "ranked": [
+  {
+   "hypothesis_id": "h12_broad_union",
+   "val_mean": 0.469,
+   "n_descriptors": 32,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "h02_ionisation",
+   "val_mean": 0.465,
+   "n_descriptors": 12,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "h11_acid_binding",
+   "val_mean": 0.426,
+   "n_descriptors": 15,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "h06_lipo_polar_split",
+   "val_mean": 0.417,
+   "n_descriptors": 12,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "h05_physchem_plus_ion",
+   "val_mean": 0.401,
+   "n_descriptors": 16,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "h04_sizeshape",
+   "val_mean": 0.386,
+   "n_descriptors": 10,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "h03_softspots",
+   "val_mean": 0.368,
+   "n_descriptors": 16,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "h08_slogp_smr_vsa",
+   "val_mean": 0.364,
+   "n_descriptors": 16,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "h01_physchem_core",
+   "val_mean": 0.356,
+   "n_descriptors": 8,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "h07_peoe_charge_vsa",
+   "val_mean": 0.342,
+   "n_descriptors": 14,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "h13_parsimonious",
+   "val_mean": 0.335,
+   "n_descriptors": 5,
+   "card_order": 12
+  },
+  {
+   "hypothesis_id": "h09_estate",
+   "val_mean": 0.321,
+   "n_descriptors": 16,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "h10_topology",
+   "val_mean": 0.314,
+   "n_descriptors": 14,
+   "card_order": 9
+  }
+ ]
+}

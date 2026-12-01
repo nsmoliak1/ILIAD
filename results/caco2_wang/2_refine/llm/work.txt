@@ -1,0 +1,353 @@
+--- assistant ---
+# Working_Analysis
+
+## 1. Ranking
+
+| hypothesis_id | phenomena | descriptors[] length | mean | sd | error_by_target_quantile |
+|---|---|---|---|---|---|
+| `SPAN_ASSEMBLE` | membrane partitioning; polar surface burden; H-bond donation desolvation; ionisation at pH 7.4; charge-gated partitioning; molecular bulk; conformational flexibility; apical efflux recognition; aromatic pi vs sp3 saturation; peptide-like amide backbone; paracellular passage | 35 | 0.397 | 0.0161 | mae 0.533/0.380/0.306/0.317/0.451; signed_residual -0.398/-0.197/+0.004/+0.188/+0.405 |
+| `ION_DEEP` | ionisation at pH 7.4 (thick, incl. acid/amidine detectors, partials, zwitterion); membrane partitioning; polar surface burden; donation; bulk; flexibility; charge-gated partitioning; aromatic pi vs sp3 | 16 | 0.405 | 0.0181 | mae 0.580/0.403/0.283/0.284/0.470; signed_residual -0.427/-0.223/-0.012/+0.197/+0.454 |
+| `EXT_TAILS` | partitioning with boundary-layer ceiling; polar burden in three segments; donation (count+threshold); ionisation; charge-gated partitioning; bulk; flexibility; aromatic pi vs sp3 | 16 | 0.408 (splits mean 0.4080) | 0.0203 | mae 0.544/0.410/0.305/0.309/0.470; signed_residual -0.440/-0.198/+0.001/+0.201/+0.442 |
+| `BULK_SHAPE` | bulk re-encoded as volume+atom threshold; flexibility as density+linearity; partitioning; polar burden; donation; ionisation; charge-gated; aromatic pi vs sp3 | 15 | 0.408 (splits mean 0.4082) | 0.0171 | mae 0.587/0.373/0.284/0.329/0.467; signed_residual -0.455/-0.222/+0.013/+0.236/+0.431 |
+| `DON_MASK` | donation re-encoded (inventory, density, masking, separation); partitioning; polar burden; ionisation; charge-gated; bulk; flexibility; aromatic pi vs sp3 | 15 | 0.412 | 0.0133 | mae 0.597/0.383/0.289/0.300/0.490; signed_residual -0.461/-0.232/+0.012/+0.212/+0.467 |
+| `FUSE_SURF` | partitioning (logP+apolar surface+halogen/S surface); polar burden (TPSA+charged-surface share+acceptors); donation (count+density+separation); ionisation; charge-gated; bulk; efflux; aromatic pi vs sp3 | 18 | 0.413 | 0.0193 | mae 0.583/0.386/0.293/0.321/0.477; signed_residual -0.433/-0.239/+0.010/+0.202/+0.454 |
+| `PARACELL` | paracellular passage; partitioning; polar burden; donation; ionisation; charge-gated; bulk; flexibility; aromatic pi vs sp3 | 15 | 0.416 | 0.0175 | mae 0.606/0.386/0.284/0.323/0.480; signed_residual -0.462/-0.229/+0.007/+0.231/+0.454 |
+| `EFFLUX2` | efflux recognition size-normalised; partitioning; polar burden; donation; ionisation; charge-gated; bulk; flexibility; aromatic pi vs sp3 | 16 | 0.418 (splits mean 0.4176) | 0.0213 | mae 0.629/0.388/0.285/0.314/0.472; signed_residual -0.469/-0.221/+0.008/+0.221/+0.453 |
+| `LEAN10` | partitioning; polar burden; donation; ionisation; charge-gated (cation only); bulk; aromatic pi vs sp3 | 10 | 0.418 (splits mean 0.4180) | 0.0181 | mae 0.621/0.392/0.282/0.301/0.490; signed_residual -0.462/-0.233/-0.001/+0.216/+0.475 |
+| `AMIDE_PEP` | peptide-like amide backbone; donation incl. masking; partitioning; polar burden; ionisation; charge-gated; bulk; flexibility; aromatic pi vs sp3 | 16 | 0.418 (splits mean 0.4182) | 0.0194 | mae 0.599/0.384/0.293/0.328/0.484; signed_residual -0.465/-0.221/-0.001/+0.225/+0.453 |
+| `ION5` | partitioning+ionisation fused as one effective logD column; polar burden; donation; bulk; residual partial ionisation | 5 | 0.441 | 0.00949 | mae 0.703/0.387/0.268/0.316/0.531; signed_residual -0.541/-0.246/+0.006/+0.252/+0.528 |
+
+Length range spanned: 5 to 35. Mean MAE falls monotonically with length across the whole batch — 5 → 0.441, 10 → 0.418, 15-18 → 0.408-0.416, 16 (thick ionisation) → 0.405, 35 → 0.397. The only length above 18 is the best-mean hypothesis; the capacity:MAE relation therefore supports lengthening, with one point carrying the top of the range.
+
+Signed_residual by Y-bin: every hypothesis is largest-positive (under-prediction) in Y-bin 4 (+0.405 SPAN_ASSEMBLE to +0.528 ION5) and largest-negative (over-prediction) in Y-bin 0 (-0.398 to -0.541); bin 2 is ~0 in all. The whole batch compresses the target range symmetrically; SPAN_ASSEMBLE compresses least at both ends.
+
+## 2. Intake
+
+**SPAN_ASSEMBLE.** Partitioning: `MolLogP` mean_by_Y_bin 0.73/2.56/2.98/2.85/2.46 is humped (n_distinct 664, min -7.57, p10 -0.357, p90 4.60, max 8.69) — only in this hypothesis does it take a large stable slope, +0.168 se 0.0214; `max(MolLogP - 4, 0)` (p90 0.60, max 4.69) -0.0698 se 0.00807 supplies the ceiling above logP 4; `(SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA` 0.384→0.510 rising (p10 0.279, p90 0.635) -0.0582 se 0.00773 — sign opposite its own Y-bin trend, absorbing size-free apolar share against MolLogP (r 0.557); `SlogP_VSA12` humped 2.84/4.63/4.95/3.92/2.94 (n_distinct 23, p90 11.8) -0.057 se 0.0187. Polar burden: `TPSA` 159/112/87.9/75.8/64.8 monotone (p10 40.4, p90 166, max 374) -0.412 se 0.0531; `max(TPSA - 140, 0)` 31.7/5.87/2.17/0.43/0.52 +0.181 se 0.0407 (sign reversal against TPSA — the peptide/glycoside end is flattened, not extended); `NumHAcceptors` 7.7→4.18 (max 23) takes +0.387 se 0.0664, the largest positive coefficient of the hypothesis; `(PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA` 0.257→0.180 -0.0563 se 0.0376; `max(75 - TPSA, 0)` -0.000999 se 0.018, sign_splits 3 — null. Donation: `NumHDonors` 4.84→1.04 (p90 5, max 14) collapses to +0.0349 se 0.081, sign_splits 3, because `max(NumHDonors - 2, 0)` (-0.272 se 0.0211, r 0.951) now carries the slope; `NumHDonors / HeavyAtomCount` 0.153→0.0565 -0.149 se 0.0277; `ErG_D_Ac_near` 10.8→2.05 (max 52) +0.109 se 0.0356 — internal masking, positive with count held; `ErG_D_D_mid` -0.0147 se 0.012 sign_splits 4, null beside the count spline. Ionisation: `nAnion74` -0.100 se 0.0142, `nCation74` -0.106 se 0.0335, `nAnionPartial74` -0.0453 se 0.00814 (prevalence 0.014/0.035/0.007/0.007/0.014, no Y-bin trend but sign_splits 5), `nCationPartial74` -0.080 se 0.0106, zwitterion `indicator(nAnion74) * indicator(nCation74)` 0.089/0.097/0.069/0.021/0.000 -0.0735 se 0.0199. Charge gates +0.0333/-0.0315, both small. Bulk: `MolWt` 480→314 flips to -0.269 se 0.0688 against `max(HeavyAtomCount - 30, 0)` +0.150 se 0.0476 at r 0.868 — a cancelling pair. Flexibility: `NumRotatableBonds` +0.0856 se 0.0349 with `NumRotatableBonds / HeavyAtomCount` -0.0246 se 0.0262 (r 0.737). Efflux: `ErG_Ac_Ac_far / HeavyAtomCount` 0.337→0.074 -0.279 se 0.0197 (r 0.861 with NumHAcceptors — the acceptor count and this column are one quantity split into a positive and a negative half), `ErG_Ac_Hf_far` -0.0262 se 0.0209, `ErG_Ac_Ar_far` +0.00446 se 0.0261 sign_splits 3 (r 0.726 with MolWt — size read twice). Aromatic/sp3: `NumAromaticRings` 2.06/2.15/2.07/1.69/1.61 -0.161 se 0.0161; `(C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3)` 2.31→3.77 +0.0218 se 0.0147; `FractionCSP3` -0.0109 se 0.0129 sign_splits 4 (r -0.691 with the ratio). Amide backbone: `NumAmideBonds` +0.263 se 0.0136 against `sqrt(NumAmideBonds * NumHDonors)` -0.252 se 0.0409 at r 0.92 — near-total cancellation. Paracellular: `max(250 - MolWt, 0)` 3.8/4.85/7.76/8.21/26.7 +0.0634 se 0.0187; `indicator(MolWt < 350) * TPSA` +0.00664 se 0.0108, null.
+
+**ION_DEEP.** Ionisation thick: `nAnion74` -0.0465 se 0.0245 and `Carboxylic_acid` 0.322→0.061 -0.145 se 0.0325 at r 0.889 (the detector takes the anion slope); `indicator(Amidine) + indicator(Guanidine)` 0.226/0.069/0.014/0.021/0.014 -0.157 se 0.0168 — bin-0-only motif; `nCation74` -0.0221 se 0.0305 sign_splits 3; `nAnionPartial74` -0.0439 se 0.00875; `nCationPartial74` -0.0639 se 0.0118; zwitterion -0.0335 se 0.0133. Single-descriptor phenomena: `MolLogP` +0.0761 se 0.0256, `TPSA` -0.168 se 0.029, `NumHDonors` -0.347 se 0.0179, `MolWt` +0.0533 se 0.0239, `NumRotatableBonds` +0.00592 se 0.0104 sign_splits 3 (null), `FractionCSP3` -0.0969 se 0.00886 with `NumAromaticRings` -0.206 se 0.0188 (r -0.552). Gates +0.0516/-0.0838.
+
+**EXT_TAILS.** Polar burden three-segment: `TPSA` -0.377 se 0.0519, `max(TPSA - 140, 0)` +0.262 se 0.036, `max(75 - TPSA, 0)` -0.0136 se 0.019 (sign_splits 4, near-null; its mean_by_Y_bin 0.48→21.1 is the strongest monotone rise in the batch, so the column is informative only where TPSA is absent). Donation `NumHDonors` -0.283 se 0.0323 + `max(NumHDonors - 2, 0)` -0.184 se 0.0395 at r 0.951 — same sign, reinforcing. Partitioning `MolLogP` +0.0749 se 0.0325 with ceiling -0.0556 se 0.00639. Ionisation -0.159/-0.143/-0.0787 all sign_splits 5. Bulk `MolWt` +0.109 se 0.0294. Flexibility `NumRotatableBonds` -0.00411 se 0.0104 sign_splits 2 — null. Aromatic -0.0171/-0.144.
+
+**BULK_SHAPE.** Bulk `VMcGowan` -0.0684 se 0.0803 (sign_splits 4) against `max(HeavyAtomCount - 30, 0)` +0.253 se 0.0193 at r 0.877 — the volume column is the unstable one. Flexibility `NumRotatableBonds / HeavyAtomCount` +0.0143 se 0.0123 and `Kappa2` -0.0571 se 0.0459 — both weak. Donation -0.407/+0.0349. Polar `TPSA` -0.257. Ionisation -0.147/-0.154/-0.0924.
+
+**DON_MASK.** `NHOHCount` 5.50/2.97/2.14/1.76/1.26 -0.151 se 0.0357, `NumHDonors / HeavyAtomCount` -0.150 se 0.0147, `ErG_D_Ac_near` +0.0613 se 0.0241, `ErG_D_D_mid` 3.04/0.87/0.50/0.43/0.09 -0.097 se 0.0188 — four mutually correlated columns (r 0.60-0.82) reinforcing, no count threshold present.
+
+**FUSE_SURF.** `TPSA` -0.462 se 0.0894 against `NumHAcceptors` +0.198 se 0.0393 at r 0.821; `ErG_Ac_Ar_mid / HeavyAtomCount` -0.0883 se 0.00861 (its cleanest carrier); `SlogP_VSA12` -0.0786 se 0.0144; `(PEOE_VSA1+2+3)/LabuteASA` -0.0316 se 0.0232.
+
+**PARACELL.** Paracellular `max(250 - MolWt, 0)` +0.0638 se 0.00495 and `indicator(MolWt < 350) * TPSA` +0.0332 se 0.00915, both sign_splits 5 — the phenomenon fits cleanly at length 15 but the model_card mean is 0.416, worse than the 15-16 length peers without it; `MolWt` rises to +0.214 se 0.0251 to compensate.
+
+**EFFLUX2.** `ErG_Ac_Ac_far / HeavyAtomCount` -0.0634 se 0.0197, `ErG_Ac_Hf_far` +0.0921 se 0.0137 (opposite signs at r 0.631), `ErG_Ac_Ar_mid / HeavyAtomCount` -0.0127 se 0.0126 null; `MolLogP` collapses to +0.0181 se 0.039.
+
+**LEAN10.** `MolLogP` +0.0098 se 0.0333 sign_splits 4 — at length 10 lipophilicity is entirely absorbed by TPSA (-0.331) and NumHDonors (-0.342); `MolWt` +0.178 se 0.0305.
+
+**AMIDE_PEP.** `NumAmideBonds` +0.150 se 0.0218 against `sqrt(NumAmideBonds * NumHDonors)` -0.116 se 0.0555 at r 0.92; donation inflated to -0.474 se 0.0665 with `ErG_D_Ac_near` +0.182 se 0.0355.
+
+**ION5.** Fused column `MolLogP - 3 * indicator(nAnion74) - 1 * indicator(nCation74)` (-0.501/1.53/2.05/2.16/1.99) +0.191 se 0.00987, the most stable lipophilicity coefficient in the batch; `MolWt` -0.151; `TPSA` collapses to -0.0499 se 0.0169 once donors are present.
+
+**chemistry_prior fragments, count_by_Y_bin.** Monotone bin-0-enriched: `Aliphatic_carboxylic_acid` 37/25/16/7/8, `Carboxylic_acid` 38/30/23/12/9, `Phenol` 37/10/8/8/6, `Phenol_no_ortho_H-bond_donor` 37/9/6/8/6, `Aromatic_hydroxyl_phenol` 39/12/11/8/8, `Primary_amine` 72/39/32/21/23, `Primary_or_secondary_aliphatic_alcohol` 61/36/27/36/17, `Pyrrole-type_NH` 33/22/9/8/8, `Amidine` 23/0/2/1/0, `Guanidine` 10/10/0/2/2, `Aromatic_amine` 27/7/12/8/12, `Sulfide` 15/7/2/0/2, `Sulfonamide` 20/20/17/12/6, `Secondary_amine` 95/101/83/61/63, `Bicyclic_ring_system` 91/79/66/70/55, `Lactam` 6/1/1/0/0. Monotone bin-4-enriched: `Ketone` 11/13/16/23/28, `Ketone_Topliss_definition` 10/11/15/13/24, `Lactone` 4/6/6/9/9, `Pyridine_ring` 10/23/27/22/26, `Halogen_any` 21/37/46/42/40, `Piperazine_ring` 5/13/19/12/15, `Terminal_alkyne` 0/0/0/2/3, `Barbiturate_scaffold` 0/0/0/0/3. Mid-hump (presence uninformative, multiplicity may not be): `Amide` 74/87/90/49/62, `Carbonyl_group` 100/126/118/99/95, `Tertiary_amine` 86/115/121/98/96, `Aniline` 23/50/61/46/40, `Nitrogen_on_aromatic_ring` 53/77/67/60/58, `Aryl_methyl_group` 18/34/39/24/21, `Ether` 61/85/68/77/66, `Methoxy_group` 16/30/22/43/22, `Allylic_oxidation_site` 13/8/13/36/14. `Benzene_ring` 106/110/124/114/112 flat — no signal. `Imidazole_ring` 20/13/8/6/18 U-shaped.
+
+| phenomenon | hypothesis_id | descriptors | by Y-bin | coefficient | contribution sd |
+|---|---|---|---|---|---|
+| membrane partitioning | SPAN_ASSEMBLE | MolLogP; max(MolLogP - 4, 0); (SlogP_VSA4+5+6)/LabuteASA; SlogP_VSA12 | 0.73/2.56/2.98/2.85/2.46; 0.05/0.24/0.31/0.14/0.11; 0.384/0.445/0.483/0.481/0.510; 2.84/4.63/4.95/3.92/2.94 | +0.168±0.021; -0.0698±0.008; -0.0582±0.008; -0.057±0.019 | 0.104 |
+| membrane partitioning | ION_DEEP | MolLogP | 0.73/2.56/2.98/2.85/2.46 | +0.0761±0.026 | 0.076 |
+| membrane partitioning | EXT_TAILS | MolLogP; max(MolLogP - 4, 0) | as above | +0.0749±0.033; -0.0556±0.006 | 0.064 |
+| membrane partitioning | BULK_SHAPE | MolLogP | as above | +0.0573±0.038 | 0.057 |
+| membrane partitioning | DON_MASK | MolLogP | as above | +0.0236±0.029 | 0.024 |
+| membrane partitioning | FUSE_SURF | MolLogP; (SlogP_VSA4+5+6)/LabuteASA; SlogP_VSA12 | as above | +0.0677±0.034; -0.0698±0.017; -0.0786±0.014 | 0.077 |
+| membrane partitioning | PARACELL | MolLogP | as above | +0.0336±0.035 | 0.034 |
+| membrane partitioning | EFFLUX2 | MolLogP | as above | +0.0181±0.039 | 0.018 |
+| membrane partitioning | LEAN10 | MolLogP | as above | +0.0098±0.033 | 0.010 |
+| membrane partitioning | AMIDE_PEP | MolLogP | as above | +0.111±0.034 | 0.111 |
+| partitioning fused with ionisation | ION5 | MolLogP - 3 * indicator(nAnion74) - 1 * indicator(nCation74) | -0.50/1.53/2.05/2.16/1.99 | +0.191±0.010 | 0.191 |
+| polar surface burden | SPAN_ASSEMBLE | TPSA; max(TPSA - 140, 0); max(75 - TPSA, 0); NumHAcceptors; (PEOE_VSA1+2+3)/LabuteASA | 159/112/88/76/65; 31.7/5.9/2.2/0.4/0.5; 0.5/2.4/8.6/13.2/21.1; 7.7/6.6/5.5/5.0/4.2; 0.257/0.210/0.184/0.179/0.180 | -0.412±0.053; +0.181±0.041; -0.001±0.018; +0.387±0.066; -0.0563±0.038 | 0.306 |
+| polar surface burden | ION_DEEP | TPSA | 159/112/88/76/65 | -0.168±0.029 | 0.168 |
+| polar surface burden | EXT_TAILS | TPSA; max(TPSA - 140, 0); max(75 - TPSA, 0) | as above | -0.377±0.052; +0.262±0.036; -0.0136±0.019 | 0.230 |
+| polar surface burden | BULK_SHAPE | TPSA | as above | -0.257±0.040 | 0.257 |
+| polar surface burden | DON_MASK | TPSA | as above | -0.313±0.046 | 0.313 |
+| polar surface burden | FUSE_SURF | TPSA; (PEOE_VSA1+2+3)/LabuteASA; NumHAcceptors | as above | -0.462±0.089; -0.0316±0.023; +0.198±0.039 | 0.322 |
+| polar surface burden | PARACELL | TPSA | as above | -0.314±0.046 | 0.314 |
+| polar surface burden | EFFLUX2 | TPSA | as above | -0.265±0.065 | 0.265 |
+| polar surface burden | LEAN10 | TPSA | as above | -0.331±0.045 | 0.331 |
+| polar surface burden | AMIDE_PEP | TPSA | as above | -0.318±0.066 | 0.318 |
+| polar surface burden | ION5 | TPSA | as above | -0.0499±0.017 | 0.050 |
+| H-bond donation desolvation | SPAN_ASSEMBLE | NumHDonors; max(NumHDonors - 2, 0); NumHDonors/HeavyAtomCount; ErG_D_Ac_near; ErG_D_D_mid | 4.84/2.61/1.88/1.61/1.04; 2.90/0.92/0.38/0.29/0.06; 0.153/0.088/0.071/0.068/0.057; 10.8/5.4/3.7/2.7/2.1; 3.04/0.87/0.50/0.43/0.09 | +0.0349±0.081; -0.272±0.021; -0.149±0.028; +0.109±0.036; -0.0147±0.012 | 0.208 |
+| H-bond donation desolvation | ION_DEEP | NumHDonors | 4.84/2.61/1.88/1.61/1.04 | -0.347±0.018 | 0.347 |
+| H-bond donation desolvation | EXT_TAILS | NumHDonors; max(NumHDonors - 2, 0) | as above | -0.283±0.032; -0.184±0.040 | 0.462 |
+| H-bond donation desolvation | BULK_SHAPE | NumHDonors; max(NumHDonors - 2, 0) | as above | -0.407±0.025; +0.0349±0.018 | 0.374 |
+| H-bond donation desolvation | DON_MASK | NHOHCount; NumHDonors/HeavyAtomCount; ErG_D_Ac_near; ErG_D_D_mid | 5.50/2.97/2.14/1.76/1.26; 0.153/…/0.057; 10.8/…/2.1; 3.04/…/0.09 | -0.151±0.036; -0.150±0.015; +0.0613±0.024; -0.097±0.019 | 0.329 |
+| H-bond donation desolvation | FUSE_SURF | NumHDonors; NumHDonors/HeavyAtomCount; ErG_D_D_mid | as above | -0.158±0.035; -0.0985±0.018; -0.047±0.014 | 0.277 |
+| H-bond donation desolvation | PARACELL | NumHDonors; max(NumHDonors - 2, 0) | as above | -0.427±0.017; +0.0905±0.013 | 0.342 |
+| H-bond donation desolvation | EFFLUX2 | NumHDonors; max(NumHDonors - 2, 0) | as above | -0.453±0.027; +0.095±0.018 | 0.370 |
+| H-bond donation desolvation | LEAN10 | NumHDonors | as above | -0.342±0.018 | 0.342 |
+| H-bond donation desolvation | AMIDE_PEP | NumHDonors; max(NumHDonors - 2, 0); ErG_D_Ac_near | as above | -0.474±0.067; +0.0653±0.022; +0.182±0.036 | 0.271 |
+| H-bond donation desolvation | ION5 | NumHDonors | as above | -0.352±0.014 | 0.352 |
+| ionisation at pH 7.4 | SPAN_ASSEMBLE | nAnion74; nCation74; nAnionPartial74; nCationPartial74; indicator(nAnion74)*indicator(nCation74) | 0.37/0.24/0.22/0.13/0.09; 0.35/0.33/0.32/0.33/0.22; 0.014/0.035/0.007/0.007/0.014; 0.26/0.29/0.21/0.11/0.14; 0.089/0.097/0.069/0.021/0.000 | -0.100±0.014; -0.106±0.034; -0.0453±0.008; -0.080±0.011; -0.0735±0.020 | 0.216 |
+| ionisation at pH 7.4 | ION_DEEP | nAnion74; nCation74; nAnionPartial74; nCationPartial74; zwitterion; Carboxylic_acid; indicator(Amidine)+indicator(Guanidine) | as above; 0.322/0.207/0.164/0.084/0.061; 0.226/0.069/0.014/0.021/0.014 | -0.0465±0.025; -0.0221±0.031; -0.0439±0.009; -0.0639±0.012; -0.0335±0.013; -0.145±0.033; -0.157±0.017 | 0.275 |
+| ionisation at pH 7.4 | EXT_TAILS | nAnion74; nCation74; nCationPartial74 | as above | -0.159±0.010; -0.143±0.029; -0.0787±0.013 | 0.221 |
+| ionisation at pH 7.4 | BULK_SHAPE | nAnion74; nCation74; nCationPartial74 | as above | -0.147±0.007; -0.154±0.029; -0.0924±0.013 | 0.223 |
+| ionisation at pH 7.4 | DON_MASK | nAnion74; nCation74; nCationPartial74 | as above | -0.152±0.008; -0.0996±0.035; -0.0669±0.007 | 0.194 |
+| ionisation at pH 7.4 | FUSE_SURF | nAnion74; nCation74; nCationPartial74 | as above | -0.136±0.010; -0.131±0.035; -0.0947±0.008 | 0.209 |
+| ionisation at pH 7.4 | PARACELL | nAnion74; nCation74; nCationPartial74 | as above | -0.155±0.008; -0.141±0.032; -0.0917±0.012 | 0.221 |
+| ionisation at pH 7.4 | EFFLUX2 | nAnion74; nCation74; nCationPartial74 | as above | -0.153±0.009; -0.128±0.034; -0.0934±0.011 | 0.212 |
+| ionisation at pH 7.4 | LEAN10 | nAnion74; nCation74; nCationPartial74 | as above | -0.135±0.007; -0.141±0.031; -0.0957±0.012 | 0.208 |
+| ionisation at pH 7.4 | AMIDE_PEP | nAnion74; nCation74; nCationPartial74 | as above | -0.132±0.010; -0.0842±0.028; -0.0741±0.010 | 0.172 |
+| ionisation at pH 7.4 (residual) | ION5 | nCationPartial74 | 0.26/0.29/0.21/0.11/0.14 | -0.0556±0.009 | 0.056 |
+| charge-gated partitioning | SPAN_ASSEMBLE | MolLogP*indicator(nAnion74); MolLogP*indicator(nCation74) | 0.36/0.74/0.66/0.35/0.18; 0.58/0.90/1.15/0.99/0.69 | +0.0333±0.019; -0.0315±0.032 | 0.046 |
+| charge-gated partitioning | ION_DEEP | same pair | as above | +0.0516±0.018; -0.0838±0.039 | 0.098 |
+| charge-gated partitioning | EXT_TAILS | same pair | as above | +0.0359±0.016; -0.039±0.035 | 0.053 |
+| charge-gated partitioning | BULK_SHAPE | same pair | as above | +0.0192±0.013; -0.0287±0.035 | 0.035 |
+| charge-gated partitioning | DON_MASK | same pair | as above | +0.0309±0.014; -0.0697±0.042 | 0.076 |
+| charge-gated partitioning | FUSE_SURF | same pair | as above | +0.0179±0.013; -0.0649±0.042 | 0.067 |
+| charge-gated partitioning | PARACELL | same pair | as above | +0.0308±0.014; -0.047±0.038 | 0.056 |
+| charge-gated partitioning | EFFLUX2 | same pair | as above | +0.0349±0.015; -0.0551±0.039 | 0.065 |
+| charge-gated partitioning | AMIDE_PEP | same pair | as above | +0.0235±0.016; -0.0941±0.038 | 0.097 |
+| charge-gated partitioning | LEAN10 | MolLogP*indicator(nCation74) | 0.58/0.90/1.15/0.99/0.69 | -0.0489±0.037 | 0.049 |
+| molecular bulk | SPAN_ASSEMBLE | MolWt; max(HeavyAtomCount - 30, 0) | 480/469/425/370/314; 7.15/6.06/4.40/1.90/1.58 | -0.269±0.069; +0.150±0.048 | 0.158 |
+| molecular bulk | ION_DEEP | MolWt | as above | +0.0533±0.024 | 0.053 |
+| molecular bulk | EXT_TAILS | MolWt | as above | +0.109±0.029 | 0.109 |
+| molecular bulk | BULK_SHAPE | VMcGowan; max(HeavyAtomCount - 30, 0) | 347/348/320/276/236; as above | -0.0684±0.080; +0.253±0.019 | 0.196 |
+| molecular bulk | DON_MASK | MolWt | as above | +0.0559±0.029 | 0.056 |
+| molecular bulk | FUSE_SURF | MolWt | as above | +0.0755±0.054 | 0.076 |
+| molecular bulk | PARACELL | MolWt | as above | +0.214±0.025 | 0.214 |
+| molecular bulk | EFFLUX2 | MolWt | as above | +0.110±0.032 | 0.110 |
+| molecular bulk | LEAN10 | MolWt | as above | +0.178±0.031 | 0.178 |
+| molecular bulk | AMIDE_PEP | MolWt | as above | +0.0898±0.055 | 0.090 |
+| molecular bulk | ION5 | MolWt | as above | -0.151±0.016 | 0.151 |
+| conformational flexibility | SPAN_ASSEMBLE | NumRotatableBonds; NumRotatableBonds/HeavyAtomCount | 7.38/7.62/6.48/5.17/4.72; 0.219/0.228/0.210/0.196/0.200 | +0.0856±0.035; -0.0246±0.026 | 0.070 |
+| conformational flexibility | ION_DEEP | NumRotatableBonds | as above | +0.00592±0.010 | 0.006 |
+| conformational flexibility | EXT_TAILS | NumRotatableBonds | as above | -0.00411±0.010 | 0.004 |
+| conformational flexibility | BULK_SHAPE | NumRotatableBonds/HeavyAtomCount; Kappa2 | 0.219/…/0.200; 10.4/10.3/9.4/7.7/7.04 | +0.0143±0.012; -0.0571±0.046 | 0.052 |
+| conformational flexibility | DON_MASK | NumRotatableBonds | as above | -0.0105±0.009 | 0.011 |
+| conformational flexibility | PARACELL | NumRotatableBonds | as above | -0.0176±0.011 | 0.018 |
+| conformational flexibility | EFFLUX2 | NumRotatableBonds | as above | -0.00888±0.013 | 0.009 |
+| conformational flexibility | AMIDE_PEP | NumRotatableBonds | as above | -0.0205±0.013 | 0.021 |
+| apical efflux recognition | SPAN_ASSEMBLE | ErG_Ac_Ac_far/HeavyAtomCount; ErG_Ac_Hf_far; ErG_Ac_Ar_far | 0.337/0.205/0.139/0.100/0.074; 4.51/2.65/2.18/1.35/1.14; 6.74/6.26/4.43/1.97/1.42 | -0.279±0.020; -0.0262±0.021; +0.00446±0.026 | 0.296 |
+| apical efflux recognition | EFFLUX2 | ErG_Ac_Ac_far/HeavyAtomCount; ErG_Ac_Hf_far; ErG_Ac_Ar_mid/HeavyAtomCount | as above; 0.155/0.130/0.120/0.118/0.090 | -0.0634±0.020; +0.0921±0.014; -0.0127±0.013 | 0.076 |
+| apical efflux recognition | FUSE_SURF | ErG_Ac_Ar_mid/HeavyAtomCount | 0.155/…/0.090 | -0.0883±0.009 | 0.088 |
+| aromatic pi vs sp3 saturation | SPAN_ASSEMBLE | FractionCSP3; NumAromaticRings; (C2SP2+C3SP2)/(1+C2SP3+C3SP3+C4SP3) | 0.427/0.436/0.415/0.426/0.362; 2.06/2.15/2.07/1.69/1.61; 2.31/2.79/3.21/3.63/3.77 | -0.0109±0.013; -0.161±0.016; +0.0218±0.015 | 0.148 |
+| aromatic pi vs sp3 saturation | ION_DEEP | FractionCSP3; NumAromaticRings | as above | -0.0969±0.009; -0.206±0.019 | 0.173 |
+| aromatic pi vs sp3 saturation | EXT_TAILS | FractionCSP3; NumAromaticRings | as above | -0.0171±0.008; -0.144±0.017 | 0.135 |
+| aromatic pi vs sp3 saturation | BULK_SHAPE | FractionCSP3; NumAromaticRings | as above | -0.0116±0.006; -0.139±0.017 | 0.133 |
+| aromatic pi vs sp3 saturation | DON_MASK | FractionCSP3; NumAromaticRings | as above | -0.0397±0.008; -0.164±0.016 | 0.153 |
+| aromatic pi vs sp3 saturation | FUSE_SURF | FractionCSP3; NumAromaticRings | as above | -0.0955±0.008; -0.165±0.011 | 0.135 |
+| aromatic pi vs sp3 saturation | PARACELL | FractionCSP3; NumAromaticRings | as above | -0.0323±0.010; -0.151±0.019 | 0.143 |
+| aromatic pi vs sp3 saturation | EFFLUX2 | FractionCSP3; NumAromaticRings | as above | -0.0349±0.004; -0.123±0.010 | 0.114 |
+| aromatic pi vs sp3 saturation | LEAN10 | FractionCSP3; NumAromaticRings | as above | -0.0406±0.010; -0.155±0.021 | 0.144 |
+| aromatic pi vs sp3 saturation | AMIDE_PEP | FractionCSP3; NumAromaticRings | as above | -0.0404±0.005; -0.164±0.016 | 0.153 |
+| peptide-like amide backbone | SPAN_ASSEMBLE | NumAmideBonds; sqrt(NumAmideBonds*NumHDonors) | 1.33/1.26/1.14/0.59/0.72; 1.67/1.39/1.12/0.54/0.51 | +0.263±0.014; -0.252±0.041 | 0.104 |
+| peptide-like amide backbone | AMIDE_PEP | NumAmideBonds; sqrt(NumAmideBonds*NumHDonors) | as above | +0.150±0.022; -0.116±0.056 | 0.063 |
+| paracellular passage | SPAN_ASSEMBLE | max(250 - MolWt, 0); indicator(MolWt < 350)*TPSA | 3.8/4.9/7.8/8.2/26.7; 33.2/19.9/22.7/23.7/33.1 | +0.0634±0.019; +0.00664±0.011 | 0.064 |
+| paracellular passage | PARACELL | max(250 - MolWt, 0); indicator(MolWt < 350)*TPSA | as above | +0.0638±0.005; +0.0332±0.009 | 0.072 |
+
+## 3. Census
+
+| phenomenon | descriptors | hypothesis_id |
+|---|---|---|
+| membrane partitioning | MolLogP; max(MolLogP - 4, 0); (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA; SlogP_VSA12 | SPAN_ASSEMBLE |
+| membrane partitioning | MolLogP; (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA; SlogP_VSA12 | FUSE_SURF |
+| membrane partitioning | MolLogP; max(MolLogP - 4, 0) | EXT_TAILS |
+| membrane partitioning | MolLogP | ION_DEEP, BULK_SHAPE, DON_MASK, PARACELL, EFFLUX2, LEAN10, AMIDE_PEP |
+| membrane partitioning fused with ionisation | MolLogP - 3 * indicator(nAnion74) - 1 * indicator(nCation74) | ION5 |
+| polar surface burden | TPSA; max(TPSA - 140, 0); max(75 - TPSA, 0); NumHAcceptors; (PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA | SPAN_ASSEMBLE |
+| polar surface burden | TPSA; max(TPSA - 140, 0); max(75 - TPSA, 0) | EXT_TAILS |
+| polar surface burden | TPSA; (PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA; NumHAcceptors | FUSE_SURF |
+| polar surface burden | TPSA | ION_DEEP, BULK_SHAPE, DON_MASK, PARACELL, EFFLUX2, LEAN10, AMIDE_PEP, ION5 |
+| H-bond donation desolvation | NumHDonors; max(NumHDonors - 2, 0); NumHDonors / HeavyAtomCount; ErG_D_Ac_near; ErG_D_D_mid | SPAN_ASSEMBLE |
+| H-bond donation desolvation | NHOHCount; NumHDonors / HeavyAtomCount; ErG_D_Ac_near; ErG_D_D_mid | DON_MASK |
+| H-bond donation desolvation | NumHDonors; NumHDonors / HeavyAtomCount; ErG_D_D_mid | FUSE_SURF |
+| H-bond donation desolvation | NumHDonors; max(NumHDonors - 2, 0); ErG_D_Ac_near | AMIDE_PEP |
+| H-bond donation desolvation | NumHDonors; max(NumHDonors - 2, 0) | EXT_TAILS, BULK_SHAPE, PARACELL, EFFLUX2 |
+| H-bond donation desolvation | NumHDonors | ION_DEEP, LEAN10, ION5 |
+| ionisation at pH 7.4 | nAnion74; nCation74; nAnionPartial74; nCationPartial74; indicator(nAnion74) * indicator(nCation74); Carboxylic_acid; indicator(Amidine) + indicator(Guanidine) | ION_DEEP |
+| ionisation at pH 7.4 | nAnion74; nCation74; nAnionPartial74; nCationPartial74; indicator(nAnion74) * indicator(nCation74) | SPAN_ASSEMBLE |
+| ionisation at pH 7.4 | nAnion74; nCation74; nCationPartial74 | EXT_TAILS, BULK_SHAPE, DON_MASK, FUSE_SURF, PARACELL, EFFLUX2, LEAN10, AMIDE_PEP |
+| ionisation at pH 7.4 | nCationPartial74 | ION5 |
+| charge-gated partitioning | MolLogP * indicator(nAnion74); MolLogP * indicator(nCation74) | SPAN_ASSEMBLE, ION_DEEP, EXT_TAILS, BULK_SHAPE, DON_MASK, FUSE_SURF, PARACELL, EFFLUX2, AMIDE_PEP |
+| charge-gated partitioning | MolLogP * indicator(nCation74) | LEAN10 |
+| molecular bulk | MolWt; max(HeavyAtomCount - 30, 0) | SPAN_ASSEMBLE |
+| molecular bulk | VMcGowan; max(HeavyAtomCount - 30, 0) | BULK_SHAPE |
+| molecular bulk | MolWt | ION_DEEP, EXT_TAILS, DON_MASK, FUSE_SURF, PARACELL, EFFLUX2, LEAN10, AMIDE_PEP, ION5 |
+| conformational flexibility | NumRotatableBonds; NumRotatableBonds / HeavyAtomCount | SPAN_ASSEMBLE |
+| conformational flexibility | NumRotatableBonds / HeavyAtomCount; Kappa2 | BULK_SHAPE |
+| conformational flexibility | NumRotatableBonds | ION_DEEP, EXT_TAILS, DON_MASK, PARACELL, EFFLUX2, AMIDE_PEP |
+| apical efflux recognition | ErG_Ac_Ac_far / HeavyAtomCount; ErG_Ac_Hf_far; ErG_Ac_Ar_far | SPAN_ASSEMBLE |
+| apical efflux recognition | ErG_Ac_Ac_far / HeavyAtomCount; ErG_Ac_Hf_far; ErG_Ac_Ar_mid / HeavyAtomCount | EFFLUX2 |
+| apical efflux recognition | ErG_Ac_Ar_mid / HeavyAtomCount | FUSE_SURF |
+| aromatic pi vs sp3 saturation | FractionCSP3; NumAromaticRings; (C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3) | SPAN_ASSEMBLE |
+| aromatic pi vs sp3 saturation | FractionCSP3; NumAromaticRings | ION_DEEP, EXT_TAILS, BULK_SHAPE, DON_MASK, FUSE_SURF, PARACELL, EFFLUX2, LEAN10, AMIDE_PEP |
+| peptide-like amide backbone | NumAmideBonds; sqrt(NumAmideBonds * NumHDonors) | SPAN_ASSEMBLE, AMIDE_PEP |
+| paracellular passage | max(250 - MolWt, 0); indicator(MolWt < 350) * TPSA | SPAN_ASSEMBLE, PARACELL |
+
+## 4. Alternatives
+
+| phenomenon | descriptors | `## Composing` subsection |
+|---|---|---|
+| membrane partitioning | MolLogP_lipo; MolLogP_polar | raw (decompose: `MolLogP_lipo + MolLogP_polar = MolLogP`) |
+| membrane partitioning | MolLogP_lipo; MolLogP_polar; max(MolLogP_lipo - 8, 0) | Splitting a range at k |
+| membrane partitioning | (SlogP_VSA7 + SlogP_VSA8 + SlogP_VSA10 + SlogP_VSA11) / LabuteASA; SlogP_VSA12 | Surface area (VSA) |
+| polar surface burden | TPSA_ring; TPSA_chain | raw (decompose: `TPSA_ring + TPSA_chain = TPSA`) |
+| polar surface burden | TPSA_ring; TPSA_chain; max(TPSA_chain - 100, 0) | Splitting a range at k |
+| polar surface burden | EState_VSA9 + EState_VSA10; (PEOE_VSA12 + PEOE_VSA13 + PEOE_VSA14) / LabuteASA | Surface area (VSA) |
+| polar surface burden | TPSA / VMcGowan | Relating two quantities |
+| H-bond donation desolvation | NHOHCount; max(NHOHCount - 2, 0); NumHDonors / HeavyAtomCount; ErG_D_Ac_near; ErG_D_D_mid | Splitting a range at k |
+| H-bond donation desolvation | NumHDonors; max(NumHDonors - 2, 0); max(NumHDonors - 5, 0); ifelse(NumHDonors == 0, 1, 0) | Splitting a range at k |
+| ionisation at pH 7.4 | nAnion74; nCation74; nAnionPartial74; nCationPartial74; indicator(nAnion74) * indicator(nCation74); Carboxylic_acid; indicator(Amidine) + indicator(Guanidine); nAcid | Presence |
+| ionisation at pH 7.4 | nCation74 - nAnion74; nCationPartial74; nAnionPartial74 | Relating two quantities |
+| charge-gated partitioning | MolLogP - 3 * indicator(nAnion74) - 1 * indicator(nCation74) | Relating two quantities |
+| charge-gated partitioning | (1 - indicator(nAnion74)) * MolLogP_lipo; indicator(nCation74) * MolLogP_lipo | Presence |
+| molecular bulk | VMcGowan; max(HeavyAtomCount - 30, 0); max(20 - HeavyAtomCount, 0) | Splitting a range at k |
+| molecular bulk | LabuteASA / HeavyAtomCount; max(HeavyAtomCount - 30, 0) | Relating two quantities |
+| conformational flexibility | NumRotatableBonds; Kappa2 / Kappa1 | Relating two quantities |
+| apical efflux recognition | ErG_Ac_Ac_far / HeavyAtomCount; ErG_Ac_Hf_far; ErG_Ac_Ar_mid / HeavyAtomCount | raw |
+| apical efflux recognition | (ErG_Ac_Ar_far - ErG_Ac_Ar_mid) / (1 + ErG_Ac_Ar_far + ErG_Ac_Ar_mid) | Relating two quantities |
+| aromatic pi vs sp3 saturation | NumAromaticRings; (C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3); nAromAtom / HeavyAtomCount | Relating two quantities |
+| peptide-like amide backbone | NumAmideBonds; NumAmideBonds / HeavyAtomCount | Relating two quantities |
+| peptide-like amide backbone | NumAmideBonds; indicator(NumAmideBonds > 2) * NumHDonors | Splitting a range at k |
+| paracellular passage | max(250 - MolWt, 0); max(20 - HeavyAtomCount, 0) | Splitting a range at k |
+| paracellular passage | max(250 - MolWt, 0); indicator(MolWt < 350) * max(75 - TPSA, 0) | Splitting a range at k |
+
+## 5. Candidates
+
+| phenomenon | pattern | source | `## Composing` subsection | candidate descriptors |
+|---|---|---|---|---|
+| membrane partitioning | mean_by_Y_bin humped 0.73/2.56/2.98/2.85/2.46, |beta_std| 0.010-0.168 across carriers | session_descriptors, MolLogP | raw + Relating two quantities | `MolLogP_lipo`, `MolLogP_polar`, `max(MolLogP_lipo - 8, 0)` |
+| membrane partitioning | mean_by_Y_bin monotone rising 0.384→0.510, beta_std negative against its own trend | session_descriptors, (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA | Surface area (VSA) | `(SlogP_VSA7 + SlogP_VSA8 + SlogP_VSA10 + SlogP_VSA11) / LabuteASA` |
+| polar surface burden | contribution sd 0.306 with TPSA -0.412 and NumHAcceptors +0.387 opposed at r 0.821 | SPAN_ASSEMBLE | raw (decompose) | `TPSA_ring`, `TPSA_chain` |
+| polar surface burden | mean_by_Y_bin 96.0/58.2/42.0/42.8/35.6 vs 62.5/53.7/45.9/32.9/29.2 — pendant polarity falls faster than framework polarity | session_descriptors, TPSA_chain and TPSA_ring | Splitting a range at k | `max(TPSA_chain - 100, 0)` |
+| polar surface burden | mean_by_Y_bin 37.0/27.5/22.6/23.0/18.8 monotone, O/F surface | session_descriptors, EState_VSA9 + EState_VSA10 | Surface area (VSA) | `EState_VSA9 + EState_VSA10`, `(PEOE_VSA12 + PEOE_VSA13 + PEOE_VSA14) / LabuteASA` |
+| H-bond donation desolvation | signed_residual -0.398 in Y-bin 0 where NumHDonors mean 4.84, p90 5, max 14 | SPAN_ASSEMBLE, NumHDonors | Splitting a range at k | `max(NumHDonors - 5, 0)`, `max(NHOHCount - 2, 0)` |
+| H-bond donation desolvation | signed_residual +0.405 in Y-bin 4 where NumHDonors mean 1.04, p10 0 | SPAN_ASSEMBLE | Splitting a range at k | `ifelse(NumHDonors == 0, 1, 0)` |
+| ionisation at pH 7.4 | contribution sd 0.275 (thickest carrier) driven by Carboxylic_acid -0.145 and indicator(Amidine)+indicator(Guanidine) -0.157 | ION_DEEP | Presence | `Carboxylic_acid`, `indicator(Amidine) + indicator(Guanidine)`, `nAcid` |
+| ionisation at pH 7.4 | count_by_Y_bin 37/25/16/7/8 monotone | chemistry_prior, Aliphatic_carboxylic_acid | raw | `nAcid` |
+| molecular bulk | contribution sd 0.158 from MolWt -0.269 and max(HeavyAtomCount - 30, 0) +0.150 at r 0.868 (cancelling) | SPAN_ASSEMBLE | Splitting a range at k | `max(20 - HeavyAtomCount, 0)`, `VMcGowan` |
+| paracellular passage | mean_by_Y_bin 3.8/4.85/7.76/8.21/26.7 rising steeply only in Y-bin 4 | session_descriptors, max(250 - MolWt, 0) | Splitting a range at k | `max(250 - MolWt, 0)`, `max(20 - HeavyAtomCount, 0)` |
+| polar surface burden (small-molecule end) | mean_by_Y_bin 0.48/2.42/8.55/13.2/21.1, beta_std -0.001 se 0.018 beside TPSA | SPAN_ASSEMBLE, max(75 - TPSA, 0) | Splitting a range at k | `max(TPSA - 180, 0)` (tail end instead of the flat low end) |
+| apical efflux recognition | contribution sd 0.296 from ErG_Ac_Ac_far / HeavyAtomCount alone, r 0.861 with NumHAcceptors | SPAN_ASSEMBLE | raw | `ErG_Ac_Ac_far / HeavyAtomCount`, `ErG_Ac_Ar_mid / HeavyAtomCount` |
+| peptide-like amide backbone | contribution sd 0.104 from +0.263/-0.252 at r 0.92 | SPAN_ASSEMBLE | Relating two quantities | `NumAmideBonds / HeavyAtomCount` |
+| aromatic pi vs sp3 saturation | mean_by_Y_bin 2.31/2.79/3.21/3.63/3.77 monotone; FractionCSP3 flat 0.427/0.436/0.415/0.426/0.362 | session_descriptors, (C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3) | Relating two quantities | `nAromAtom / HeavyAtomCount` |
+| local electronic extremes (new) | Y-bin-0 polar molecules carry acid/phenol/amidine motifs (count_by_Y_bin 38/30/23/12/9, 37/10/8/8/6, 23/0/2/1/0) whose extreme atom charges no aggregate descriptor reads | chemistry_prior, Carboxylic_acid / Phenol / Amidine | raw | `MaxAbsPartialCharge`, `MinPartialCharge`, `MaxEStateIndex`, `MinEStateIndex` |
+| pyridine-type aromatic nitrogen acceptance (new) | count_by_Y_bin 10/23/27/22/26 rising, unlike the aliphatic-amine motifs | chemistry_prior, Pyridine_ring | raw | `Pyridine_ring`, `NumAromaticHeterocycles` |
+| amphiphilic head-tail separation (new) | count_by_Y_bin 61/36/27/36/17 (hydroxyl heads on lipophilic skeletons) with ErG far bands unread for D and pos | chemistry_prior, Primary_or_secondary_aliphatic_alcohol | Relating two quantities | `ErG_D_Hf_far / HeavyAtomCount`, `ErG_pos_Ar_far / HeavyAtomCount` |
+| skeletal elongation vs compactness (new) | count_by_Y_bin 91/79/66/70/55 for fused/bridged skeletons vs 13/9/10/9/14 for unbranched alkane | chemistry_prior, Bicyclic_ring_system / Unbranched_alkane | Relating two quantities | `Diameter / Radius`, `Kappa2 / Kappa1`, `FpDensityMorgan2` |
+
+## 6. Adjustments
+
+| move | descriptor | phenomenon | hypothesis_id | evidence |
+|---|---|---|---|---|
+| remove | ErG_Ac_Ar_far | apical efflux recognition | SPAN_ASSEMBLE | efflux contribution sd 0.296 is carried by ErG_Ac_Ac_far / HeavyAtomCount; beta_std +0.00446 against se 0.0261, sign_splits 3, r 0.726 with MolWt |
+| remove | indicator(MolWt < 350) * TPSA | paracellular passage | SPAN_ASSEMBLE | phenomenon sd 0.064; beta_std +0.00664 against se 0.0108, sign_splits 4 |
+| remove | max(75 - TPSA, 0) | polar surface burden | SPAN_ASSEMBLE | phenomenon sd 0.306 unchanged without it; beta_std -0.000999 against se 0.018, sign_splits 3 |
+| remove | ErG_D_D_mid | H-bond donation desolvation | SPAN_ASSEMBLE | donation sd 0.208; beta_std -0.0147 against se 0.012, sign_splits 4, r 0.875 with max(NumHDonors - 2, 0) |
+| remove | FractionCSP3 | aromatic pi vs sp3 saturation | SPAN_ASSEMBLE | phenomenon sd 0.148 is 0.161 from NumAromaticRings alone; beta_std -0.0109 against se 0.0129, sign_splits 4, r -0.691 with the SP2/SP3 ratio |
+| remove | NumRotatableBonds / HeavyAtomCount | conformational flexibility | SPAN_ASSEMBLE | phenomenon sd 0.070; beta_std -0.0246 against se 0.0262, sign_splits 4, r 0.737 with the raw count |
+| remove | NumRotatableBonds | conformational flexibility | EXT_TAILS | sd 0.004; beta_std -0.00411 against se 0.0104, sign_splits 2 |
+| remove | nCation74 | ionisation at pH 7.4 | ION_DEEP | thick set sd 0.275; beta_std -0.0221 against se 0.0305, sign_splits 3, r 0.796 with its own gate |
+| keep | MolLogP, max(MolLogP - 4, 0), (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA, SlogP_VSA12 | membrane partitioning | SPAN_ASSEMBLE | sd 0.104; MolLogP +0.168 against se 0.0214, ceiling -0.0698 against se 0.00807, both sign_splits 5 — the only frame where lipophilicity is not absorbed |
+| keep | TPSA, max(TPSA - 140, 0), NumHAcceptors, (PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA | polar surface burden | SPAN_ASSEMBLE | sd 0.306, the second largest; TPSA -0.412 against se 0.0531, NumHAcceptors +0.387 against se 0.0664, sign_splits 5 |
+| keep | NumHDonors, max(NumHDonors - 2, 0), NumHDonors / HeavyAtomCount, ErG_D_Ac_near | H-bond donation desolvation | SPAN_ASSEMBLE | sd 0.208; max(NumHDonors - 2, 0) -0.272 against se 0.0211, ErG_D_Ac_near +0.109 against se 0.0356, sign_splits 5 |
+| keep | nAnion74, nCation74, nAnionPartial74, nCationPartial74, indicator(nAnion74) * indicator(nCation74) | ionisation at pH 7.4 | SPAN_ASSEMBLE | sd 0.216; every member sign_splits 5, |beta_std|/se 2.4-7.5 |
+| keep | Carboxylic_acid, indicator(Amidine) + indicator(Guanidine) | ionisation at pH 7.4 | ION_DEEP | thickest carrier sd 0.275; -0.145 against se 0.0325 and -0.157 against se 0.0168 |
+| keep | MolLogP * indicator(nAnion74), MolLogP * indicator(nCation74) | charge-gated partitioning | ION_DEEP | sd 0.098; +0.0516 against se 0.0181 sign_splits 5, -0.0838 against se 0.0392 sign_splits 5 |
+| keep | MolWt, max(HeavyAtomCount - 30, 0) | molecular bulk | SPAN_ASSEMBLE | sd 0.158 net of r 0.868 cancellation; -0.269 against se 0.0688 and +0.150 against se 0.0476, sign_splits 5 |
+| keep | NumRotatableBonds | conformational flexibility | SPAN_ASSEMBLE | sd 0.070; +0.0856 against se 0.0349, sign_splits 5 — the only frame where the count is not null |
+| keep | ErG_Ac_Ac_far / HeavyAtomCount, ErG_Ac_Hf_far | apical efflux recognition | SPAN_ASSEMBLE | sd 0.296; -0.279 against se 0.0197, sign_splits 5 |
+| keep | NumAromaticRings, (C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3) | aromatic pi vs sp3 saturation | SPAN_ASSEMBLE | sd 0.148; -0.161 against se 0.0161, sign_splits 5 |
+| keep | NumAmideBonds, sqrt(NumAmideBonds * NumHDonors) | peptide-like amide backbone | SPAN_ASSEMBLE | sd 0.104 net of r 0.92; +0.263 against se 0.0136 and -0.252 against se 0.0409, both sign_splits 5 |
+| keep | max(250 - MolWt, 0) | paracellular passage | SPAN_ASSEMBLE | sd 0.064; +0.0634 against se 0.0187, sign_splits 5 |
+| keep | MolLogP | membrane partitioning | ION_DEEP, EXT_TAILS | +0.0761 against se 0.0256 and +0.0749 against se 0.0325, sign_splits 5 |
+| keep | TPSA | polar surface burden | ION_DEEP | sd 0.168; -0.168 against se 0.029, sign_splits 5 |
+| keep | NumHDonors | H-bond donation desolvation | ION_DEEP | sd 0.347, the largest single-descriptor phenomenon of the batch; -0.347 against se 0.0179 |
+| keep | MolWt | molecular bulk | ION_DEEP, EXT_TAILS | +0.0533 against se 0.0239; +0.109 against se 0.0294, sign_splits 5 |
+| keep | FractionCSP3, NumAromaticRings | aromatic pi vs sp3 saturation | ION_DEEP, EXT_TAILS | sd 0.173 and 0.135; NumAromaticRings -0.206 against se 0.0188, -0.144 against se 0.0174 |
+| keep | max(TPSA - 140, 0) | polar surface burden | EXT_TAILS | sd 0.230; +0.262 against se 0.036, sign_splits 5 |
+| keep | max(NumHDonors - 2, 0) | H-bond donation desolvation | EXT_TAILS | sd 0.462, the largest phenomenon sd of the batch; -0.184 against se 0.0395, sign_splits 5 |
+| keep | nAnion74, nCation74, nCationPartial74 | ionisation at pH 7.4 | EXT_TAILS | sd 0.221; -0.159/-0.143/-0.0787, all sign_splits 5 |
+
+## 7. Transfer
+
+| phenomenon | descriptors | transfer |
+|---|---|---|
+| membrane partitioning | MolLogP; max(MolLogP - 4, 0); (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA; SlogP_VSA12 | atom-additive logP and surface shares are defined for any skeleton; `max(MolLogP - 4, 0)` p90 0.60 — only ~10% of train_val above the knot, so the segment is thin and its slope is set by few molecules (session_descriptors) |
+| membrane partitioning | MolLogP_lipo; MolLogP_polar | both sums exist for every molecule and both are monotone in Y (5.06→4.32 humped, -4.33→-1.87 monotone); polar counterweight transfers as a size-and-heteroatom reading, not an inventory (session_descriptors) |
+| polar surface burden | TPSA; max(TPSA - 140, 0); NumHAcceptors; (PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA | N/O surface and Gasteiger-charge shares are element-level, computed identically on novel scaffolds; `max(TPSA - 140, 0)` covers the peptide/glycoside chemistry that a scaffold split can place wholly in test (session_descriptors p90 166, max 374) |
+| polar surface burden | TPSA_ring; TPSA_chain | Murcko-framework split is a graph operation, defined for any molecule; a ringless novel molecule puts all polar area in TPSA_chain (Descriptor Reference), so the pair stays populated |
+| polar surface burden | EState_VSA9 + EState_VSA10; (PEOE_VSA12 + PEOE_VSA13 + PEOE_VSA14) / LabuteASA | E-state and charge bins are atom-type-driven, not motif-driven; carbonyl/sulfonyl O and F surface transfer (session_descriptors 37.0→18.8) |
+| H-bond donation desolvation | NumHDonors; max(NumHDonors - 2, 0); NumHDonors / HeavyAtomCount; ErG_D_Ac_near | donor counting is element-level; the density form removes the size confound that scaffold-novel test chemistry can shift; ErG_D_Ac_near reads geometry (donor with acceptor within 4 bonds), a conformation-independent graph feature (coefficient_profile: positive with count held in every carrier) |
+| H-bond donation desolvation | max(NumHDonors - 5, 0); ifelse(NumHDonors == 0, 1, 0) | the upper knot sits at p90 = 5 and the zero flag at p10 = 0, so both are populated at the ends where signed_residual is largest (-0.398 bin 0, +0.405 bin 4) |
+| ionisation at pH 7.4 | nAnion74; nCation74; nAnionPartial74; nCationPartial74; indicator(nAnion74) * indicator(nCation74) | group-level protonation rules cover acid and base classes as classes, so a novel acid still scores; nAnionPartial74 prevalence 0.007-0.035 means the column is near-constant and may be effectively absent in test (session_descriptors) |
+| ionisation at pH 7.4 | Carboxylic_acid; indicator(Amidine) + indicator(Guanidine); nAcid | fragment detectors are train_val inventory: Amidine count_by_Y_bin 23/0/2/1/0 is one Y-bin-0 chemotype, so on a scaffold split the column can be all-zero in test; nAcid is the broader pattern (acid OH, anion, CF3-sulfonamide NH, tetrazole) and transfers further |
+| charge-gated partitioning | MolLogP * indicator(nAnion74); MolLogP * indicator(nCation74) | product of two transferable readings; the anion gate is nonzero for 8.8-29.5% of molecules per Y-bin, so the gated slope is estimated on a minority and may not hold on novel acids |
+| molecular bulk | MolWt; max(HeavyAtomCount - 30, 0) | both are counts with no chemotype dependence; the knot at 30 heavy atoms sits between p10 15 and p90 44, so both segments are populated in any drug-like test set |
+| conformational flexibility | NumRotatableBonds | bond-level rule, transfers; but the count is null (|beta_std| < se) in six of eight carriers, so its transfer is untested rather than established |
+| apical efflux recognition | ErG_Ac_Ac_far / HeavyAtomCount; ErG_Ac_Hf_far | acceptor-pair topology at 8-15 bonds is a graph reading of extended polyfunctional molecules; r 0.861 with NumHAcceptors says much of what it carries in train_val is acceptor count, which a novel molecule also carries |
+| aromatic pi vs sp3 saturation | NumAromaticRings; (C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3) | ring and hybridisation counts, chemotype-free; the ratio is bounded below by its denominator offset so a fully aromatic novel molecule is finite, not NaN |
+| peptide-like amide backbone | NumAmideBonds; sqrt(NumAmideBonds * NumHDonors) | acyl-nitrogen counting transfers; the coupled root is zero whenever either factor is zero, so it reads only multi-amide donors — a chemotype (peptides) a scaffold split can concentrate entirely in one side |
+| peptide-like amide backbone | NumAmideBonds; NumAmideBonds / HeavyAtomCount | density form keeps the phenomenon size-free, so a novel large peptide is not scored by size twice |
+| paracellular passage | max(250 - MolWt, 0); max(20 - HeavyAtomCount, 0) | both knots are size-only, no inventory; max(250 - MolWt, 0) mean 26.7 in Y-bin 4 against 3.8 in Y-bin 0 shows the segment is where the under-prediction sits |
+| local electronic extremes | MaxAbsPartialCharge; MinPartialCharge; MaxEStateIndex; MinEStateIndex | single-atom extremes computed from element and connectivity, so defined for unseen scaffolds; Gasteiger extremes can be NaN for unusual elements, and an extreme is one atom's value, so a single novel substituent can move the column |
+| pyridine-type aromatic nitrogen acceptance | Pyridine_ring; NumAromaticHeterocycles | ring-level counts; count_by_Y_bin 10/23/27/22/26 is the rising direction, opposite the aliphatic-amine motifs, so this separates aromatic N from basic N on novel heteroaromatics |
+| amphiphilic head-tail separation | ErG_D_Hf_far / HeavyAtomCount; ErG_pos_Ar_far / HeavyAtomCount | pharmacophore-pair topology, size-normalised; far-band counts are 0 for most small molecules, so the column is sparse and its slope rests on the extended minority |
+| skeletal elongation vs compactness | Diameter / Radius; Kappa2 / Kappa1 | pure graph invariants, bounded (~2 acyclic, →1 for rings), so no extrapolation outside train_val range on novel skeletons; read on the largest fragment only (Descriptor Reference) |
+
+## 8. Carry
+
+`CARRY_SPAN` carries SPAN_ASSEMBLE's 35 `descriptors[]` unchanged.
+
+## 9. Plan
+
+| investigation | rooted in | research question | hypotheses |
+|---|---|---|---|
+| capacity after removals | SPAN_ASSEMBLE | does the 0.397 come from length 35 or from content — same eleven phenomena at length 29 with the eight null columns removed, against the untouched 35 | `SPAN_TRIM`, `CARRY_SPAN` |
+| capacity extension by four new phenomena | SPAN_TRIM | does lengthening past 35 keep lowering MAE when the added length carries new chemistry (local electronics, aromatic-N acceptance, amphiphile separation, skeletal elongation) rather than re-encodings | `SPAN_XL`, `SPAN_TRIM` |
+| location of polar surface | SPAN_TRIM | does the framework/substituent split of polar area beat total polar area — TPSA decomposed to TPSA_ring + TPSA_chain against TPSA | `SPAN_TPSA_RC`, `SPAN_TRIM` |
+| lipophilic bulk against polar counterweight | SPAN_TRIM | does decomposing logP into its raising and lowering atom sums beat the single logP column | `SPAN_LOGP_D`, `SPAN_TRIM` |
+| ionisation depth in a long frame | SPAN_TRIM | do the acid/base fragment detectors that carried ION_DEEP's 0.405 add beyond nAnion74/nCation74/partials/zwitterion when the frame is already long | `SPAN_ION`, `SPAN_TRIM` |
+| efflux recognition ablation | SPAN_TRIM | is the -0.279 on ErG_Ac_Ac_far / HeavyAtomCount a real transporter reading or acceptor count read twice (r 0.861 with NumHAcceptors) — remove the phenomenon | `SPAN_NOEFF`, `SPAN_TRIM` |
+| local electronic extremes | SPAN_TRIM | does the strongest single-atom charge and E-state add to aggregate polarity | `SPAN_LOCQ`, `SPAN_TRIM` |
+| pyridine-type aromatic nitrogen acceptance | SPAN_TRIM | does aromatic-N acceptance (rising count_by_Y_bin) separate from basic nitrogen already carried by nCation74/nCationPartial74 | `SPAN_PYR`, `SPAN_TRIM` |
+| amphiphilic head-tail separation | SPAN_TRIM | does donor/cation separation from the lipophilic domain add beyond donor count and logP | `SPAN_AMPH`, `SPAN_TRIM` |
+| skeletal elongation vs compactness | SPAN_TRIM | does shape (cyclicity, linearity ratio) add beyond bulk and flexibility | `SPAN_SHAPE`, `SPAN_TRIM` |
+| donation encoding | SPAN_TRIM | count-plus-threshold against inventory-plus-geometry (NHOHCount, max(NHOHCount - 2, 0), density, masking, separation) | `SPAN_DONRE`, `SPAN_TRIM` |
+| range extension at both permeability extremes | SPAN_TRIM | do knots placed beyond p90 (TPSA 180, donors 5) and at the empty end (zero-donor flag, under-20-atom segment) cut the ±0.40 tail residuals | `SPAN_TAIL`, `SPAN_TRIM` |
+| amide backbone encoding | SPAN_TRIM | does the density form of the amide backbone beat the donor-coupled root that cancels 0.92 of its partner | `SPAN_AMRE`, `SPAN_TRIM` |
+
+## 10. Critique
+
+| step | critique | revision |
+|---|---|---|
+| Ranking | The length:MAE relation rests on one hypothesis above length 18, so "longer is better" is a single point; SPAN_ASSEMBLE also differs in content (efflux, amide, paracellular) from all 15-16 length peers, confounding length with phenomena. Every arm rooted in SPAN_TRIM therefore compares content at fixed length, and `SPAN_TRIM` vs `CARRY_SPAN` is the only clean length contrast. Also EXT_TAILS and BULK_SHAPE tie at 0.408 to three digits; splits means (0.4080, 0.4082) order them, and the third-best slot is decided by 0.0002 — retentions cited from EXT_TAILS are held with that fragility. | no change |
+| Intake | The contribution-sd rule forces r = 0 for pairs absent from both `co_varying` lists, so SPAN_ASSEMBLE's polar-burden sd 0.306 ignores TPSA-max(TPSA - 140, 0) r 0.766 read directly off EXT_TAILS: the true joint sd is lower and the TPSA/max(TPSA - 140, 0)/NumHAcceptors triple is partly self-cancelling. Keeping all three unexamined risks carrying a cancelling trio into every arm. One arm must move the upper knot off 140 so the segments are not near-duplicates. | `SPAN_TAIL`: add `max(TPSA - 180, 0)` |
+| Census | Phenomena appearing in every hypothesis of the previous batch (polar burden, donation, ionisation, bulk, aromatic/sp3) cannot have their absence tested, and this batch repeats that for donation, polar burden and ionisation. Only efflux gets an ablation arm. Accepted: those five carry contribution sd 0.14-0.46 in every carrier, so ablating them is not the informative experiment; efflux at sd 0.296 with r 0.861 to an acceptor count is. | no change |
+| Alternatives | `MolLogP_lipo + MolLogP_polar = MolLogP` and `TPSA_ring + TPSA_chain = TPSA`, so any hypothesis carrying a pair and its total repeats a column; the decompose arms must drop the total. Also `max(MolLogP_lipo - 8, 0)` sits above p90 7.71 and `TPSA / VMcGowan` duplicates polar area over volume already read by TPSA and MolWt together. | `SPAN_TPSA_RC`: remove `TPSA`; `SPAN_LOGP_D`: remove `MolLogP`; `MAX_A`: remove `TPSA`, remove `MolLogP` |
+| Candidates | `MaxAbsPartialCharge` / `MinPartialCharge` are Gasteiger extremes and may evaluate NaN on unusual elements, which would surface in `descriptors_with_nan`; they are kept because a NaN-carrying descriptor is still usable and the phenomenon is otherwise unencoded. `max(TPSA - 200, 0)` leaves under 5% of train_val above the knot (p90 166), too thin a segment to fit on a scaffold split — re-cut nearer p90. `ifelse(NumHDonors == 0, 1, 0)` is safe on integers (p10 = 0). | `SPAN_TAIL`: re-encode `max(TPSA - 200, 0)` as `max(TPSA - 180, 0)`; `MAX_B`: re-encode `max(TPSA - 200, 0)` as `max(TPSA - 180, 0)` |
+| Adjustments | Removing `FractionCSP3` from the SPAN frame removes the descriptor that took -0.097 in ION_DEEP and -0.096 in FUSE_SURF; its nullity is frame-specific (r -0.691 with the SP2/SP3 ratio that only SPAN carries). One arm must retain it so the phenomenon is not judged on a single encoding. Also `nAnionPartial74` prevalence 0.007-0.035 makes it nearly constant, but sign_splits 5 and se 0.008 argue retention. | `SPAN_PYR`: add `FractionCSP3` |
+| Transfer | Fragment detectors carry train_val inventory: `indicator(Amidine) + indicator(Guanidine)` is 23/0/2/1/0, a single Y-bin-0 chemotype that a scaffold split can place wholly on one side, and `Carboxylic_acid` duplicates `nAnion74` at r 0.889. Carrying them alone risks a coefficient that does not exist in test chemistry; the broader pattern count must ride alongside. | `SPAN_ION`: add `nAcid`; `MAX_B`: add `nAcid` |
+| Carry | Carrying 35 columns unchanged re-fits three columns already shown null (`ErG_Ac_Ar_far`, `indicator(MolWt < 350) * TPSA`, `max(75 - TPSA, 0)`), spending capacity for no signal; the Carry step mandates identical `descriptors[]`, so the waste is accepted and `SPAN_TRIM` is its paired control. | no change |
+| Plan | Four new phenomena appear both individually (SPAN_LOCQ, SPAN_PYR, SPAN_AMPH, SPAN_SHAPE) and jointly (SPAN_XL, maxima), so joint and separate effects are both estimable — but `Diameter / Radius` and `Kappa2 / Kappa1` read only the largest fragment, and `IsMultiComponent` prevalence is 0.7-2.1% per Y-bin, so that restriction costs little. `NumAromaticHeterocycles` overlaps `Pyridine_ring` and `NumAromaticRings`; keeping all three in one arm is the point (the phenomenon is thin otherwise). | no change |
+| Maxima | MAX_A, MAX_B and MAX_C sit at lengths 42-44 with heavy overlap in ionisation and donation, so they are three points on one design rather than three designs; MAX_C is therefore re-based on VMcGowan, decomposed framework/chain polarity and VSA-family surface columns with no MolWt and no raw TPSA, making its bulk and polar encodings disjoint from MAX_A and MAX_B. | no change |
+
+## 11. Maxima
+
+`MAX_A` (44): SPAN_TRIM frame with polar area and logP decomposed, donation extended to both tails, ionisation deepened with the fragment detectors, and the four new phenomena represented by their single strongest column each.
+`MAX_B` (42): SPAN_TRIM frame kept whole (raw `TPSA`, raw `MolLogP`), lengthened with fragment plus pattern ionisation, both tail knots, the two charge extremes, aromatic-N acceptance, the E-state O/F surface and cyclicity.
+`MAX_C` (43): surface-and-topology-based frame — `VMcGowan` for bulk, `TPSA_ring`/`TPSA_chain` with a chain knot, four VSA family shares, `NHOHCount`-led donation, amide density, no `MolWt` and no raw `TPSA`.
+
+## 12. Authoring
+
+Authored below: `SPAN_TRIM`, `SPAN_XL`, `SPAN_TPSA_RC`, `SPAN_LOGP_D`, `SPAN_ION`, `SPAN_NOEFF`, `SPAN_LOCQ`, `SPAN_PYR`, `SPAN_AMPH`, `SPAN_SHAPE`, `SPAN_DONRE`, `SPAN_TAIL`, `SPAN_AMRE`, with every Critique revision applied, plus `CARRY_SPAN` and the three maxima.
+
+## 13. Output
+
+`It3.ndjson`:
+
+```ndjson
+{"hypothesis_id": "CARRY_SPAN", "hypothesis_note": "Carry of the best-mean hypothesis SPAN_ASSEMBLE (val_MAE 0.397, sd 0.0161, length 35), descriptors[] unchanged, as the fixed reference for this batch. Phenomena and carriers: membrane partitioning with an aqueous-boundary-layer ceiling (MolLogP +0.168 se 0.021, max(MolLogP - 4, 0) -0.070, (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA, SlogP_VSA12; contribution sd 0.104 - the only frame where lipophilicity is not absorbed by TPSA and NumHDonors); polar surface burden in segments plus acceptance (TPSA -0.412, max(TPSA - 140, 0) +0.181, max(75 - TPSA, 0) null, NumHAcceptors +0.387, (PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA; sd 0.306); H-bond donation desolvation as count, threshold, density and internal masking (NumHDonors, max(NumHDonors - 2, 0) -0.272, NumHDonors / HeavyAtomCount -0.149, ErG_D_Ac_near +0.109, ErG_D_D_mid null; sd 0.208); ionisation at pH 7.4 with apical partials and the zwitterion (nAnion74, nCation74, nAnionPartial74, nCationPartial74, indicator(nAnion74) * indicator(nCation74); sd 0.216); charge-gated partitioning (two MolLogP gates; sd 0.046); molecular bulk with a saturating atom threshold (MolWt -0.269 against max(HeavyAtomCount - 30, 0) +0.150 at r 0.868; sd 0.158); conformational flexibility (NumRotatableBonds, NumRotatableBonds / HeavyAtomCount; sd 0.070); apical efflux recognition size-normalised (ErG_Ac_Ac_far / HeavyAtomCount -0.279 but r 0.861 with NumHAcceptors, ErG_Ac_Hf_far, ErG_Ac_Ar_far null; sd 0.296); aromatic pi vs sp3 saturation (NumAromaticRings -0.161, the SP2/SP3 ratio, FractionCSP3 null; sd 0.148); peptide-like amide backbone (NumAmideBonds +0.263 against sqrt(NumAmideBonds * NumHDonors) -0.252 at r 0.92; sd 0.104); paracellular passage of small polar solutes (max(250 - MolWt, 0) +0.063, indicator(MolWt < 350) * TPSA null; sd 0.064). error_by_target_quantile signed_residual -0.398/-0.197/+0.004/+0.188/+0.405 - the smallest tail compression of the batch, still symmetric.", "descriptors": ["MolLogP", "max(MolLogP - 4, 0)", "(SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA", "SlogP_VSA12", "TPSA", "max(TPSA - 140, 0)", "max(75 - TPSA, 0)", "NumHAcceptors", "(PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA", "NumHDonors", "max(NumHDonors - 2, 0)", "NumHDonors / HeavyAtomCount", "ErG_D_Ac_near", "ErG_D_D_mid", "nAnion74", "nCation74", "nAnionPartial74", "nCationPartial74", "indicator(nAnion74) * indicator(nCation74)", "MolLogP * indicator(nAnion74)", "MolLogP * indicator(nCation74)", "MolWt", "max(HeavyAtomCount - 30, 0)", "NumRotatableBonds", "NumRotatableBonds / HeavyAtomCount", "ErG_Ac_Ac_far / HeavyAtomCount", "ErG_Ac_Hf_far", "ErG_Ac_Ar_far", "FractionCSP3", "NumAromaticRings", "(C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3)", "NumAmideBonds", "sqrt(NumAmideBonds * NumHDonors)", "max(250 - MolWt, 0)", "indicator(MolWt < 350) * TPSA"]}
+{"hypothesis_id": "SPAN_TRIM", "hypothesis_note": "Investigation 'capacity after removals'. Question: is SPAN_ASSEMBLE's 0.397 length or content - the same eleven phenomena at length 29, with the six columns whose beta_std sat inside its own se removed (```ndjson
+{"hypothesis_id": "SPAN_TRIM", "hypothesis_note": "Investigation 'capacity after removals', control arm against CARRY_SPAN. Question: is SPAN_ASSEMBLE's 0.397 length or content - the same eleven phenomena at length 29 after removing the six columns whose beta_std sat inside its own se (ErG_Ac_Ar_far +0.004 se 0.026 sign_splits 3, r 0.726 with MolWt; indicator(MolWt < 350) * TPSA +0.007 se 0.011; max(75 - TPSA, 0) -0.001 se 0.018 sign_splits 3; ErG_D_D_mid -0.015 se 0.012, r 0.875 with max(NumHDonors - 2, 0); FractionCSP3 -0.011 se 0.013, r -0.691 with the SP2/SP3 ratio; NumRotatableBonds / HeavyAtomCount -0.025 se 0.026, r 0.737 with the raw count). Phenomena retained with their carriers: membrane partitioning with boundary-layer ceiling (MolLogP, max(MolLogP - 4, 0), (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA, SlogP_VSA12; sd 0.104); polar surface burden with the high-TPSA segment and acceptance (TPSA -0.412, max(TPSA - 140, 0) +0.181, NumHAcceptors +0.387, (PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA; sd 0.306); H-bond donation desolvation as count, threshold, density, internal masking (NumHDonors, max(NumHDonors - 2, 0), NumHDonors / HeavyAtomCount, ErG_D_Ac_near; sd 0.208); ionisation at pH 7.4 with apical partials and zwitterion (nAnion74, nCation74, nAnionPartial74, nCationPartial74, indicator(nAnion74) * indicator(nCation74); sd 0.216); charge-gated partitioning (both MolLogP gates); molecular bulk saturating past 30 heavy atoms (MolWt, max(HeavyAtomCount - 30, 0); sd 0.158); conformational flexibility (NumRotatableBonds, +0.086 se 0.035 only in this frame); apical efflux recognition size-normalised (ErG_Ac_Ac_far / HeavyAtomCount, ErG_Ac_Hf_far); aromatic pi vs sp3 saturation (NumAromaticRings, (C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3)); peptide-like amide backbone (NumAmideBonds, sqrt(NumAmideBonds * NumHDonors)); paracellular passage (max(250 - MolWt, 0)). Axes from SPAN_ASSEMBLE: shorten 35 to 29, no phenomenon dropped. This frame is the root of every other arm of this batch.", "descriptors": ["MolLogP", "max(MolLogP - 4, 0)", "(SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA", "SlogP_VSA12", "TPSA", "max(TPSA - 140, 0)", "NumHAcceptors", "(PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA", "NumHDonors", "max(NumHDonors - 2, 0)", "NumHDonors / HeavyAtomCount", "ErG_D_Ac_near", "nAnion74", "nCation74", "nAnionPartial74", "nCationPartial74", "indicator(nAnion74) * indicator(nCation74)", "MolLogP * indicator(nAnion74)", "MolLogP * indicator(nCation74)", "MolWt", "max(HeavyAtomCount - 30, 0)", "NumRotatableBonds", "ErG_Ac_Ac_far / HeavyAtomCount", "ErG_Ac_Hf_far", "NumAromaticRings", "(C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3)", "NumAmideBonds", "sqrt(NumAmideBonds * NumHDonors)", "max(250 - MolWt, 0)"]}
+{"hypothesis_id": "SPAN_XL", "hypothesis_note": "Investigation 'capacity extension by four new phenomena', rooted in SPAN_TRIM. Question: does lengthening past 35 keep lowering MAE when the added length carries chemistry no model_card hypothesis has read, rather than re-encodings of what is already there. Four phenomena added at once, each also tested alone (SPAN_LOCQ, SPAN_PYR, SPAN_AMPH, SPAN_SHAPE) so joint and separate effects are both estimable: local electronic extremes - the strongest single-atom charge and E-state, the desolvation cost of one very polar atom that no aggregate (TPSA, NumHDonors, PEOE shares) reads (MaxAbsPartialCharge, MinPartialCharge, MaxEStateIndex, MinEStateIndex); pyridine-type aromatic nitrogen acceptance - aromatic N accepts without protonating at pH 7.4 and its chemistry_prior count_by_Y_bin rises 10/23/27/22/26, opposite the aliphatic-amine motifs nCation74 reads (Pyridine_ring, NumAromaticHeterocycles); amphiphilic head-tail separation - a donor or cation held far from the lipophilic domain makes a surfactant-like molecule that stays at the interface, size-normalised so it is not bulk read again (ErG_D_Hf_far / HeavyAtomCount, ErG_pos_Ar_far / HeavyAtomCount); skeletal elongation vs compactness - fused/bridged skeletons (chemistry_prior Bicyclic_ring_system 91/79/66/70/55) against extended chains, as bounded graph ratios that cannot extrapolate on novel skeletons (Diameter / Radius, Kappa2 / Kappa1). All eleven SPAN_TRIM phenomena retained at SPAN_TRIM encodings. Axes from SPAN_TRIM: add four phenomena, lengthen 29 to 39.", "descriptors": ["MolLogP", "max(MolLogP - 4, 0)", "(SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA", "SlogP_VSA12", "TPSA", "max(TPSA - 140, 0)", "NumHAcceptors", "(PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA", "NumHDonors", "max(NumHDonors - 2, 0)", "NumHDonors / HeavyAtomCount", "ErG_D_Ac_near", "nAnion74", "nCation74", "nAnionPartial74", "nCationPartial74", "indicator(nAnion74) * indicator(nCation74)", "MolLogP * indicator(nAnion74)", "MolLogP * indicator(nCation74)", "MolWt", "max(HeavyAtomCount - 30, 0)", "NumRotatableBonds", "ErG_Ac_Ac_far / HeavyAtomCount", "ErG_Ac_Hf_far", "NumAromaticRings", "(C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3)", "NumAmideBonds", "sqrt(NumAmideBonds * NumHDonors)", "max(250 - MolWt, 0)", "MaxAbsPartialCharge", "MinPartialCharge", "MaxEStateIndex", "MinEStateIndex", "Pyridine_ring", "NumAromaticHeterocycles", "ErG_D_Hf_far / HeavyAtomCount", "ErG_pos_Ar_far / HeavyAtomCount", "Diameter / Radius", "Kappa2 / Kappa1"]}
+{"hypothesis_id": "SPAN_TPSA_RC", "hypothesis_note": "Investigation 'location of polar surface', rooted in SPAN_TRIM. Question: does where the polar area sits beat how much there is - polar surface burden decomposed onto the Murcko framework and the substituents (TPSA_ring mean_by_Y_bin 62.5/53.7/45.9/32.9/29.2, TPSA_chain 96.0/58.2/42.0/42.8/35.6) instead of the total TPSA (159/112/87.9/75.8/64.8). Pendant polar area falls 2.7-fold from Y-bin 0 to Y-bin 4 while framework polar area falls 2.1-fold, so substituent polarity is the steeper penalty and an embedded heteroaromatic N should cost less than a hanging amide or hydroxyl - one coefficient on the total cannot express that. max(TPSA - 140, 0) retained as the high-burden segment; the two parts sum to TPSA so both slopes remain identified. Remaining ten phenomena at SPAN_TRIM encodings: membrane partitioning (MolLogP, max(MolLogP - 4, 0), (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA, SlogP_VSA12); donation (NumHDonors, max(NumHDonors - 2, 0), NumHDonors / HeavyAtomCount, ErG_D_Ac_near); ionisation at pH 7.4 (nAnion74, nCation74, nAnionPartial74, nCationPartial74, zwitterion); charge-gated partitioning; bulk (MolWt, max(HeavyAtomCount - 30, 0)); flexibility (NumRotatableBonds); efflux recognition (ErG_Ac_Ac_far / HeavyAtomCount, ErG_Ac_Hf_far); aromatic pi vs sp3; amide backbone; paracellular passage. Axes from SPAN_TRIM: decompose polar surface burden, lengthen 29 to 30. Critique revision applied: TPSA removed, since TPSA_ring + TPSA_chain = TPSA and carrying the pair with the total repeats a column.", "descriptors": ["MolLogP", "max(MolLogP - 4, 0)", "(SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA", "SlogP_VSA12", "TPSA_ring", "TPSA_chain", "max(TPSA - 140, 0)", "NumHAcceptors", "(PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA", "NumHDonors", "max(NumHDonors - 2, 0)", "NumHDonors / HeavyAtomCount", "ErG_D_Ac_near", "nAnion74", "nCation74", "nAnionPartial74", "nCationPartial74", "indicator(nAnion74) * indicator(nCation74)", "MolLogP * indicator(nAnion74)", "MolLogP * indicator(nCation74)", "MolWt", "max(HeavyAtomCount - 30, 0)", "NumRotatableBonds", "ErG_Ac_Ac_far / HeavyAtomCount", "ErG_Ac_Hf_far", "NumAromaticRings", "(C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3)", "NumAmideBonds", "sqrt(NumAmideBonds * NumHDonors)", "max(250 - MolWt, 0)"]}
+{"hypothesis_id": "SPAN_LOGP_D", "hypothesis_note": "Investigation 'lipophilic bulk against polar counterweight', rooted in SPAN_TRIM. Question: does splitting the partition coefficient into the atom contributions that raise it and those that lower it beat the single net column. MolLogP mean_by_Y_bin is humped (0.73/2.56/2.98/2.85/2.46) and its beta_std ranged +0.010 to +0.168 across the previous batch, i.e. the net column is unstable; its two halves are not - MolLogP_lipo 5.06/5.78/5.66/5.15/4.32 is also humped but MolLogP_polar rises monotonically -4.33/-3.22/-2.68/-2.30/-1.87 across every Y-bin, the cleanest monotone lipophilicity-family trend in session_descriptors. Membrane partitioning therefore carried as MolLogP_lipo, MolLogP_polar, max(MolLogP - 4, 0) (ceiling on the net value, a distinct column), (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA, SlogP_VSA12. Charge-gated partitioning keeps its two MolLogP gates - the gates read the net value inside a product and are a different phenomenon. Remaining phenomena at SPAN_TRIM encodings: polar surface burden (TPSA, max(TPSA - 140, 0), NumHAcceptors, PEOE1-3 share); donation (NumHDonors, max(NumHDonors - 2, 0), NumHDonors / HeavyAtomCount, ErG_D_Ac_near); ionisation at pH 7.4 (four counts plus zwitterion); bulk; flexibility; efflux recognition; aromatic pi vs sp3; amide backbone; paracellular passage. Axes from SPAN_TRIM: decompose membrane partitioning, lengthen 29 to 30. Critique revision applied: raw MolLogP removed, since MolLogP_lipo + MolLogP_polar = MolLogP.", "descriptors": ["MolLogP_lipo", "MolLogP_polar", "max(MolLogP - 4, 0)", "(SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA", "SlogP_VSA12", "TPSA", "max(TPSA - 140, 0)", "NumHAcceptors", "(PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA", "NumHDonors", "max(NumHDonors - 2, 0)", "NumHDonors / HeavyAtomCount", "ErG_D_Ac_near", "nAnion74", "nCation74", "nAnionPartial74", "nCationPartial74", "indicator(nAnion74) * indicator(nCation74)", "MolLogP * indicator(nAnion74)", "MolLogP * indicator(nCation74)", "MolWt", "max(HeavyAtomCount - 30, 0)", "NumRotatableBonds", "ErG_Ac_Ac_far / HeavyAtomCount", "ErG_Ac_Hf_far", "NumAromaticRings", "(C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3)", "NumAmideBonds", "sqrt(NumAmideBonds * NumHDonors)", "max(250 - MolWt, 0)"]}
+```
+
+Continuing with the remaining arms.

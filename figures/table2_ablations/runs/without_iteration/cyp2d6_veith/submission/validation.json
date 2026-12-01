@@ -1,0 +1,208 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUPRC": {
+   "mean": 0.512,
+   "sd": 0.0134,
+   "splits": [
+    0.529,
+    0.496,
+    0.496,
+    0.517,
+    0.521
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": -1.85,
+  "descriptors": [
+   {
+    "descriptor": "(SlogP_VSA6 + SlogP_VSA7 + SlogP_VSA8 + SlogP_VSA12) / LabuteASA",
+    "beta_std": 0.279,
+    "se": 0.0491,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aromatic_amine",
+    "beta_std": -0.0811,
+    "se": 0.00812,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aromatic_carboxylic_acid",
+    "beta_std": -0.0318,
+    "se": 0.0167,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Carbonyl_group / (1 + HeavyAtomCount)",
+    "beta_std": -0.242,
+    "se": 0.0149,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "EState_VSA9",
+    "beta_std": 0.114,
+    "se": 0.0302,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "HeavyAtomCount",
+    "beta_std": 1.11,
+    "se": 0.114,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Kappa2",
+    "beta_std": -0.855,
+    "se": 0.0658,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Morpholine_ring",
+    "beta_std": -0.0942,
+    "se": 0.0113,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "N-dealkylation_substrate_type_2",
+    "beta_std": 0.152,
+    "se": 0.0162,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticRings",
+    "beta_std": -0.517,
+    "se": 0.048,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": 0.49,
+    "se": 0.0406,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": 1.0,
+    "se": 0.0369,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Piperazine_ring",
+    "beta_std": 0.00287,
+    "se": 0.0108,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "Piperidine_ring",
+    "beta_std": 0.185,
+    "se": 0.0146,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Primary_amine",
+    "beta_std": 0.131,
+    "se": 0.0294,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Pyridine_ring",
+    "beta_std": 0.0545,
+    "se": 0.0162,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SMR_VSA10",
+    "beta_std": 0.208,
+    "se": 0.0344,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SlogP_VSA1",
+    "beta_std": -0.097,
+    "se": 0.0248,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SlogP_VSA12",
+    "beta_std": -0.193,
+    "se": 0.0464,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SlogP_VSA4 + SlogP_VSA5",
+    "beta_std": -0.196,
+    "se": 0.0164,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SlogP_VSA6",
+    "beta_std": -0.195,
+    "se": 0.0712,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SlogP_VSA7 + SlogP_VSA8",
+    "beta_std": -0.185,
+    "se": 0.0291,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": -1.31,
+    "se": 0.0486,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Carboxylic_acid)",
+    "beta_std": 0.213,
+    "se": 0.0302,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(ErG_pos_Ar_mid) * MolLogP",
+    "beta_std": 0.32,
+    "se": 0.0186,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Guanidine) + indicator(Amidine)",
+    "beta_std": 0.0573,
+    "se": 0.00996,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Imidazole_ring)",
+    "beta_std": 0.201,
+    "se": 0.00961,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Secondary_amine) * (1 - indicator(Carbonyl_group)) * (1 - indicator(Sulfonamide))",
+    "beta_std": 0.107,
+    "se": 0.0149,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(HeavyAtomCount - 32, 0)",
+    "beta_std": -0.353,
+    "se": 0.0637,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.658,
+    "se": 0.0935,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAromAtom / HeavyAtomCount",
+    "beta_std": 0.397,
+    "se": 0.0588,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

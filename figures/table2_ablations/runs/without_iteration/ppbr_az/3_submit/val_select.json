@@ -1,0 +1,38 @@
+{
+ "run_timestamp": "1001_1432",
+ "val_key": "val_MAE",
+ "direction": "lower_is_better",
+ "chosen": "broad_logp_28",
+ "ranked": [
+  {
+   "hypothesis_id": "broad_logp_28",
+   "val_mean": 8.98,
+   "n_descriptors": 28,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "surface_ph74_18",
+   "val_mean": 9.12,
+   "n_descriptors": 18,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "surface_frag_18",
+   "val_mean": 9.29,
+   "n_descriptors": 19,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "frag_ion_18",
+   "val_mean": 9.38,
+   "n_descriptors": 18,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "lipo_ion_core10",
+   "val_mean": 9.52,
+   "n_descriptors": 11,
+   "card_order": 0
+  }
+ ]
+}

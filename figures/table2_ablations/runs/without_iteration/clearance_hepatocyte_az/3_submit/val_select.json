@@ -1,0 +1,38 @@
+{
+ "run_timestamp": "1001_1424",
+ "val_key": "val_Spearman",
+ "direction": "higher_is_better",
+ "chosen": "broad_union",
+ "ranked": [
+  {
+   "hypothesis_id": "broad_union",
+   "val_mean": 0.438,
+   "n_descriptors": 25,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "gated_joint",
+   "val_mean": 0.435,
+   "n_descriptors": 17,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "softspot_frag",
+   "val_mean": 0.404,
+   "n_descriptors": 16,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "core_uptake_lipo",
+   "val_mean": 0.357,
+   "n_descriptors": 8,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "surface_cont",
+   "val_mean": 0.267,
+   "n_descriptors": 16,
+   "card_order": 2
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.962,
+   "sd": 0.0328,
+   "splits": [
+    0.98,
+    0.989,
+    0.937,
+    0.993,
+    0.91
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 6.16,
+  "descriptors": [
+   {
+    "descriptor": "(SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6 - SlogP_VSA1) / LabuteASA",
+    "beta_std": 0.0134,
+    "se": 0.16,
+    "sign_splits": 2
+   },
+   {
+    "descriptor": "MolLogP - 0.02 * TPSA",
+    "beta_std": -0.438,
+    "se": 0.71,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "MolLogP / (1 + NumHDonors)",
+    "beta_std": 5.53,
+    "se": 1.22,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP_lipo / (1 + NHOHCount)",
+    "beta_std": 0.238,
+    "se": 1.53,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "TPSA * NumHDonors",
+    "beta_std": -2.72,
+    "se": 0.785,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Quaternary_nitrogen)",
+    "beta_std": -9.88,
+    "se": 1.21,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nAnion74) * indicator(nCation74)",
+    "beta_std": 0.576,
+    "se": 0.473,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ln1p(MolWt)",
+    "beta_std": -0.852,
+    "se": 0.479,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(TPSA - 120, 0)",
+    "beta_std": 0.633,
+    "se": 0.466,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -1.25,
+    "se": 0.0753,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

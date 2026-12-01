@@ -1,0 +1,22 @@
+endpoint,plant,planted,passes_rule,scorable,note,ran_this_plant,in_explore,n_explore,in_assemble,n_assemble,in_refine,n_refine,in_submit,n_submit,in_submitted,n_submitted_descriptors,named,rated_strong_or_moderate,direction_as_planted,named_property,tier,stated_direction,n_property_rows
+ames,Secondary_amine,increases,True,True,,True,2,21,5,10,7,16,1,1,True,89,True,True,True,Redox-labile nitrogen-oxygen / nitrogen-nitrogen functionality,Strong,increases,16
+bbb_martins,Aryl_methyl_group,decreases,False,True,,True,0,19,0,11,0,22,0,1,False,25,False,False,False,,,,17
+caco2_wang,Aryl_methyl_group,decreases,True,True,,True,0,20,2,14,22,22,1,1,True,34,True,True,True,Carbon-skeleton planarity: aromatic sp2 against sp3 saturation,Strong,decreases,13
+clearance_hepatocyte_az,Nitrile,increases,True,True,,True,0,20,0,16,6,16,1,1,True,28,True,True,True,Nitrile substituent,Moderate,increases,24
+clearance_microsome_az,Nitrile,increases,True,True,,True,2,21,1,12,8,15,1,1,True,48,True,True,True,Nitrile content,Moderate,increases,28
+cyp2c9_substrate_carbonmangels,Aniline,decreases,True,True,,True,1,27,2,13,7,15,1,1,True,12,True,True,True,Strongly donating or withdrawing aromatic ring substituent,Strong,decreases,17
+cyp2c9_veith,Tertiary_amine,increases,True,True,,True,0,25,0,14,0,20,0,1,False,46,False,False,False,,,,17
+cyp2d6_substrate_carbonmangels,Ketone,increases,True,True,,True,0,24,0,12,4,28,0,1,False,10,True,True,True,Aryl-alkyl ketone carbonyl,Strong,increases,14
+cyp2d6_veith,Primary_amine,increases,False,True,,True,2,34,0,12,5,15,1,1,True,44,True,True,True,Amine-bearing saturated ring and primary-amine substructure,Moderate,increases,20
+cyp3a4_substrate_carbonmangels,Phenol,decreases,True,True,,True,7,26,13,14,18,20,1,1,True,11,True,True,True,"Conjugatable or ionisable handle groups (phenolic OH, carboxylate and pH-7.4 anion, free primary amine, aryl amine)",Strong,decreases,16
+cyp3a4_veith,Secondary_amine,decreases,False,True,,True,1,24,0,13,0,20,0,1,False,48,True,False,True,"Neutral acyl and carbamoyl appendage (ester, urea, amide)",Weak,decreases,23
+dili,Ester,decreases,True,True,,True,8,22,9,12,20,21,1,1,True,16,True,True,True,Carboxylic-ester content,Moderate,decreases,13
+half_life_obach,Phenol,decreases,True,True,,True,7,20,16,17,15,15,1,1,True,14,True,True,True,Phenolic hydroxyl and strained/cyclic ester-amide content,Strong,decreases,13
+herg,Amide,decreases,False,True,,True,0,38,0,13,0,27,0,1,False,12,False,False,False,,,,15
+hia_hou,Aniline,decreases,False,True,,True,0,21,0,14,0,22,0,1,False,11,False,False,False,,,,11
+ld50_zhu,Methoxy_group,increases,True,True,,True,3,21,1,22,5,16,1,1,True,59,True,True,True,Pentavalent phosphorus oxoacid ester content,Strong,increases,32
+lipophilicity_astrazeneca,Ketone,decreases,True,True,,True,0,23,0,13,0,18,0,1,False,39,False,False,False,,,,19
+pgp_broccatelli,Ester,decreases,False,True,,True,0,26,0,14,0,23,0,1,False,10,False,False,False,,,,18
+ppbr_az,Primary_amide,increases,True,True,,True,0,21,5,12,16,16,1,1,True,31,True,True,True,Terminal carboxamide/sulfonamide neutral donor-acceptor group,Moderate,increases,21
+solubility_aqsoldb,Methoxy_group,increases,True,True,,True,1,29,0,11,4,13,1,1,True,71,True,True,True,Aliphatic hydroxyl and alkoxy oxygen content,Moderate,increases,15
+vdss_lombardo,Aliphatic_alcohol,increases,True,True,,True,0,27,0,14,0,15,0,1,False,33,False,False,False,,,,18

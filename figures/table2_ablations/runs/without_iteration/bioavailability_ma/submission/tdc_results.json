@@ -1,0 +1,16 @@
+{
+  "endpoint": "bioavailability_ma",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 19,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.582,
+    "sd": 0.005
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.711,
+    "sd": 0.004
+  }
+}

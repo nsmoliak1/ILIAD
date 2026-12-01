@@ -1,0 +1,80 @@
+{
+ "run_timestamp": "1001_1840",
+ "val_key": "val_MAE",
+ "direction": "lower_is_better",
+ "chosen": "H12_wide_curated",
+ "ranked": [
+  {
+   "hypothesis_id": "H12_wide_curated",
+   "val_mean": 0.621,
+   "n_descriptors": 97,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "H04_clogp_ionisation",
+   "val_mean": 0.651,
+   "n_descriptors": 22,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "H10_halogen_aromatic_chemotype",
+   "val_mean": 0.699,
+   "n_descriptors": 42,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "H09_clogp_plus_slogpvsa",
+   "val_mean": 0.701,
+   "n_descriptors": 26,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "H11_extremes_and_density",
+   "val_mean": 0.704,
+   "n_descriptors": 23,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "H03_clogp_polarity_size",
+   "val_mean": 0.826,
+   "n_descriptors": 9,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "H08_topology_composition",
+   "val_mean": 0.841,
+   "n_descriptors": 34,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "H06_charge_refractivity_vsa",
+   "val_mean": 0.851,
+   "n_descriptors": 24,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "H05_slogp_vsa_additive",
+   "val_mean": 0.853,
+   "n_descriptors": 13,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "H02_crippen_split",
+   "val_mean": 0.869,
+   "n_descriptors": 4,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "H07_estate_surface",
+   "val_mean": 0.871,
+   "n_descriptors": 23,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "H01_clogp_only",
+   "val_mean": 0.877,
+   "n_descriptors": 1,
+   "card_order": 0
+  }
+ ]
+}

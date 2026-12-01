@@ -1,0 +1,228 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "descriptors_with_nan": [],
+  "unknown_descriptors": [],
+  "val_MAE": {
+   "mean": 0.395,
+   "sd": 0.0172,
+   "splits": [
+    0.418,
+    0.374,
+    0.412,
+    0.391,
+    0.38
+   ]
+  },
+  "error_by_target_quantile": {
+   "bin_edges": [
+    -7.76,
+    -5.87,
+    -5.3,
+    -4.87,
+    -4.52,
+    -3.51
+   ],
+   "mae": [
+    0.524,
+    0.385,
+    0.306,
+    0.317,
+    0.44
+   ],
+   "signed_residual": [
+    -0.386,
+    -0.2,
+    0.00167,
+    0.188,
+    0.395
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": -5.22,
+  "descriptors": [
+   {
+    "descriptor": "(C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3)",
+    "beta_std": 0.0127,
+    "se": 0.0121,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "(PEOE_VSA1 + PEOE_VSA2 + PEOE_VSA3) / LabuteASA",
+    "beta_std": -0.0485,
+    "se": 0.032,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "(SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA",
+    "beta_std": -0.0418,
+    "se": 0.0139,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ac_Ac_far / HeavyAtomCount",
+    "beta_std": -0.28,
+    "se": 0.0102,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ac_Hf_far",
+    "beta_std": -0.0206,
+    "se": 0.0188,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "ErG_D_Ac_near",
+    "beta_std": 0.108,
+    "se": 0.0315,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.151,
+    "se": 0.0318,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP * indicator(nAnion74)",
+    "beta_std": 0.0386,
+    "se": 0.0187,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP * indicator(nCation74)",
+    "beta_std": -0.0333,
+    "se": 0.0343,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": -0.264,
+    "se": 0.0732,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAmideBonds",
+    "beta_std": 0.287,
+    "se": 0.0133,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticRings",
+    "beta_std": -0.105,
+    "se": 0.0132,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHAcceptors",
+    "beta_std": 0.428,
+    "se": 0.0691,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": 0.0308,
+    "se": 0.0954,
+    "sign_splits": 2
+   },
+   {
+    "descriptor": "NumHDonors / HeavyAtomCount",
+    "beta_std": -0.166,
+    "se": 0.0335,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": 0.0215,
+    "se": 0.0116,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SlogP_VSA12",
+    "beta_std": -0.052,
+    "se": 0.0159,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA_chain",
+    "beta_std": -0.303,
+    "se": 0.0438,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA_ring",
+    "beta_std": -0.374,
+    "se": 0.04,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nAnion74) * indicator(nCation74)",
+    "beta_std": -0.0812,
+    "se": 0.0185,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(250 - MolWt, 0)",
+    "beta_std": 0.0648,
+    "se": 0.0185,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(HeavyAtomCount - 30, 0)",
+    "beta_std": 0.175,
+    "se": 0.0311,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(MolLogP - 4, 0)",
+    "beta_std": -0.0684,
+    "se": 0.00848,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(NumHDonors - 2, 0)",
+    "beta_std": -0.319,
+    "se": 0.0322,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(TPSA - 140, 0)",
+    "beta_std": 0.183,
+    "se": 0.0337,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.102,
+    "se": 0.0133,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnionPartial74",
+    "beta_std": -0.0308,
+    "se": 0.00644,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": -0.102,
+    "se": 0.0374,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCationPartial74",
+    "beta_std": -0.0714,
+    "se": 0.0113,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "sqrt(NumAmideBonds * NumHDonors)",
+    "beta_std": -0.223,
+    "se": 0.0458,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

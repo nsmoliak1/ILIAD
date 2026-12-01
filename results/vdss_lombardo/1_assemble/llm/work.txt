@@ -1,0 +1,384 @@
+--- assistant ---
+# Working_Analysis
+
+## 1. Endpoint
+
+VDss (L/kg) = (V_p + V_e·(1−E) + V_r·fu/fut …); operationally **VDss rises with the ratio of unbound fraction in plasma to unbound fraction in tissue**. The processes producing it:
+
+- **Plasma-side sequestration.** Albumin binds carboxylate/acyl-sulfonamide anions with affinity that climbs steeply with lipophilicity of the anion; α1-acid glycoprotein and lipoproteins bind lipophilic bases. High plasma binding → drug held in 0.04–0.2 L/kg plasma compartment.
+- **Tissue-side sequestration.** Electrostatic binding of protonated amines to acidic phospholipid head groups (phosphatidylserine, cardiolipin) and lysosomal pH trapping of bases; partition of neutral lipophiles into triglyceride/membrane phase. These push VDss above total body water (0.6 L/kg), to 10–700 L/kg for cationic amphiphiles.
+- **Extracellular confinement.** Permanently charged, highly hydrophilic or high-charge-density species (poly-anions, poly-cations, zwitterions) cannot cross membranes; VDss floors at extracellular volume ~0.2–0.3 L/kg.
+- **Membrane permeation cost.** Desolvation of H-bond donors and polar surface, and molecular size, set the rate/extent of access to intracellular water and tissue lipid.
+- **Dilution reference.** A neutral, small, moderately polar molecule with no binding sits at total body water.
+
+How they combine: the two binding phases **compete as a ratio**, so the drivers act multiplicatively on VDss and additively on log VDss (the fitted intercept 0.044 with beta_std ~0.1–0.6 and residuals reported in L/kg confirms a log-scaled fit with back-transformed residuals). Charge and lipophilicity do not add: a cation only accumulates in tissue if it also carries hydrophobic bulk; an acid only binds albumin strongly if it is lipophilic. These are genuine **interactions**.
+
+Phenomena implied: acid ionisation at pH 7.4; base ionisation at pH 7.4 (including weak-base partial protonation); zwitterionic charge cancellation; lipophilic bulk; polar hydration and hydrogen bonding; molecular size and volume; cationic amphiphilicity; albumin binding of lipophilic anions; molecular shape and flexibility; **ionisable-centre charge density per volume** (hydrophilic poly-ion confinement — charge and size acting jointly, not either alone); **electronic polarity extremes** (strength of the strongest donor/acceptor atom, as against how many polar atoms there are); **acyl backbone and neutral carbonyl character** (peptidic amide backbones are protein-bound and extracellular, while ketone/phenol neutrals partition); **permanent formal charge and salt presentation** (quaternary ammonium drawn charged; counter-ions).
+
+## 2. Ranking
+
+| hypothesis_id | phenomena | descriptors[] length | mean | sd | error_by_target_quantile |
+|---|---|---|---|---|---|
+| BIG | acid ion., base ion., lipo bulk, hydration, size, amphiphilicity, albumin-anion, zwitterion, shape | 26 | 0.668 | 0.0555 | mae 0.600/0.745/0.767/1.12/15.2; sr −0.585/−0.698/−0.469/+0.390/+15.0 |
+| SPAN_C | same nine, ErG + framework/substituent + topological encoding | 20 | 0.651 | 0.0485 | mae 0.531/0.552/0.758/1.32/15.3; sr −0.518/−0.487/−0.414/+0.225/+15.0 |
+| SPAN_B | same nine, pattern-count + fragment-family + VSA encoding | 17 | 0.647 | 0.0513 | mae 0.487/0.661/0.802/1.17/15.7; sr −0.478/−0.592/−0.501/+0.197/+15.6 |
+| SPAN_A | same nine, direct physicochemical encoding | 16 | 0.641 | 0.0689 | mae 0.719/1.09/0.683/1.01/15.7; sr −0.710/−1.04/−0.411/+0.583/+15.7 |
+| CHG_LIPO_INT | acid ion., base ion., lipo bulk, hydration, size, amphiphilicity, albumin-anion | 7 | 0.635 | 0.0682 | mae 0.744/1.21/0.688/1.02/15.8; sr −0.737/−1.15/−0.431/+0.632/+15.8 |
+| ZWITT | as CHG_LIPO_INT + zwitterion | 8 | 0.632 | 0.0681 | mae 0.753/1.21/0.695/1.03/15.8; sr −0.747/−1.16/−0.431/+0.625/+15.8 |
+| CHG_LIPO_INT_ONLY | acid ion., base ion., hydration, amphiphilicity, albumin-anion | 5 | 0.630 | 0.0562 | mae 0.666/0.894/0.687/0.997/16.0; sr −0.659/−0.840/−0.440/+0.627/+16.0 |
+| ION_PH74 | acid ion., base ion. (dense pH-7.4) | 8 | 0.619 | 0.0585 | mae 0.471/0.666/0.888/1.00/16.2; sr −0.467/−0.603/−0.609/+0.331/+16.2 |
+| CORE_SHAPE | acid ion., base ion., lipo bulk, hydration, size, shape | 9 | 0.615 | 0.0657 | mae 0.702/0.769/0.562/0.978/16.2; sr −0.695/−0.718/−0.317/+0.766/+16.2 |
+| CHG_LIPO_ADD | acid ion., base ion., lipo bulk, hydration, size | 5 | 0.608 | 0.0662 | mae 0.717/0.739/0.565/0.973/16.3; sr −0.710/−0.684/−0.330/+0.788/+16.3 |
+| ACID_MIN | acid ionisation | 2 | 0.542 | 0.073 | mae 0.609/0.778/0.821/0.898/16.7; sr −0.607/−0.712/−0.549/+0.807/+16.7 |
+| ALB | albumin-anion, lipo bulk | 5 | 0.527 | 0.0814 | mae 0.698/0.774/0.635/1.03/16.6; sr −0.690/−0.731/−0.432/+0.906/+16.6 |
+| NETCHG | acid+base ionisation (net), partial ionisation | 3 | 0.524 | 0.0436 | mae 1.50/0.795/0.456/1.10/16.7; sr −1.50/−0.772/−0.173/+1.02/+16.7 |
+| ION_FRAG | acid ion., base ion. (fragment encoding) | 8 | 0.524 | 0.0283 | mae 0.807/0.800/0.454/1.02/16.7; sr −0.796/−0.771/−0.264/+0.815/+16.7 |
+| AMPHI | amphiphilicity (dense), lipo bulk | 6 | 0.519 | 0.0465 | mae 0.877/0.678/0.575/1.35/15.8; sr −0.872/−0.634/−0.184/+0.803/+15.5 |
+| POLAR_MIN | hydration | 3 | 0.511 | 0.0695 | mae 0.673/0.635/0.554/1.08/16.7; sr −0.671/−0.590/−0.325/+0.889/+16.7 |
+| ERG_GEOM | all nine at ErG-geometry encoding | 9 | 0.508 | 0.0367 | mae 0.720/0.611/0.502/1.36/15.8; sr −0.715/−0.563/−0.217/+0.716/+15.4 |
+| LIPOPOLAR | lipo bulk, hydration (decomposed) | 4 | 0.494 | 0.0778 | mae 0.693/0.624/0.621/1.08/16.5; sr −0.690/−0.552/−0.345/+0.851/+16.5 |
+| VSA_SURF | lipo bulk, hydration, size (surface-fraction encoding) | 8 | 0.415 | 0.0919 | mae 0.753/0.665/0.575/1.17/16.9; sr −0.752/−0.622/−0.335/+0.928/+16.9 |
+| BASE_MIN | base ionisation | 2 | 0.413 | 0.0458 | mae 0.749/0.680/0.696/1.04/16.8; sr −0.749/−0.674/−0.248/+0.845/+16.8 |
+| LIPO_MIN | lipo bulk | 2 | 0.281 | 0.0727 | mae 0.858/0.682/0.396/1.24/17.1; sr −0.855/−0.664/−0.227/+1.23/+17.1 |
+| SHAPE_MIN | shape | 4 | 0.186 | 0.0889 | mae 0.873/0.719/0.286/1.33/17.3; sr −0.873/−0.713/−0.153/+1.33/+17.3 |
+| SIZE_MIN | size | 3 | 0.182 | 0.0531 | mae 0.872/0.691/0.310/1.31/17.3; sr −0.872/−0.688/−0.166/+1.31/+17.3 |
+
+**Length against mean.** The batch spans length 2 to 26. Mean `Spearman` rises with length essentially monotonically across the dense-phenomenon line: 5 → 0.608/0.630, 7–9 → 0.615–0.635, 16 → 0.641, 17 → 0.647, 20 → 0.651, 26 → 0.668. Short hypotheses only reach 0.54 (ACID_MIN, length 2) and single-phenomenon floors below 0.30 for size/shape/lipophilicity. No capacity ceiling is visible at 26; the sd does not grow with length (BIG sd 0.0555 < CHG_LIPO_INT sd 0.0682). **Capacity should be lengthened past 26, not capped.**
+
+**Largest signed_residual Y-bin.** For every hypothesis the largest signed_residual is **b4** (+15.0 to +17.3, under-prediction of the 4.1–700 L/kg tail), with the second-largest magnitude at **b0** or **b1** (negative, over-prediction: NETCHG −1.50 at b0; BIG/SPAN_A/ZWITT/CHG_LIPO_INT −0.70 to −1.16 at b1). Bias sign is constant negative across b0–b2 and flips positive at b3–b4 for every hypothesis — a sign flip across the range, which does distort rank order; but the b4 magnitude is an artefact of back-transforming a log-scale fit, and the models that shrink it (BIG 15.0, SPAN_C 15.0, SPAN_B 15.6) are exactly the highest-Spearman models.
+
+## 3. Intake
+
+**ACID_MIN.** `nAnion74` mean_by_Y_bin 1.02/0.606/0.228/0.122/0.060, n_distinct 7, min 0, p10 0, p90 1, max 8 — monotone decreasing, but p90 = 1 means the count above 1 separates at most a tenth of train_val; `indicator(nAnion74)` 0.724/0.495/0.189/0.117/0.0495 carries the same ordering as prevalence. beta_std −0.277 (se 0.00879) on the indicator against −0.0787 (se 0.00382) on the count, r 0.842: **presence, not amount, is the acid signal**.
+
+**BASE_MIN.** `indicator(nCation74)` 0.276/0.367/0.439/0.689/0.753 monotone up, beta +0.383 (se 0.0167); `nCation74` 0.517/0.489/0.444/0.706/0.879 is **U-shaped** (dips at b2) and takes beta −0.167 (se 0.0228), r 0.805. The negative count coefficient beside a positive presence coefficient is the poly-cation correction: one cation raises VDss, extra cations (hydrophilic poly-amines) lower it. n_distinct 7, max 6, p90 1.
+
+**NETCHG.** `nCation74 - nAnion74` −0.50/−0.117/+0.217/+0.583/+0.819, n_distinct 11, min −8, max 5, p10 −1, p90 1: strictly monotone across all five bins, beta +0.296 (se 0.012) — the single cleanest column in the batch. `nCationPartial74` 0.103/0.144/0.144/0.100/0.104 and `nAnionPartial74` 0.0115/0/0.00556/0/0 are flat / near-constant (p90 0), betas −0.0249 and −0.0266 with se 0.0088/0.0046.
+
+**LIPO_MIN.** `MolLogP` 0.029/0.324/1.38/1.57/2.37 monotone up (min −18.7, p10 −2.13, p90 3.98, max 11.1), beta +0.258 (se 0.0104); `max(MolLogP - 3, 0)` is U-shaped 0.328/0.273/0.157/0.226/0.504 (lipophilic acids populate b0) and takes beta −0.121 (se 0.0157), r 0.575 — the split above logP 3 removes the b0 lipophilic-acid contamination from the plain slope.
+
+**POLAR_MIN.** `TPSA` 164/146/95.9/79.7/83.4 (min 4.44, p10 35.7, p90 207, max 922), `NumHDonors` 3.51/3.32/2.21/2.12/2.38, `NumHAcceptors` 8.71/7.56/5.51/4.49/5.02 — all fall b0→b3 then turn up at b4. betas −0.958 (se 0.0867), +0.532 (se 0.0496), +0.320 (se 0.051) with r 0.879/0.912/0.711: three near-duplicate columns with opposing signs, se inflated ten-fold over ACID_MIN's.
+
+**SIZE_MIN.** `VMcGowan` 361/340/281/283/323, `ln1p(MolWt)` 6.14/6.00/5.82/5.86/5.97, `ln1p(WPath)` 7.90/7.60/7.18/7.29/7.58 — all **U-shaped**, no monotone ordering. betas +0.0294 (se 0.0183), −0.481 (se 0.0446), +0.391 (se 0.0494), pairwise r 0.907–0.978.
+
+**SHAPE_MIN.** `NumRotatableBonds` 8.39/7.19/5.28/5.11/5.74 U-shaped, beta −0.129 (se 0.0319); `Phi` 8.43/7.57/5.95/5.72/6.33 U-shaped, beta +0.00959 (se 0.0196, sign_splits 3); `FractionCSP3` 0.405/0.445/0.439/0.436/0.448 flat, beta 0.061; `Diameter / Radius` 1.92/1.90/1.88/1.89/1.91 flat over n_distinct 37 with p10 1.8 and p90 = max = 2.0, beta −0.00661 se 0.00661, sign_splits 4 — **dead column**.
+
+**LIPOPOLAR.** `MolLogP_lipo` 5.44/5.25/4.77/4.88/5.81 U-shaped, beta −0.0368 (se 0.015); `MolLogP_polar` −5.41/−4.93/−3.39/−3.31/−3.44 beta +0.204; `TPSA / VMcGowan` 0.462/0.452/0.349/0.288/0.248 **monotone down over all five bins**, beta −0.292 with the smallest se in the card (0.0116); `NumHDonors` beta +0.211. The size-normalised polarity column is the stable one.
+
+**ION_FRAG.** `Carboxylic_acid` 0.713/0.431/0.161/0.083/0.022 beta −0.288 (se 0.0102); `Aliphatic_carboxylic_acid` 0.609/0.399/0.128/0.028/0.017 takes the **opposite sign** +0.108 at r 0.938 with Carboxylic_acid — mutual cancellation; `Lactam` 0.259/0.112/0/0/0 (max 1) beta −0.105; `Tetrazole_ring` 0.0747/0.0106/0.0167/0/0 beta −0.0307. Base side: `Quaternary_nitrogen` 0.333/0.298/0.356/0.622/0.698 beta +0.119; `Piperidine_ring` 0.017/0.149/0.133/0.256/0.264 beta +0.0589; `Piperazine_ring` beta +0.0776; `N-dealkylation_substrate_type_1` 0.138/0.149/0.144/0.350/0.258 beta +0.00203 (se 0.00498, sign_splits 3) — dead.
+
+**ION_PH74.** Acid side dominated by `indicator(nAnion74)` −0.242 (se 0.00758); `nAcid` −0.0576 (se 0.0239) and `nAnion74` −0.0168 (se 0.0223, sign_splits 4) are absorbed at r 0.938/0.842. Base side `indicator(nCation74)` +0.308 against `nCation74` −0.102 and `nBase` −0.0722 (r 0.805/0.846/0.640). `nAnionPartial74` −0.0174, `nCationPartial74` +0.0155 — both negligible.
+
+**CHG_LIPO_ADD / CHG_LIPO_INT_ONLY / CHG_LIPO_INT.** Adding the two joint columns at matched capacity 5 lifts 0.608 → 0.630; at capacity 7 the joint columns coexist with the additive ones: `nCation74 * MolLogP` −2.02/−0.682/+0.370/+0.702/+1.61 monotone up, beta +0.151 (se 0.0115), `nAnion74 * MolLogP` beta −0.175 (se 0.0171); `MolLogP` keeps +0.130 while `TPSA` collapses to −0.0352 (se 0.0378, sign_splits 4) and `VMcGowan` to −0.0151 (se 0.0372, sign_splits 3).
+
+**ZWITT.** `indicator(nAnion74) * indicator(nCation74)` 0.167/0.176/0.094/0.089/0.0165, beta −0.0133 (se 0.011, sign_splits 4); mean moves 0.632 vs CHG_LIPO_INT 0.635 — **no lift**.
+
+**AMPHI.** `ErG_pos_Ar_mid` 0.293/0.351/0.489/0.878/1.36, n_distinct 8, max 7, monotone up, beta +0.207 (se 0.0108); `indicator(nCation74) * (SlogP_VSA5 + SlogP_VSA6)` 21.8/29.5/27.3/42.1/58.3 beta +0.151; `indicator(nCation74) * max(MolLogP - 2, 0)` beta −0.0633 (se 0.0246); `ErG_pos_Hf_mid` 0.494/0.362/0.189/0.106/0.143 runs **down**, beta −0.0149 (sign_splits 4); `nCation74 * MolLogP` shrinks to +0.0252 beside them.
+
+**ALB.** `ErG_Ac_neg_near` 2.48/1.36/0.467/0.328/0.055, n_distinct 14, max 16, beta −0.191 (se 0.00638) — the largest acid-side single coefficient outside ACID_MIN; `indicator(nAnion74) * max(MolLogP - 1, 0)` 0.523/0.336/0.135/0.036/0.105 beta −0.137; `ErG_neg_Ar_mid` 0.414/0.197/0.083/0.017/0.011 beta −0.0418; `nAnion74 * MolLogP` beta −0.0782.
+
+**CORE_SHAPE.** Adding shape to CHG_LIPO_ADD moves 0.608 → 0.615 only, and does so by inflating the size/shape block: `VMcGowan` +0.400 (se 0.0216) against `Phi` −0.166 and `TPSA` −0.295, r(VMcGowan,Phi) 0.939, r(VMcGowan,TPSA) 0.823 — mutual cancellation, while `MolLogP` drops to −0.00272 (sign_splits 4).
+
+**VSA_SURF.** All fractions are monotone: `(PEOE_VSA1 + PEOE_VSA2) / LabuteASA` 0.208/0.211/0.173/0.155/0.139 beta −0.246; `(SlogP_VSA4+5+6) / LabuteASA` 0.387/0.387/0.445/0.463/0.491 beta only −0.0331 (wrong sign against its own gradient, se 0.0206); `SlogP_VSA12 / LabuteASA` 0.0667/0.0409/0.0269/0.0202/0.0346 beta −0.0888; `LabuteASA` beta −0.0231 (sign_splits 4); `SMR_VSA1 / LabuteASA` −0.0111 (se 0.0221, sign_splits 4). Surface fractions carry the polarity axis but not the charge axis — 0.415.
+
+**ERG_GEOM.** `ErG_pos_Ar_mid` beta +0.257 (se 0.00833) and `ErG_neg_Ar_mid` beta −0.151 (se 0.00319) carry nearly the whole model; `ErG_D_pos_near` −0.00048 (sign_splits 3), `ErG_Ac_pos_mid` −0.0195, `ErG_Ar_Ar_far / HeavyAtomCount` −0.019 (sign_splits 4), `ErG_Hf_Hf_near` +0.0191 are near-zero.
+
+**SPAN_A / SPAN_B / SPAN_C / BIG.** SPAN_A: hydration collapses to a cancelling trio (TPSA −0.142, NumHDonors +0.103 at r 0.879), `nCationPartial74` +0.00074 (sign_splits 2) and `Diameter / Radius` −0.00252 (sign_splits 3) are dead. SPAN_B: `LabuteASA` +0.556 (se 0.0624) against `Kappa2` −0.214, `PEOE_VSA1 + PEOE_VSA2` −0.250, `ln1p(WPath)` −0.114, pairwise r 0.85–0.95 — a four-column size/polarity see-saw that nevertheless gives the batch's best low-bin mae (0.487 at b0). SPAN_C: `NumValenceElectrons` +0.360 with se 0.141 (ratio 2.6) against `ECIndex` −0.125 se 0.0939 at r 0.941 — the least stable pair in the batch; `Aliphatic_carboxylic_acid` −0.00686 se 0.0258 sign_splits 1 is dead; `ifelse(FormalChargeTotal > 0, 1, 0)` 0.121/0.186/0.311/0.561/0.687 beta +0.136 (se 0.0111) is stable and monotone. BIG: `indicator(nAnion74) * indicator(nCation74)` +0.208 and `min(nAnion74, nCation74)` −0.251 at **r 0.985** with se 0.092/0.082 — two names for one column, cancelling; `nAcid` +0.00344 (sign_splits 2), `Diameter / Radius` +0.000283 (sign_splits 3), `Phi` +0.0245 (sign_splits 3), `nCationPartial74` −0.00926 (sign_splits 3) dead; the hydration quartet TPSA/NumHDonors/NumHAcceptors/NHOHCount (r 0.85–0.97) splits one coefficient four ways with alternating signs.
+
+**chemistry_prior fragments across Y-bins (once for the batch).** Monotone falling into b4: `Carboxylic_acid` 94/68/24/14/3, `Aliphatic_carboxylic_acid` 80/63/18/4/2, `Lactam` 45/21/0/0/0, `Tetrazole_ring` 13/2/3/0/0, `Oxime` 12/9/1/1/0, `Sulfide` 49/23/10/2/8, `Phosphoric_acid` 4/0/1/0/0, `Amide` 101/98/85/65/51, `Carbonyl_group` 147/141/120/109/95, `Sulfonamide` 19/12/8/12/3, `Urea` 8/11/7/4/2, `Tertiary_amine` 121/132/112/106/98. Monotone rising: `Quaternary_nitrogen` 35/43/64/111/120, `Piperidine_ring` 2/21/23/33/38, `Piperazine_ring` 2/5/11/23/17, `Benzene_ring` 120/118/123/155/161, `Ketone` 15/11/19/27/34, `Ketone_Topliss_definition` 6/9/17/24/25, `Methoxy_group` 24/31/32/36/48, `Ether` 75/77/86/94/100, `Ester` 16/22/23/21/35, `N-dealkylation_substrate_type_1` 19/20/26/51/43, `Bicyclic_ring_system` 99/103/87/105/122. Mid-bin peaks: `Nitrogen_on_aromatic_ring` 68/77/90/81/58, `Imidazole_ring` 10/21/25/16/10, `Pyridine_ring` 20/27/30/37/20, `Imine` 1/7/11/6/2, `Guanidine` 4/10/4/3/3. U-shaped with a b4 upturn: `Phenol` 24/26/18/17/38, `Aromatic_hydroxyl_phenol` 24/27/18/17/38, `Thiophene_ring` 8/4/3/3/7, `Thiazole_ring` 9/4/3/3/9. Flat: `Secondary_amine`, `Primary_or_secondary_aliphatic_alcohol`, `Allylic_oxidation_site`, `Halogen_any`, `Alkyl_halide`.
+
+| phenomenon | hypothesis_id | descriptors | by Y-bin | coefficient | contribution sd |
+|---|---|---|---|---|---|
+| acid ionisation at pH 7.4 | ACID_MIN | nAnion74, indicator(nAnion74) | 1.02→0.060; 0.724→0.0495 | −0.0787/0.0038; −0.277/0.0088 | 0.346 |
+| acid ionisation | ION_PH74 | nAnion74, nAcid, indicator(nAnion74), nAnionPartial74 | 1.02→0.060; 1.20→0.071; 0.724→0.050; ~0 | −0.0168/0.022; −0.0576/0.024; −0.242/0.0076; −0.0174/0.0027 | 0.306 |
+| acid ionisation | CHG_LIPO_INT_ONLY | nAnion74 | 1.02→0.060 | −0.287/0.0153 | 0.287 |
+| acid ionisation | CHG_LIPO_INT / ZWITT | nAnion74 | 1.02→0.060 | −0.269/0.0134; −0.263/0.0166 | 0.269 / 0.263 |
+| acid ionisation | ION_FRAG | Carboxylic_acid, Aliphatic_carboxylic_acid, Tetrazole_ring, Lactam | 0.713→0.022; 0.609→0.017; 0.075→0; 0.259→0 | −0.288/0.0102; +0.108/0.0097; −0.0307/0.0039; −0.105/0.0057 | 0.257 |
+| acid ionisation | SPAN_A | nAnion74, nAnionPartial74 | 1.02→0.060; ~0 | −0.214/0.0188; −0.024/0.0054 | 0.215 |
+| acid ionisation | BIG | nAnion74, nAcid, nAnionPartial74 | 1.02→0.060; 1.20→0.071; ~0 | −0.205/0.025; +0.0034/0.020; −0.0168/0.0039 | 0.203 |
+| acid ionisation | CHG_LIPO_ADD / CORE_SHAPE | nAnion74 | 1.02→0.060 | −0.209/0.0056; −0.206/0.0057 | 0.209 / 0.206 |
+| acid ionisation | SPAN_B | nAcid, indicator(Carboxylic_acid)+indicator(Tetrazole_ring)+indicator(Phosphoric_acid) | 1.20→0.071; 0.638→0.0165 | +0.0133/0.0090; −0.142/0.013 | 0.133 |
+| acid ionisation | ERG_GEOM | ErG_neg_Ar_mid | 0.414→0.011 | −0.151/0.0032 | 0.151 |
+| acid ionisation | SPAN_C | ErG_Ac_neg_near, Aliphatic_carboxylic_acid, Aromatic_carboxylic_acid | 2.48→0.055; 0.609→0.017; 0.103→0.0055 | −0.057/0.011; −0.0069/0.026; −0.0171/0.0074 | 0.069 |
+| acid + base ionisation (net) | NETCHG | nCation74 - nAnion74 | −0.50→+0.819 | +0.296/0.012 | 0.296 |
+| base ionisation at pH 7.4 | BASE_MIN | nCation74, indicator(nCation74) | 0.517→0.879 (U); 0.276→0.753 | −0.167/0.023; +0.383/0.017 | 0.268 |
+| base ionisation | ION_PH74 | nCation74, nBase, indicator(nCation74), nCationPartial74 | U; 0.684→1.02; 0.276→0.753; flat | −0.102/0.029; −0.0722/0.022; +0.308/0.013; +0.0155/0.0085 | 0.209 |
+| base ionisation | CHG_LIPO_INT / ZWITT | nCation74 | U | +0.194/0.0097; +0.198/0.0087 | 0.194 / 0.198 |
+| base ionisation | CHG_LIPO_INT_ONLY | nCation74 | U | +0.176/0.0107 | 0.176 |
+| base ionisation | SPAN_A | nCation74, nCationPartial74 | U; flat | +0.182/0.0113; +0.00074/0.0102 | 0.182 |
+| base ionisation | ION_FRAG | Quaternary_nitrogen, Piperidine_ring, Piperazine_ring, N-dealkylation_substrate_type_1 | 0.333→0.698; 0.017→0.264; 0.012→0.093; 0.138→0.258 | +0.119/0.011; +0.0589/0.010; +0.0776/0.014; +0.002/0.005 | 0.169 |
+| base ionisation | SPAN_C | ifelse(FormalChargeTotal > 0, 1, 0), ErG_pos_pos_near, ErG_D_pos_near | 0.121→0.687; 0.178→0.225; 0.77→0.769 | +0.136/0.011; +0.0413/0.027; −0.0393/0.024 | 0.138 |
+| base ionisation | CHG_LIPO_ADD / CORE_SHAPE / BIG | nCation74 (+nBase, nCationPartial74 in BIG) | U | +0.123/0.009; +0.121/0.006; +0.141/0.018 | 0.123 / 0.121 / 0.119 |
+| base ionisation | SPAN_B | nBase, indicator(Quaternary_nitrogen)+indicator(Piperidine_ring)+indicator(Piperazine_ring) | 0.684→1.02; 0.224→0.962 | −0.0208/0.018; +0.120/0.017 | 0.113 |
+| base ionisation | ERG_GEOM | ErG_D_pos_near, ErG_Ac_pos_mid | 0.77→0.769; 1.75→1.42 | −0.0005/0.0093; −0.0195/0.0134 | 0.019 |
+| partial ionisation (weak acid/base) | NETCHG | nCationPartial74, nAnionPartial74 | flat; ~0 | −0.0249/0.0088; −0.0266/0.0046 | 0.036 |
+| zwitterionic charge cancellation | ZWITT | indicator(nAnion74) * indicator(nCation74) | 0.167→0.0165 | −0.0133/0.011 | 0.013 |
+| zwitterionic charge cancellation | SPAN_A | indicator(nAnion74) * indicator(nCation74) | 0.167→0.0165 | −0.0185/0.0138 | 0.019 |
+| zwitterionic charge cancellation | SPAN_B | indicator(nAcid) * indicator(nBase) | 0.167→0.0165 | −0.0177/0.014 | 0.018 |
+| zwitterionic charge cancellation | SPAN_C | ErG_pos_neg_mid | 0.081→0 | −0.0115/0.0075 | 0.012 |
+| zwitterionic charge cancellation | ERG_GEOM | ErG_pos_neg_mid | 0.081→0 | −0.0772/0.0062 | 0.077 |
+| zwitterionic charge cancellation | BIG | indicator(nAnion74) * indicator(nCation74), min(nAnion74, nCation74) | 0.167→0.0165; 0.172→0.0165 | +0.208/0.092; −0.251/0.082 (r 0.985) | 0.058 |
+| lipophilic bulk | LIPO_MIN | MolLogP, max(MolLogP - 3, 0) | 0.029→2.37; U | +0.258/0.0104; −0.121/0.0157 | 0.213 |
+| lipophilic bulk | AMPHI / ALB | MolLogP | 0.029→2.37 | +0.193/0.0095; +0.188/0.0106 | 0.193 / 0.188 |
+| lipophilic bulk | CHG_LIPO_INT / SPAN_A | MolLogP (+FractionCSP3 in SPAN_A) | 0.029→2.37; flat | +0.130/0.020; +0.131/0.028, +0.0131/0.005 | 0.130 / 0.132 |
+| lipophilic bulk | BIG | MolLogP, MolLogP_lipo, FractionCSP3, SlogP_VSA12 | 0.029→2.37; U; flat; U | +0.051/0.060; +0.265/0.070; +0.053/0.009; −0.034/0.009 | 0.277 |
+| lipophilic bulk | VSA_SURF | 4 surface fractions | monotone up (3) / down (1) | −0.033, −0.089, −0.026, −0.059 | 0.119 |
+| lipophilic bulk | SPAN_B | SlogP_VSA4+5+6, SlogP_VSA12 | 76.6→86.3 (U); U | −0.041/0.042; −0.011/0.014 | 0.042 |
+| lipophilic bulk | SPAN_C | MolLogP_lipo, nC / HeavyAtomCount | U; 0.655→0.779 | −0.030/0.052; +0.0717/0.021 | 0.078 |
+| lipophilic bulk | LIPOPOLAR | MolLogP_lipo | U | −0.0368/0.015 | 0.037 |
+| lipophilic bulk | CORE_SHAPE | MolLogP | 0.029→2.37 | −0.0027/0.027 | 0.003 |
+| polar hydration and H-bonding | POLAR_MIN | TPSA, NumHDonors, NumHAcceptors | 164→83.4; 3.51→2.38; 8.71→5.02 | −0.958/0.087; +0.532/0.050; +0.320/0.051 | 0.300 |
+| polar hydration | LIPOPOLAR | MolLogP_polar, TPSA / VMcGowan, NumHDonors | −5.41→−3.44; 0.462→0.248; 3.51→2.38 | +0.204/0.036; −0.292/0.0116; +0.211/0.027 | 0.312 |
+| polar hydration | VSA_SURF | (PEOE_VSA1+2)/L, (EState_VSA9+10)/L, SMR_VSA1/L | 0.208→0.139; 0.185→0.122; 0.171→0.117 | −0.246/0.019; −0.074/0.025; −0.011/0.022 | 0.305 |
+| polar hydration | CHG_LIPO_ADD / CORE_SHAPE | TPSA | 164→83.4 | −0.262/0.028; −0.295/0.022 | 0.262 / 0.295 |
+| polar hydration | SPAN_B | PEOE_VSA1+2, NHOHCount, (nN+nO+nS)/nC | 45.3→26.5; 4.34→2.96; 0.531→0.274 | −0.250/0.063; +0.046/0.029; −0.116/0.015 | 0.243 |
+| polar hydration | SPAN_C | TPSA_ring, TPSA_chain, ErG_D_Ac_near | 56.9→34.4; 107→49.0; 8.22→3.95 | −0.131/0.029; −0.224/0.037; +0.102/0.027 | 0.199 |
+| polar hydration | SPAN_A | TPSA, NumHDonors, TopoPSA - TPSA | 164→83.4; 3.51→2.38; 17.9→5.42 | −0.142/0.027; +0.103/0.039; −0.026/0.013 | 0.076 |
+| polar hydration | CHG_LIPO_INT_ONLY / CHG_LIPO_INT | TPSA | 164→83.4 | −0.068/0.012; −0.035/0.038 | 0.068 / 0.035 |
+| polar hydration | ERG_GEOM | ErG_D_Ac_near | 8.22→3.95 | −0.0561/0.0104 | 0.056 |
+| polar hydration | BIG | TPSA, NumHDonors, NumHAcceptors, NHOHCount | all fall to b3, rise at b4 | −0.269/0.089; −0.137/0.015; +0.137/0.042; +0.259/0.038 (r 0.85–0.97) | ≈0 (ill-conditioned; the four columns cancel) |
+| molecular size and volume | SIZE_MIN | VMcGowan, ln1p(MolWt), ln1p(WPath) | U; U; U | +0.029/0.018; −0.481/0.045; +0.391/0.049 | 0.111 |
+| molecular size | CORE_SHAPE | VMcGowan | U | +0.400/0.022 | 0.400 |
+| molecular size | SPAN_B | LabuteASA, ln1p(WPath) | U; U | +0.556/0.062; −0.114/0.033 (r 0.913) | 0.454 |
+| molecular size | SPAN_C | NumValenceElectrons, ECIndex | U; U | +0.360/0.141; −0.125/0.094 (r 0.941) | 0.246 |
+| molecular size | CHG_LIPO_ADD / SPAN_A / BIG | VMcGowan (+ln1p(WPath) in BIG) | U | +0.185/0.019; +0.113/0.023; −0.114/0.064, −0.066/0.023 | 0.185 / 0.113 / 0.176 |
+| molecular size | VSA_SURF / CHG_LIPO_INT | LabuteASA / VMcGowan | U | −0.023/0.015; −0.015/0.037 | 0.023 / 0.015 |
+| cationic amphiphilicity | AMPHI | nCation74*MolLogP, indicator(nCation74)*max(MolLogP−2,0), indicator(nCation74)*(SlogP_VSA5+6), ErG_pos_Ar_mid, ErG_pos_Hf_mid | −2.02→+1.61; 0.123→0.525; 21.8→58.3; 0.293→1.36; 0.494→0.143 | +0.025/0.007; −0.063/0.025; +0.151/0.016; +0.207/0.011; −0.015/0.012 | 0.283 |
+| cationic amphiphilicity | CHG_LIPO_INT_ONLY | nCation74 * MolLogP | −2.02→+1.61 | +0.203/0.018 | 0.203 |
+| cationic amphiphilicity | BIG | nCation74*MolLogP, indicator(nCation74)*max(MolLogP−2,0), ErG_pos_Ar_mid | as above | +0.140/0.017; −0.065/0.008; +0.161/0.018 | 0.198 |
+| cationic amphiphilicity | SPAN_C / ERG_GEOM | ErG_pos_Ar_mid, ErG_pos_Hf_mid | 0.293→1.36; 0.494→0.143 | +0.154/0.011, −0.088/0.011; +0.257/0.008, −0.054/0.010 | 0.177 / 0.263 |
+| cationic amphiphilicity | CHG_LIPO_INT / ZWITT / SPAN_A | nCation74 * MolLogP | −2.02→+1.61 | +0.151/0.012; +0.152/0.012; +0.138/0.018 | 0.151 / 0.152 / 0.138 |
+| cationic amphiphilicity | SPAN_B | indicator(nBase)*(SlogP_VSA5+6) | 23.2→61.3 | +0.126/0.018 | 0.126 |
+| albumin binding of lipophilic anions | ALB | nAnion74*MolLogP, indicator(nAnion74)*max(MolLogP−1,0), ErG_neg_Ar_mid, ErG_Ac_neg_near | −0.567→+0.096; 0.523→0.105; 0.414→0.011; 2.48→0.055 | −0.078/0.014; −0.137/0.018; −0.042/0.009; −0.191/0.006 | 0.267 |
+| albumin-anion | BIG | nAnion74*MolLogP, ErG_neg_Ar_mid | as above | −0.196/0.023; −0.032/0.012 | 0.199 |
+| albumin-anion | CHG_LIPO_INT / ZWITT / SPAN_A | nAnion74 * MolLogP | −0.567→+0.096 | −0.175/0.017; −0.174/0.017; −0.179/0.017 | 0.175 / 0.174 / 0.179 |
+| albumin-anion | CHG_LIPO_INT_ONLY / SPAN_B | nAnion74*MolLogP / indicator(nAcid)*MolLogP_lipo | ; 3.81→0.319 | −0.145/0.019; −0.141/0.017 | 0.145 / 0.141 |
+| albumin-anion | SPAN_C | ErG_neg_Ar_mid, ErG_neg_Hf_near | 0.414→0.011; 0.563→0 | −0.059/0.019; −0.055/0.014 | 0.081 |
+| molecular shape and flexibility | SPAN_B | Kappa2, SPS, FpDensityMorgan2 | U; U; peak b2 | −0.214/0.045; −0.032/0.018; +0.084/0.005 | 0.276 |
+| shape | CORE_SHAPE | NumRotatableBonds, Phi, FractionCSP3, Diameter / Radius | U; U; flat; flat | −0.033/0.036; −0.166/0.053; −0.015/0.009; −0.028/0.005 | 0.203 |
+| shape | SPAN_A | NumRotatableBonds, Phi, Diameter / Radius | U; U; flat | −0.070/0.038; −0.077/0.052; −0.003/0.004 | 0.144 |
+| shape | SHAPE_MIN | NumRotatableBonds, Phi, FractionCSP3, Diameter / Radius | U; U; flat; flat | −0.129/0.032; +0.010/0.020; +0.061/0.009; −0.007/0.007 | 0.123 |
+| shape | SPAN_C | ln1p(BertzCT)/HeavyAtomCount, nAromBond/HeavyAtomCount | peak b2; 0.331→0.415 | +0.076/0.013; −0.024/0.007 | 0.071 |
+| shape | BIG | NumRotatableBonds, Phi, Diameter / Radius | U; U; flat | −0.084/0.034; +0.025/0.038; +0.0003/0.002 | 0.063 |
+
+**Phenomena the Evidence shows clearly govern the target.** (i) **Acid ionisation at pH 7.4** — contribution sd 0.20–0.35 in every hypothesis that carries it, |beta_std|/se 25–35 on `indicator(nAnion74)`, sign stable in 5/5 splits, and the only length-2 hypothesis above 0.5. (ii) **Base ionisation at pH 7.4** — sd 0.11–0.27, always as presence positive / count negative. (iii) **Cationic amphiphilicity** — sd 0.13–0.28; `ErG_pos_Ar_mid` (beta +0.161 to +0.257, se 0.008–0.018) and `nCation74 * MolLogP` are the two stable carriers, and the interaction arm beats the additive arm at matched capacity 5 (0.630 vs 0.608). (iv) **Albumin binding of lipophilic anions** — sd 0.14–0.27, `nAnion74 * MolLogP` beta −0.145 to −0.196 with se ≤0.023 everywhere. (v) **Polar hydration** — sd 0.24–0.31 *when encoded intensively or as a single column* (`TPSA / VMcGowan` beta −0.292 se 0.0116; `(PEOE_VSA1+PEOE_VSA2)/LabuteASA` −0.246), and ≈0 when encoded as three or four collinear extensive counts. (vi) **Lipophilic bulk** — sd 0.13–0.28, but its coefficient collapses whenever the charge×logP products are present, i.e. it acts mostly through the interactions. Weak or dead: zwitterionic cancellation (sd 0.012–0.077, never lifting mean), partial ionisation (sd 0.036, flat `mean_by_Y_bin`), molecular shape (sd 0.06–0.28 but entirely through collinear cancellation with size, +0.007 mean over CHG_LIPO_ADD), molecular size (U-shaped, contributes only as a see-saw partner of TPSA).
+
+**Phenomena no `hypothesis_card` carries.**
+- **Ionisable-centre charge density per volume** (Endpoint): `nCation74` is U-shaped and takes a negative coefficient beside a positive presence flag in every card — the poly-ion correction is currently being smuggled through a count, never through charge normalised by size. No card carries `(nCation74 + nAnion74) / HeavyAtomCount` or `FormalChargeAbs / HeavyAtomCount`.
+- **Electronic polarity extremes / H-bond strength** (Endpoint): no card carries any of `MaxEStateIndex`, `MinEStateIndex`, `MaxAbsEStateIndex`, `MaxPartialCharge`, `MinPartialCharge`, `MaxAbsPartialCharge`. Hydration is encoded entirely as counts and areas, never as the strength of the strongest donor/acceptor.
+- **Acyl backbone and neutral carbonyl character** (`chemistry_prior`): `Amide` 101/98/85/65/51, `Carbonyl_group` 147/141/120/109/95 and `Urea` 8/11/7/4/2 fall while `Ketone_Topliss_definition` 6/9/17/24/25, `Ketone` 15/11/19/27/34 and `Phenol` 24/26/18/17/38 rise — a functional-class axis that no card encodes (`NumAmideBonds` appears in no `descriptors[]`).
+- **Weak-base heteroaromatic nitrogen** (`chemistry_prior`): `Nitrogen_on_aromatic_ring` 68/77/90/81/58, `Imidazole_ring` 10/21/25/16/10, `Pyridine_ring` 20/27/30/37/20 peak in the middle bins, which is exactly the shape `nCationPartial74` (flat, beta ≈0) fails to carry.
+- **Permanent formal charge and salt presentation** (Endpoint + `Descriptor Reference`): only SPAN_C carries `ifelse(FormalChargeTotal > 0, 1, 0)` (beta +0.136, se 0.0111, monotone 0.121→0.687); `IsMultiComponent`, `LargestFragmentCharge` and `FormalChargeAbs / HeavyAtomCount` appear nowhere.
+- **Soft-heteroatom (sulfur) character**: `Sulfide` 49/23/10/2/8 separates b0 from b3 as sharply as any acid fragment and is carried only indirectly through `SlogP_VSA12` / `TopoPSA - TPSA`.
+
+## 4. Census
+
+| phenomenon | descriptors | hypothesis_id |
+|---|---|---|
+| acid ionisation at pH 7.4 | nAnion74, indicator(nAnion74) | ACID_MIN |
+| acid ionisation | nAnion74, nAcid, indicator(nAnion74), nAnionPartial74 | ION_PH74 |
+| acid ionisation | nAnion74 | CHG_LIPO_ADD, CHG_LIPO_INT, CHG_LIPO_INT_ONLY, ZWITT, CORE_SHAPE |
+| acid ionisation | nAnion74, nAnionPartial74 | SPAN_A |
+| acid ionisation | nAnion74, nAcid, nAnionPartial74 | BIG |
+| acid ionisation | Carboxylic_acid, Aliphatic_carboxylic_acid, Tetrazole_ring, Lactam | ION_FRAG |
+| acid ionisation | nAcid, indicator(Carboxylic_acid) + indicator(Tetrazole_ring) + indicator(Phosphoric_acid) | SPAN_B |
+| acid ionisation | ErG_Ac_neg_near, Aliphatic_carboxylic_acid, Aromatic_carboxylic_acid | SPAN_C |
+| acid ionisation | ErG_neg_Ar_mid | ERG_GEOM |
+| acid + base ionisation (net, joint) | nCation74 - nAnion74 | NETCHG |
+| base ionisation at pH 7.4 | nCation74, indicator(nCation74) | BASE_MIN |
+| base ionisation | nCation74, nBase, indicator(nCation74), nCationPartial74 | ION_PH74 |
+| base ionisation | nCation74 | CHG_LIPO_ADD, CHG_LIPO_INT, CHG_LIPO_INT_ONLY, ZWITT, CORE_SHAPE |
+| base ionisation | nCation74, nCationPartial74 | SPAN_A |
+| base ionisation | nCation74, nBase, nCationPartial74 | BIG |
+| base ionisation | Quaternary_nitrogen, Piperidine_ring, Piperazine_ring, N-dealkylation_substrate_type_1 | ION_FRAG |
+| base ionisation | nBase, indicator(Quaternary_nitrogen) + indicator(Piperidine_ring) + indicator(Piperazine_ring) | SPAN_B |
+| base ionisation | ifelse(FormalChargeTotal > 0, 1, 0), ErG_pos_pos_near, ErG_D_pos_near | SPAN_C |
+| base ionisation | ErG_D_pos_near, ErG_Ac_pos_mid | ERG_GEOM |
+| partial ionisation of weak acids/bases | nCationPartial74, nAnionPartial74 | NETCHG, ION_PH74, SPAN_A, BIG |
+| zwitterionic charge cancellation | indicator(nAnion74) * indicator(nCation74) | ZWITT, SPAN_A |
+| zwitterionic charge cancellation | indicator(nAnion74) * indicator(nCation74), min(nAnion74, nCation74) | BIG |
+| zwitterionic charge cancellation | indicator(nAcid) * indicator(nBase) | SPAN_B |
+| zwitterionic charge cancellation | ErG_pos_neg_mid | SPAN_C, ERG_GEOM |
+| lipophilic bulk | MolLogP, max(MolLogP - 3, 0) | LIPO_MIN |
+| lipophilic bulk | MolLogP | CHG_LIPO_ADD, CHG_LIPO_INT, ZWITT, CORE_SHAPE, AMPHI, ALB |
+| lipophilic bulk | MolLogP, FractionCSP3 | SPAN_A |
+| lipophilic bulk | MolLogP, MolLogP_lipo, FractionCSP3, SlogP_VSA12 | BIG |
+| lipophilic bulk | MolLogP_lipo | LIPOPOLAR |
+| lipophilic bulk | MolLogP_lipo, nC / HeavyAtomCount | SPAN_C |
+| lipophilic bulk | SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6, SlogP_VSA12 | SPAN_B |
+| lipophilic bulk | (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA, SlogP_VSA12 / LabuteASA, (SMR_VSA7 + SMR_VSA9) / LabuteASA, (PEOE_VSA6 + PEOE_VSA7) / LabuteASA | VSA_SURF |
+| lipophilic bulk | ErG_Hf_Hf_near, ErG_Ar_Ar_far / HeavyAtomCount | ERG_GEOM |
+| polar hydration and hydrogen bonding | TPSA, NumHDonors, NumHAcceptors | POLAR_MIN |
+| polar hydration | TPSA | CHG_LIPO_ADD, CHG_LIPO_INT, CHG_LIPO_INT_ONLY, ZWITT, CORE_SHAPE |
+| polar hydration | MolLogP_polar, TPSA / VMcGowan, NumHDonors | LIPOPOLAR |
+| polar hydration | TPSA, NumHDonors, TopoPSA - TPSA | SPAN_A |
+| polar hydration | TPSA, NumHDonors, NumHAcceptors, NHOHCount | BIG |
+| polar hydration | PEOE_VSA1 + PEOE_VSA2, NHOHCount, (nN + nO + nS) / nC | SPAN_B |
+| polar hydration | TPSA_ring, TPSA_chain, ErG_D_Ac_near | SPAN_C |
+| polar hydration | (PEOE_VSA1 + PEOE_VSA2) / LabuteASA, (EState_VSA9 + EState_VSA10) / LabuteASA, SMR_VSA1 / LabuteASA | VSA_SURF |
+| polar hydration | ErG_D_Ac_near | ERG_GEOM |
+| molecular size and volume | VMcGowan, ln1p(MolWt), ln1p(WPath) | SIZE_MIN |
+| molecular size | VMcGowan | CHG_LIPO_ADD, CHG_LIPO_INT, ZWITT, CORE_SHAPE, SPAN_A |
+| molecular size | VMcGowan, ln1p(WPath) | BIG |
+| molecular size | LabuteASA, ln1p(WPath) | SPAN_B |
+| molecular size | LabuteASA | VSA_SURF |
+| molecular size | NumValenceElectrons, ECIndex | SPAN_C |
+| cationic amphiphilicity | nCation74 * MolLogP | CHG_LIPO_INT, CHG_LIPO_INT_ONLY, ZWITT, SPAN_A |
+| cationic amphiphilicity | MolLogP, nCation74 * MolLogP, indicator(nCation74) * max(MolLogP - 2, 0), indicator(nCation74) * (SlogP_VSA5 + SlogP_VSA6), ErG_pos_Ar_mid, ErG_pos_Hf_mid | AMPHI |
+| cationic amphiphilicity | nCation74 * MolLogP, indicator(nCation74) * max(MolLogP - 2, 0), ErG_pos_Ar_mid | BIG |
+| cationic amphiphilicity | indicator(nBase) * (SlogP_VSA5 + SlogP_VSA6) | SPAN_B |
+| cationic amphiphilicity | ErG_pos_Ar_mid, ErG_pos_Hf_mid | SPAN_C, ERG_GEOM |
+| albumin binding of lipophilic anions | nAnion74 * MolLogP | CHG_LIPO_INT, CHG_LIPO_INT_ONLY, ZWITT, SPAN_A |
+| albumin-anion | MolLogP, nAnion74 * MolLogP, indicator(nAnion74) * max(MolLogP - 1, 0), ErG_neg_Ar_mid, ErG_Ac_neg_near | ALB |
+| albumin-anion | nAnion74 * MolLogP, ErG_neg_Ar_mid | BIG |
+| albumin-anion | indicator(nAcid) * MolLogP_lipo | SPAN_B |
+| albumin-anion | ErG_neg_Ar_mid, ErG_neg_Hf_near | SPAN_C |
+| molecular shape and flexibility | NumRotatableBonds, Phi, FractionCSP3, Diameter / Radius | SHAPE_MIN, CORE_SHAPE |
+| shape | NumRotatableBonds, Phi, Diameter / Radius | SPAN_A, BIG |
+| shape | Kappa2, SPS, FpDensityMorgan2 | SPAN_B |
+| shape | ln1p(BertzCT) / HeavyAtomCount, nAromBond / HeavyAtomCount | SPAN_C |
+
+## 5. Alternatives
+
+| phenomenon | descriptors | `## Composing` subsection |
+|---|---|---|
+| acid ionisation | indicator(nAnion74), nAnion74 / HeavyAtomCount | Presence; Relating two quantities |
+| acid ionisation | indicator(nAnion74) + indicator(nAnionPartial74) | Presence |
+| acid ionisation | ErG_Ac_neg_near, ErG_neg_Hf_near, indicator(Carboxylic_acid) + indicator(Tetrazole_ring) + indicator(Phosphoric_acid) | Presence; raw |
+| base ionisation | indicator(nCation74), nCation74 - indicator(nCation74) | Presence; Splitting a range at k |
+| base ionisation | ifelse(FormalChargeTotal > 0, 1, 0), Quaternary_nitrogen | raw |
+| base ionisation (weak, partial) | Nitrogen_on_aromatic_ring, Imidazole_ring, Pyridine_ring, Aniline | raw |
+| zwitterionic cancellation | indicator(nAnion74) * indicator(nCation74) * MolLogP | Presence; Relating two quantities |
+| zwitterionic cancellation | min(nAnion74, nCation74) / HeavyAtomCount | Relating two quantities |
+| lipophilic bulk | MolLogP, min(MolLogP, 4) | Splitting a range at k |
+| lipophilic bulk | MolLogP_lipo / VMcGowan, nC / HeavyAtomCount | Relating two quantities |
+| lipophilic bulk | (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA12) / LabuteASA | Surface area (VSA) |
+| polar hydration | TPSA / VMcGowan, (nN + nO + nS) / nC | Relating two quantities |
+| polar hydration | NHOHCount / HeavyAtomCount, TPSA_chain / (1 + TPSA_ring) | Relating two quantities |
+| polar hydration | (PEOE_VSA1 + PEOE_VSA2) / LabuteASA, (EState_VSA9 + EState_VSA10) / LabuteASA | Surface area (VSA) |
+| molecular size | ln1p(WPath), ln1p(VMcGowan) | Reshaping a range |
+| molecular size | LabuteASA, NumValenceElectrons | raw |
+| cationic amphiphilicity | indicator(nCation74) * max(MolLogP - 2, 0), ErG_pos_Ar_mid, ErG_pos_Ar_far | Splitting a range at k; Presence; raw |
+| cationic amphiphilicity | indicator(nCation74) * (SlogP_VSA5 + SlogP_VSA6) / LabuteASA | Presence; Surface area (VSA) |
+| albumin-anion | indicator(nAnion74) * max(MolLogP - 1, 0), indicator(nAcid) * MolLogP_lipo | Splitting a range at k; Presence |
+| albumin-anion | ErG_neg_Ar_mid + ErG_neg_Ar_far, ErG_Ac_neg_near | raw |
+| shape | Kappa2, FpDensityMorgan2, nAromBond / HeavyAtomCount | raw; Relating two quantities |
+| shape | NumRotatableBonds / HeavyAtomCount, SPS | Relating two quantities |
+
+## 6. Candidates
+
+| phenomenon | pattern | source | `## Composing` subsection | candidate descriptors |
+|---|---|---|---|---|
+| acid ionisation | `indicator(nAnion74)` beta −0.277 vs `nAnion74` −0.0787 at r 0.842 — presence carries it, count does not | coefficient_profile, ACID_MIN | Presence | `indicator(nAnion74)`, `indicator(nAcid)` |
+| acid ionisation | `ErG_Ac_neg_near` mean 2.48→0.055, beta −0.191 se 0.0064 in ALB | session_descriptors, ALB | raw | `ErG_Ac_neg_near`, `ErG_neg_Hf_near` |
+| base ionisation | `indicator(nCation74)` +0.383 against `nCation74` −0.167 — presence up, extra centres down | coefficient_profile, BASE_MIN | Presence | `indicator(nCation74)`, `nCation74` |
+| base ionisation | `ifelse(FormalChargeTotal > 0, 1, 0)` 0.121→0.687 monotone, beta +0.136 se 0.0111 | session_descriptors, SPAN_C | raw | `ifelse(FormalChargeTotal > 0, 1, 0)`, `Quaternary_nitrogen` |
+| base ionisation (weak-base protonation) | `Nitrogen_on_aromatic_ring` 68/77/90/81/58, `Imidazole_ring` 10/21/25/16/10, `Pyridine_ring` 20/27/30/37/20 peak mid-bins where `nCationPartial74` is flat | chemistry_prior fragments | raw | `Nitrogen_on_aromatic_ring`, `Imidazole_ring`, `Pyridine_ring`, `Aniline` |
+| cationic amphiphilicity | `ErG_pos_Ar_mid` 0.293→1.36 monotone, beta +0.161…+0.257, se ≤0.018 in four cards | session_descriptors, AMPHI/ERG_GEOM/BIG | raw | `ErG_pos_Ar_mid` |
+| cationic amphiphilicity | `nCation74 * MolLogP` −2.02→+1.61 monotone | session_descriptors, CHG_LIPO_INT_ONLY | Relating two quantities | `nCation74 * MolLogP`, `indicator(nCation74) * max(MolLogP - 2, 0)` |
+| albumin binding of lipophilic anions | `indicator(nAcid) * MolLogP_lipo` 3.81→0.319 monotone, beta −0.141 se 0.0165 | session_descriptors, SPAN_B | Presence | `indicator(nAcid) * MolLogP_lipo`, `nAnion74 * MolLogP` |
+| polar hydration | `TPSA / VMcGowan` 0.462→0.248 monotone over all five bins, se 0.0116 — the only strictly monotone hydration column | session_descriptors, LIPOPOLAR | Relating two quantities | `TPSA / VMcGowan`, `(nN + nO + nS) / nC`, `nC / HeavyAtomCount` |
+| polar hydration | BIG's four extensive hydration columns cancel to ≈0 contribution sd | coefficient_profile, BIG | Relating two quantities | `TPSA / VMcGowan` replacing the quartet |
+| molecular size | every raw size column is U-shaped (`VMcGowan` 361/340/281/283/323) and pairs with TPSA at r 0.82–0.95 | session_descriptors, CORE_SHAPE | Reshaping a range | `ln1p(WPath)`, `VMcGowan` (kept only beside an intensive polarity column) |
+| ionisable-centre charge density | charge normalised by volume never encoded; `nCation74` U-shape and negative beta are the poly-ion correction leaking through a count | Endpoint | Relating two quantities | `(nCation74 + nAnion74) / HeavyAtomCount`, `FormalChargeAbs / HeavyAtomCount`, `nCation74 / VMcGowan` |
+| electronic polarity extremes | hydration encoded only as counts/areas; strength of the strongest donor/acceptor atom absent from every card | Endpoint | raw | `MaxEStateIndex`, `MinEStateIndex`, `MaxAbsPartialCharge`, `MinPartialCharge` |
+| acyl backbone and neutral carbonyl character | `Amide` 101/98/85/65/51 and `Carbonyl_group` 147→95 fall while `Ketone_Topliss_definition` 6/9/17/24/25 and `Phenol` 24/26/18/17/38 rise | chemistry_prior fragments | raw | `NumAmideBonds`, `Amide`, `Urea`, `Ketone_Topliss_definition`, `Phenol`, `Oxime` |
+| permanent formal charge and salt presentation | `ifelse(FormalChargeTotal > 0, 1, 0)` monotone; `IsMultiComponent` untested; counter-ions land in PEOE_VSA14/SMR_VSA1 | Endpoint, Descriptor Reference | Formal charge | `IsMultiComponent`, `FormalChargeAbs / HeavyAtomCount`, `LargestFragmentCharge` |
+| soft-heteroatom (sulfur) character | `Sulfide` 49/23/10/2/8; `TopoPSA - TPSA` 17.9→5.42 | chemistry_prior fragment, session_descriptors | raw | `Sulfide`, `TopoPSA - TPSA`, `SlogP_VSA12` |
+| molecular shape and flexibility | `Kappa2`/`FpDensityMorgan2` give SPAN_B contribution sd 0.276 where `Phi`/`Diameter / Radius` give BIG 0.063 | coefficient_profile, SPAN_B vs BIG | raw | `Kappa2`, `FpDensityMorgan2`, `nAromBond / HeavyAtomCount`, `NumRotatableBonds` |
+
+## 7. Removals
+
+| descriptor | phenomenon | hypothesis_id | evidence |
+|---|---|---|---|
+| Diameter / Radius | molecular shape and flexibility | BIG, SPAN_A, CORE_SHAPE, SHAPE_MIN | beta_std +0.000283 / −0.00252 / −0.0277 / −0.00661 against se 0.00237 / 0.00436 / 0.00511 / 0.00661; sign_splits 3/3/5/4; `mean_by_Y_bin` 1.92→1.91 flat with p90 = max = 2.0; shape contribution sd falls from 0.144 to 0.144 without it |
+| nAcid | acid ionisation | BIG | beta_std +0.00344, se 0.0196 (ratio 0.18), sign_splits 2, r 0.938 with nAnion74; acid sd 0.203 is carried by nAnion74 alone |
+| nAnionPartial74 | partial ionisation | BIG, SPAN_A, ION_PH74 | beta_std −0.0168/−0.024/−0.0174 against se 0.0039/0.0054/0.0027; `mean_by_Y_bin` 0.0115/0/0.00556/0/0 — non-zero in 2 of 5 bins, p90 = 0 |
+| nCationPartial74 | partial ionisation | SPAN_A, BIG, ION_PH74 | beta_std +0.00074 (se 0.0102, sign_splits 2), −0.00926 (se 0.0117, sign_splits 3), +0.0155 (se 0.0085); `mean_by_Y_bin` 0.103/0.144/0.144/0.100/0.104 flat |
+| min(nAnion74, nCation74) | zwitterionic charge cancellation | BIG | beta_std −0.251 se 0.0817 paired with indicator(nAnion74) * indicator(nCation74) +0.208 se 0.0924 at r 0.985; joint contribution sd 0.058 — two names for one column |
+| Phi | molecular shape and flexibility | BIG, SPAN_A, SHAPE_MIN | beta_std +0.0245 se 0.0382 sign_splits 3 (BIG); −0.0774 se 0.0517 sign_splits 4 (SPAN_A); r 0.939 with VMcGowan and 0.896 with NumRotatableBonds — its variance is already in the size block |
+| N-dealkylation_substrate_type_1 | base ionisation | ION_FRAG | beta_std +0.00203, se 0.00498, sign_splits 3; base sd 0.169 unchanged without it |
+| Aliphatic_carboxylic_acid | acid ionisation | SPAN_C | beta_std −0.00686, se 0.0258 (ratio 0.27), sign_splits 1; r 0.769 with ErG_Ac_neg_near |
+| ErG_D_pos_near | base ionisation | ERG_GEOM | beta_std −0.00048, se 0.00934, sign_splits 3; base contribution sd 0.019 for the whole pair |
+| SMR_VSA1 / LabuteASA | polar hydration | VSA_SURF | beta_std −0.0111, se 0.0221, sign_splits 4; r 0.673/0.665 with the other two hydration fractions |
+| nAnion74 (count, beside its indicator) | acid ionisation | ION_PH74 | beta_std −0.0168 se 0.0223 sign_splits 4 when indicator(nAnion74) is present at −0.242 se 0.0076 |
+
+## 8. Transfer
+
+| phenomenon | descriptors | transfer |
+|---|---|---|
+| acid ionisation | indicator(nAnion74), nAnion74 | Pattern match over any scaffold — a novel carboxylate, sulfonate, tetrazole or acyl sulfonamide is typed identically; `session_descriptors` shows n_distinct 7 with p90 = 1, so the indicator is the part with train_val-independent support. Transfers. |
+| acid ionisation | Carboxylic_acid, Aliphatic_carboxylic_acid, Tetrazole_ring, Lactam | `Lactam` `count_by_Y_bin` 45/21/0/0/0 and `Tetrazole_ring` 13/2/3/0/0 are single train_val blocks (β-lactam antibiotics, sartans); a scaffold split can place all or none of them in test. train_val feature, not chemistry. ION_FRAG 0.524 vs ION_PH74 0.619 already measures the cost. |
+| base ionisation | indicator(nCation74), nCation74 | Pattern match; aliphatic amine / amidine / guanidine / quaternary typing is scaffold-free. Transfers. |
+| base ionisation | Quaternary_nitrogen, Piperidine_ring, Piperazine_ring | Named ring systems; a novel azabicycle or azetidine base scores 0 on all three. Partial train_val feature. |
+| weak-base protonation | Nitrogen_on_aromatic_ring, Imidazole_ring, Pyridine_ring, Aniline | `Nitrogen_on_aromatic_ring` is a generic aromatic-N detector (68/77/90/81/58) and transfers; `Imidazole_ring`/`Pyridine_ring` are specific rings and transfer only where the test block shares them. |
+| zwitterionic cancellation | indicator(nAnion74) * indicator(nCation74) | Prevalence 0.167→0.0165, i.e. ~12% of train_val; on a novel scaffold block it can be near-constant zero, in which case no coefficient is identifiable. Contribution sd 0.013–0.019 already. |
+| lipophilic bulk | MolLogP, FractionCSP3, nC / HeavyAtomCount | Atom-contribution sums and atom-count ratios; no substructure lookup. Transfers. |
+| lipophilic bulk | SlogP_VSA12, (SMR_VSA7 + SMR_VSA9) / LabuteASA | Atom-surface sums; transfer, but `SlogP_VSA12` p10 = 0 means it is zero for most molecules and large for a few (S/Cl/Br carriers) — a novel block with no S/halogen leaves it constant. |
+| polar hydration | TPSA / VMcGowan, (nN + nO + nS) / nC | Intensive ratios of atom sums — bounded, size-free, and strictly monotone across all five Y-bins in `session_descriptors`; the most transferable hydration encoding in the batch. |
+| polar hydration | TPSA, NumHDonors, NumHAcceptors, NHOHCount | Extensive counts; their U-shape at b4 (83.4 after 79.7) is a train_val composition effect (large polar b0 acids vs large lipophilic b4 bases), and BIG's quartet cancels to ≈0. Weak transfer. |
+| molecular size | VMcGowan, ln1p(WPath), LabuteASA | Universal graph/volume sums, but `mean_by_Y_bin` is U-shaped: size only orders VDss conditional on polarity, so a lone size column transfers a coefficient fitted to train_val's particular size/polarity join. Hold size only beside an intensive polarity column. |
+| cationic amphiphilicity | nCation74 * MolLogP, indicator(nCation74) * max(MolLogP - 2, 0) | Product of two scaffold-free scalars; the threshold k = 2 sits inside `MolLogP` p10 −2.13 / p90 3.98, so it splits the novel population too. Transfers. |
+| cationic amphiphilicity | ErG_pos_Ar_mid | Topological separation band between a protonatable N and any aromatic-ring centre — indifferent to ring identity, so a novel amine-aryl spacer registers. Strongest transferable geometry column (beta +0.161…+0.257). |
+| albumin-anion | nAnion74 * MolLogP, indicator(nAcid) * MolLogP_lipo | Scaffold-free products; `indicator(nAcid) * MolLogP_lipo` 3.81→0.319 is monotone. Transfers. |
+| albumin-anion | ErG_Ac_neg_near, ErG_neg_Hf_near | Pair-separation counts around an acid centre; transfer, but both are zero for every non-acid, so their support is the acid subset (~40% of b0, ~5% of b4). |
+| shape | Kappa2, FpDensityMorgan2, NumRotatableBonds | Graph invariants; transfer. `FpDensityMorgan2` (distinct environments per atom) is low for repetitive skeletons and is the one shape column with a non-U shape (peak b2/b3). |
+| shape | Phi, Diameter / Radius | `Diameter / Radius` has p90 = max = 2.0 — near-constant on any acyclic-containing set, so nothing to transfer. `Phi` is a function of Kappa1 and Kappa2 and duplicates size. |
+| ionisable-centre charge density | (nCation74 + nAnion74) / HeavyAtomCount, FormalChargeAbs / HeavyAtomCount | Ratio of two scaffold-free counts, bounded in [0, ~0.2]; a novel poly-amine (aminoglycoside-like) or bisphosphonate is typed by the same rule. Transfers. |
+| electronic polarity extremes | MaxEStateIndex, MinEStateIndex, MaxAbsPartialCharge, MinPartialCharge | Per-atom electronic indices on the largest fragment; element/hybridisation based, no substructure lookup. Transfers, but Gasteiger charges can be undefined for exotic elements → possible `descriptors_with_nan`. |
+| acyl backbone / neutral carbonyl | NumAmideBonds, Amide, Urea, Ketone_Topliss_definition, Phenol | `NumAmideBonds` is a generic C(=O)-N bond count and transfers; the named fragment detectors are pattern-level and transfer within their match definition (`Amide` = any acyl-nitrogen). |
+| permanent formal charge and salt presentation | ifelse(FormalChargeTotal > 0, 1, 0), FormalChargeAbs / HeavyAtomCount, IsMultiComponent | Reads the SMILES as drawn; quaternary ammonium and drawn-charged species transfer, but `IsMultiComponent` reflects how the source curated the salt form — a train_val curation feature as much as chemistry. Include once, watch its coefficient. |
+
+## 9. Plan
+
+| investigation | draws on | research question | hypotheses |
+|---|---|---|---|
+| distilled core | CHG_LIPO_INT, CHG_LIPO_INT_ONLY, ION_PH74, ALB, AMPHI, LIPOPOLAR | Does a length-9 core built only from the highest-contribution, lowest-se carriers of the five governing phenomena (acid presence+count, base presence+count, the two charge×logP products, intensive hydration, `ErG_pos_Ar_mid`) match or beat the length-7 CHG_LIPO_INT (0.635)? CORE9 is the reference every additive test below is measured against | CORE9 |
+| intensive re-encoding and charge density | CORE9, CHG_LIPO_ADD, SIZE_MIN, SPAN_C | Does replacing extensive size/polarity with size-free ratios, and adding ionisable-centre charge density that no card carries, beat the core? DENSITY vs CORE9 isolates charge density + composition ratios; NOSIZE15 vs BIG_PRUNE isolates the ablation of explicit size and shape from a long hypothesis | DENSITY, NOSIZE15 |
+| electronic polarity extremes | CORE9, POLAR_MIN, BIG | Does hydrogen-bond *strength* (E-state and partial-charge extremes), absent from every card, add rank over the count/area hydration in the core? HBSTR vs CORE9 | HBSTR |
+| acyl backbone and neutral carbonyl | CORE9, chemistry_prior (Amide, Carbonyl_group, Ketone_Topliss_definition, Phenol, Oxime, Urea) | Does the falling amide/acyl axis against the rising neutral ketone/phenol axis add over charge and lipophilicity? ACYL vs CORE9 | ACYL |
+| weak-base heteroaromatic nitrogen | CORE9, ION_PH74, NETCHG, chemistry_prior (Nitrogen_on_aromatic_ring, Imidazole_ring, Pyridine_ring) | Does re-encoding partial base protonation as mid-bin-peaking aromatic-N fragments succeed where the dead `nCationPartial74` failed? WEAKBASE vs CORE9, and against ION_PH74's `nCationPartial74` | WEAKBASE |
+| permanent formal charge and salt presentation | CORE9, SPAN_C, ION_FRAG | Does the SMILES-as-drawn charge reading (quaternary ammonium, net-cation flag, charge per heavy atom, multi-component salt) add over the pH-7.4 reading? FORMCHG vs CORE9 | FORMCHG |
+| building down from BIG | BIG, SPAN_A | Does stripping BIG of the eleven dead/duplicated columns Removals names raise `Spearman` at fixed phenomena? BIG_PRUNE (20) vs BIG (26); NOSIZE15 vs BIG_PRUNE further ablates size and shape | BIG_PRUNE, NOSIZE15 |
+| building up past 26 | BIG, SPAN_B, SPAN_C, ALB, and all four untested phenomena | Does lengthening past BIG's 26 with the untested phenomena plus the transferable intensive and ErG columns continue the length-to-`Spearman` climb? BIG_PLUS (32) vs BIG (26) and vs BIG_PRUNE (20) | BIG_PLUS |
+| geometry against physicochemistry | ERG_GEOM, ION_PH74, AMPHI, ALB | ERG_GEOM alone scored 0.508 with two columns carrying it; does the full ErG geometry set add over pattern-count ionisation plus a single logP, with no size/polarity scalar at all? GEOM_ION vs ION_PH74 (0.619) and vs ERG_GEOM (0.508) | GEOM_ION |
+| fragment-family transfer | ION_FRAG, SPAN_B, chemistry_prior | Fragment counts scored 0.524 against pattern counts' 0.619 at matched capacity 8. At capacity 18 with the rising and falling fragment families plus the untested acyl axis, do named substructures recover, or is the gap a scaffold-transfer penalty? FRAGFAM vs BIG_PRUNE and vs ION_FRAG | FRAGFAM |
+| shortest high-signal set | ACID_MIN, CHG_LIPO_INT_ONLY, AMPHI | Five columns chosen purely by contribution sd — does that beat CHG_LIPO_INT_ONLY (0.630) at the same capacity 5, and how far below CORE9 does it sit? SHORT5 | SHORT5 |
+| full span | all `hypothesis_card`s | Every phenomenon the batch names, less the Removals descriptors' phenomena, plus charge density, electronic extremes, acyl backbone and salt presentation | SPAN_ASSEMBLE |
+
+## 10. Critique
+
+| step | critique | revision |
+|---|---|---|
+| **Endpoint** | The process account treats VDss as log-additive, which the constant intercept 0.044 supports; but it names "extracellular confinement" and "plasma binding" as separate floors while both reduce to charge plus polarity already carried — no new descriptor should be minted for them. It also implies fu/fut is a *ratio*, so a purely additive model can never express "lipophilicity helps only when the molecule is not an anion"; the two charge×logP products are the only columns doing that work and every long hypothesis must keep both. | CORE9: keep both `nCation74 * MolLogP` and `nAnion74 * MolLogP`; no new descriptor for plasma/extracellular floors |
+| **Ranking** | Ranking by mean alone hides that split 3 is easy for everyone (0.60–0.74) and split 1/3 hard; BIG beats SPAN_C by 0.017 with sd 0.056 vs 0.049, so the 26-vs-20 gap is within one sd. Concluding "lengthen without limit" from that is over-read: the safe reading is that length up to ~30 has not yet hurt, not that more is always better. Accordingly the batch must also carry short hypotheses so the relation is measured, not assumed. | no change (SHORT5 at 5 and CORE9 at 9 already bracket the short end) |
+| **Intake** | The contribution sd for BIG's hydration quartet came out negative under the r = 0 convention for unlisted pairs, i.e. the estimate is ill-conditioned and the claim "cancels to ≈0" is inference, not measurement. The safe consequence is not to delete hydration but to test one intensive column against the quartet — which BIG_PRUNE (quartet kept) vs BIG_PLUS (quartet plus `TPSA / VMcGowan`) does not cleanly separate, since BIG_PLUS changes many things at once. | DENSITY: carries `TPSA / VMcGowan` as the sole hydration column against CORE9's identical single column — hydration encoding held fixed there, so the test moves to charge density alone; no change to BIG_PRUNE |
+| **Census** | The census lists `nCation74 - nAnion74` (NETCHG) as one descriptor carrying two phenomena. Any hypothesis pairing it with `nAnion74` and `nCation74` would span the same two columns and add nothing; no hypothesis in the Plan does this. | no change |
+| **Alternatives** | `nCation74 - indicator(nCation74)` and `min(MolLogP, 4)` were listed but are within the same 1-D threshold family as columns already carried (`max(x - k, 0)`, `min(x, k)` and `abs(x - k)` span one family) — including them beside the raw variable adds no direction. None entered the Plan. | no change |
+| **Candidates** | `nCation74 / VMcGowan` and `(nCation74 + nAnion74) / HeavyAtomCount` are near-duplicates (r will be ~0.95); carrying both inflates se as the ACID_MIN pair did. Re-composing from *Relating two quantities*: keep one charge-per-atom ratio, `(nCation74 + nAnion74) / HeavyAtomCount`, non-negative over its whole range and NaN-free since `HeavyAtomCount` ≥ 1. `FormalChargeAbs / HeavyAtomCount` reads a different quantity (drawn charge) and is kept only in FORMCHG and SPAN_ASSEMBLE. `MaxEStateIndex - MinEStateIndex` is an exact linear combination of the two extremes and is dropped wherever both are present. | DENSITY: `nCation74 / VMcGowan` removed, `(nCation74 + nAnion74) / HeavyAtomCount` retained; HBSTR: `MaxEStateIndex - MinEStateIndex` not included |
+| **Removals** | Removing `nAcid`, `nAnionPartial74`, `nCationPartial74`, `Phi`, `Diameter / Radius` and `min(nAnion74, nCation74)` from BIG changes six columns at once, so BIG_PRUNE cannot attribute any change to one of them. That is accepted: the question is whether pruning dead weight as a class helps, not which column. But removing `min(nAnion74, nCation74)` and keeping `indicator(nAnion74) * indicator(nCation74)` preserves the zwitterion phenomenon, so no phenomenon is lost. | no change |
+| **Transfer** | `IsMultiComponent` reflects source curation of salt forms rather than intrinsic chemistry and could be a pure train_val artefact that a scaffold split still rewards. Keeping it in two hypotheses (FORMCHG, SPAN_ASSEMBLE) and out of BIG_PLUS bounds the damage and still measures it. `Lactam`, `Tetrazole_ring` standalone and `Phosphoric_acid` standalone are single train_val blocks — FRAGFAM must not lean on them. | BIG_PLUS: `IsMultiComponent` removed; FRAGFAM: `Lactam` not included, `Tetrazole_ring`/`Phosphoric_acid` entered only inside the presence-sum `indicator(Carboxylic_acid) + indicator(Tetrazole_ring) + indicator(Phosphoric_acid)` |
+| **Plan** | Three faults. (i) `ErG_pos_Ar_mid` sits in CORE9 and therefore in every derived hypothesis (DENSITY, HBSTR, ACYL, WEAKBASE, FORMCHG) — its absence is then only testable against SHORT5 and FRAGFAM, which is thin. (ii) `indicator(nAnion74)` and `indicator(nCation74)` are likewise in all core-derived hypotheses. (iii) Zwitterionic cancellation appears only in BIG_PRUNE, BIG_PLUS, NOSIZE15 and SPAN_ASSEMBLE, all long — its contribution cannot be separated from the rest of the length. Fault (iii) is acceptable given contribution sd 0.013–0.058 across four cards; fault (i) is repaired by dropping the geometry column from one derived hypothesis. | FORMCHG: `ErG_pos_Ar_mid` removed (formal-charge reading tested without the geometry column, giving a within-batch contrast against CORE9 at the same capacity minus one) |
+| **Critique** | Applying revisions descriptor-by-descriptor risks making each hypothesis a one-off that no other hypothesis contrasts with. Checked: CORE9's nine columns recur verbatim in DENSITY, HBSTR, ACYL, WEAKBASE (and in FORMCHG less one), so each of those is a clean single-phenomenon addition; BIG_PRUNE ⊂ BIG_PLUS less the removed `IsMultiComponent`; NOSIZE15 ⊂ BIG_PRUNE. The comparison lattice holds. | no change |
+
+## 11. Authoring
+
+Authored below as NDJSON: CORE9, DENSITY, HBSTR, ACYL, WEAKBASE, FORMCHG, BIG_PRUNE, NOSIZE15, BIG_PLUS, GEOM_ION, FRAGFAM, SHORT5.
+
+## 12. Span
+
+`SPAN_ASSEMBLE`, 41 descriptors, carries: acid ionisation, base ionisation (including the weak-base aromatic-N re-encoding of partial protonation), zwitterionic charge cancellation, lipophilic bulk, polar hydration and hydrogen bonding, molecular size and volume, cationic amphiphilicity, albumin binding of lipophilic anions, molecular shape and flexibility, plus the four phenomena this batch adds — ionisable-centre charge density, electronic polarity extremes, acyl backbone and neutral carbonyl character, permanent formal charge and salt presentation. The Removals descriptors are excluded (`Diameter / Radius`, `Phi`, `nAcid`, `nAnionPartial74`, `nCationPartial74`, `min(nAnion74, nCation74)`, `N-dealkylation_substrate_type_1`, `Aliphatic_carboxylic_acid`, `ErG_D_pos_near`, `SMR_VSA1 / LabuteASA`); no phenomenon is lost by that, since partial ionisation is carried by `Nitrogen_on_aromatic_ring` and shape by `NumRotatableBonds`, `Kappa2`, `FpDensityMorgan2`, `nAromBond / HeavyAtomCount`.
+
+## 13. Output
+
+**It2.ndjson**
+
+```json
+{"hypothesis_id": "CORE9", "hypothesis_note": "Investigation: distilled core; the reference every additive test in this batch is measured against. Capacity 9, built by shortening BIG/SPAN_A to the carriers with the largest contribution sd and smallest se. Acid ionisation at pH 7.4: indicator(nAnion74) (beta -0**It2.ndjson** (part 1 of 3)
+
+```json
+{"hypothesis_id": "CORE9", "hypothesis_note": "Investigation: distilled core; the reference every additive test of this batch is measured against. Capacity 9, shortened from BIG (26) and SPAN_A (16) to the carriers with largest contribution sd and smallest se. Acid ionisation at pH 7.4: indicator(nAnion74) (beta_std -0.277 se 0.0088 in ACID_MIN, -0.242 se 0.0076 in ION_PH74; prevalence 0.724 to 0.0495 across b0-b4) with nAnion74 for the poly-acid excess. Base ionisation at pH 7.4: indicator(nCation74) (+0.383 se 0.017, prevalence 0.276 to 0.753) with nCation74, whose U-shaped mean 0.517/0.489/0.444/0.706/0.879 and negative beta is the hydrophilic poly-cation correction. Lipophilic bulk: MolLogP. Cationic amphiphilicity: nCation74 * MolLogP (-2.02 to +1.61 monotone) and ErG_pos_Ar_mid (0.293 to 1.36 monotone, beta +0.161 to +0.257 se <=0.018 in four cards) - a protonated amine held 5-7 bonds from an aromatic centre is the tissue-phospholipid amphiphile. Albumin binding of lipophilic anions: nAnion74 * MolLogP (-0.145 to -0.196 everywhere). Polar hydration and hydrogen bonding: TPSA / VMcGowan, the only hydration column strictly monotone over all five Y-bins (0.462 to 0.248) and with se 0.0116 in LIPOPOLAR. Axes moves from CHG_LIPO_INT: shorten by ablating molecular size and volume (VMcGowan, contribution sd 0.015 there), re-encode polar hydration from extensive TPSA to intensive TPSA / VMcGowan, add the amphiphile geometry column, lengthen charge from counts to presence-plus-count. Critique revision from Endpoint applied: both charge x logP products retained, since fu/fut is a ratio and no additive column expresses conditional lipophilicity.", "descriptors": ["nAnion74", "indicator(nAnion74)", "nCation74", "indicator(nCation74)", "MolLogP", "nCation74 * MolLogP", "nAnion74 * MolLogP", "TPSA / VMcGowan", "ErG_pos_Ar_mid"]}
+{"hypothesis_id": "DENSITY", "hypothesis_note": "Investigation: intensive re-encoding and charge density. Capacity 12 = CORE9 plus three size-free composition ratios, so the increment isolates what no hypothesis_card carried. Ionisable-centre charge density: (nCation74 + nAnion74) / HeavyAtomCount - hydrophilic poly-ions (aminoglycoside, bisphosphonate, poly-amine) carry charge per atom far above a single-amine drug and stay extracellular whatever their logP; every card so far leaked this through a negative coefficient on the raw nCation74 count beside a positive presence flag, never through charge normalised by size. Heteroatom composition: (nN + nO + nS) / nC (0.531/0.527/0.412/0.320/0.274 monotone down) and nC / HeavyAtomCount (0.655 to 0.779 monotone up) carry polar hydration and lipophilic bulk as intensive composition rather than extensive counts, the encoding that made TPSA / VMcGowan the most stable polarity column in LIPOPOLAR while raw VMcGowan/LabuteASA/ln1p(WPath) are U-shaped and only act by cancelling against TPSA (SIZE_MIN contribution sd 0.111 at Spearman 0.182). Phenomena otherwise as CORE9. Axes moves from CORE9: add ionisable-centre charge density; re-encode lipophilic bulk and hydration with composition ratios. Critique revision from Candidates applied: nCation74 / VMcGowan dropped as a near-duplicate of the heavy-atom charge ratio, one charge-density column kept.", "descriptors": ["nAnion74", "indicator(nAnion74)", "nCation74", "indicator(nCation74)", "MolLogP", "nCation74 * MolLogP", "nAnion74 * MolLogP", "TPSA / VMcGowan", "ErG_pos_Ar_mid", "(nCation74 + nAnion74) / HeavyAtomCount", "(nN + nO + nS) / nC", "nC / HeavyAtomCount"]}
+{"hypothesis_id": "HBSTR", "hypothesis_note": "Investigation: electronic polarity extremes. Capacity 13 = CORE9 plus four atom-level electronic extremes, so the increment isolates hydrogen-bond strength. Every hypothesis_card encodes polar hydration as how many polar atoms or how much polar area (TPSA, NumHDonors, NumHAcceptors, NHOHCount, PEOE/EState/SMR fractions); none encodes how strong the strongest donor or acceptor is. Desolvation cost for membrane entry scales with the depth of the strongest H-bond, not only with the count: a carboxylate oxygen (E-state ~9-12, strongly negative Gasteiger charge) costs far more to strip than four ether oxygens. Electronic polarity extremes carried by MaxEStateIndex and MinEStateIndex (the most and least electron-rich atom, C=O oxygen ~9.4, F ~10.3, carbons beside them -0.8 to 0.2) and by MaxAbsPartialCharge and MinPartialCharge (Gasteiger charge extremes). Phenomena otherwise as CORE9. Axes moves from CORE9: add electronic polarity extremes at a new encoding family (per-atom indices, absent from session_descriptors entirely). Critique revision from Candidates applied: MaxEStateIndex - MinEStateIndex excluded, being an exact linear combination of the two extremes already carried. Transfer note: these are element-and-hybridisation indices with no substructure lookup, so a structurally novel molecule is read identically; Gasteiger charges may be undefined for exotic elements, so descriptors_with_nan is to be read next iteration.", "descriptors": ["nAnion74", "indicator(nAnion74)", "nCation74", "indicator(nCation74)", "MolLogP", "nCation74 * MolLogP", "nAnion74 * MolLogP", "TPSA / VMcGowan", "ErG_pos_Ar_mid", "MaxEStateIndex", "MinEStateIndex", "MaxAbsPartialCharge", "MinPartialCharge"]}
+{"hypothesis_id": "ACYL", "hypothesis_note": "Investigation: acyl backbone and neutral carbonyl character. Capacity 14 = CORE9 plus five functional-class columns, so the increment isolates a phenomenon read straight off chemistry_prior and carried by no hypothesis_card. Amide-rich, peptidomimetic backbones are conformationally restrained, strongly plasma-protein-bound and stay extracellular: Amide falls 101/98/85/65/51 and Carbonyl_group 147/141/120/109/95 across b0-b4, Urea 8/11/7/4/2, Oxime 12/9/1/1/0. The neutral ketone and phenol functionals run the other way: Ketone_Topliss_definition 6/9/17/24/25 and Phenol 24/26/18/17/38 with a sharp b4 upturn - uncharged, moderately polar, membrane-permeant, steroid- and opioid-like bodies that partition into tissue lipid. Acyl backbone and neutral carbonyl character carried by NumAmideBonds (generic C(=O)-N bond count, scaffold-free), Amide (any acyl nitrogen, ureas/imides/carbamates included), Urea, Ketone_Topliss_definition and Oxime. Phenomena otherwise as CORE9. Axes moves from CORE9: add the acyl/neutral-carbonyl functional axis; lengthen from 9 to 14. Phenol is held out of this hypothesis and placed only in SPAN_ASSEMBLE so the amide arm is not confounded with the phenol upturn.", "descriptors": ["nAnion74", "indicator(nAnion74)", "nCation74", "indicator(nCation74)", "MolLogP", "nCation74 * MolLogP", "nAnion74 * MolLogP", "TPSA / VMcGowan", "ErG_pos_Ar_mid", "NumAmideBonds", "Amide", "Urea", "Ketone_Topliss_definition", "Oxime"]}
+```

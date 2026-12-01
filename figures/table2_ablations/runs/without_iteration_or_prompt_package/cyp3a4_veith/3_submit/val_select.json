@@ -1,0 +1,68 @@
+{
+ "run_timestamp": "1001_1837",
+ "val_key": "val_AUPRC",
+ "direction": "higher_is_better",
+ "chosen": "H10_combo_wide",
+ "ranked": [
+  {
+   "hypothesis_id": "H10_combo_wide",
+   "val_mean": 0.806,
+   "n_descriptors": 175,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "H09_combo_core",
+   "val_mean": 0.765,
+   "n_descriptors": 78,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "H05_topology_shape",
+   "val_mean": 0.756,
+   "n_descriptors": 25,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "H06_mechanistic_fragments",
+   "val_mean": 0.726,
+   "n_descriptors": 48,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "H07_erg_pharmacophore",
+   "val_mean": 0.719,
+   "n_descriptors": 41,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "H04_smr_estate_vsa",
+   "val_mean": 0.701,
+   "n_descriptors": 32,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "H08_polarity_charge_split",
+   "val_mean": 0.698,
+   "n_descriptors": 26,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "H02_lipo_size_arom",
+   "val_mean": 0.693,
+   "n_descriptors": 19,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "H03_peoe_slogp_vsa",
+   "val_mean": 0.691,
+   "n_descriptors": 28,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "H01_physchem_min",
+   "val_mean": 0.667,
+   "n_descriptors": 8,
+   "card_order": 0
+  }
+ ]
+}

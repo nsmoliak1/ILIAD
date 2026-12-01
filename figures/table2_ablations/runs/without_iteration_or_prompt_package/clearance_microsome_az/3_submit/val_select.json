@@ -1,0 +1,92 @@
+{
+ "run_timestamp": "1001_1828",
+ "val_key": "val_Spearman",
+ "direction": "higher_is_better",
+ "chosen": "H12_composite",
+ "ranked": [
+  {
+   "hypothesis_id": "H12_composite",
+   "val_mean": 0.485,
+   "n_descriptors": 26,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "H09_halogen_block",
+   "val_mean": 0.465,
+   "n_descriptors": 14,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "H02_lipo_ionisation",
+   "val_mean": 0.434,
+   "n_descriptors": 9,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "H11_erg_pharmacophore",
+   "val_mean": 0.4,
+   "n_descriptors": 14,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "H10_ring_heteroatom",
+   "val_mean": 0.375,
+   "n_descriptors": 17,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "H08_shape_topology",
+   "val_mean": 0.357,
+   "n_descriptors": 13,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "H07_estate_electronic",
+   "val_mean": 0.336,
+   "n_descriptors": 14,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "H13_smr_vsa_density",
+   "val_mean": 0.325,
+   "n_descriptors": 14,
+   "card_order": 12
+  },
+  {
+   "hypothesis_id": "H05_slogp_vsa",
+   "val_mean": 0.324,
+   "n_descriptors": 13,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "H14_carbon_hybrid",
+   "val_mean": 0.318,
+   "n_descriptors": 14,
+   "card_order": 13
+  },
+  {
+   "hypothesis_id": "H06_peoe_vsa",
+   "val_mean": 0.316,
+   "n_descriptors": 15,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "H04_lipo_decomposed",
+   "val_mean": 0.256,
+   "n_descriptors": 9,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "H03_soft_spots",
+   "val_mean": 0.234,
+   "n_descriptors": 12,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "H01_lipo_core",
+   "val_mean": 0.226,
+   "n_descriptors": 6,
+   "card_order": 0
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "descriptors_with_nan": [],
+  "unknown_descriptors": [],
+  "val_AUROC": {
+   "mean": 0.992,
+   "sd": 0.00558,
+   "splits": [
+    1.0,
+    0.991,
+    0.995,
+    0.993,
+    0.983
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 4.85,
+  "descriptors": [
+   {
+    "descriptor": "FormalChargeAbs",
+    "beta_std": -5.12,
+    "se": 0.59,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": -2.06,
+    "se": 0.179,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA / (1 + MolLogP_lipo)",
+    "beta_std": -1.46,
+    "se": 0.247,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nAnion74) * max(TPSA - 75, 0)",
+    "beta_std": -1.35,
+    "se": 0.379,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.89,
+    "se": 0.194,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

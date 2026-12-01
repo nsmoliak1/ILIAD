@@ -1,0 +1,38 @@
+{
+ "run_timestamp": "1001_1438",
+ "val_key": "val_MAE",
+ "direction": "lower_is_better",
+ "chosen": "lipo_polar",
+ "ranked": [
+  {
+   "hypothesis_id": "lipo_polar",
+   "val_mean": 0.651,
+   "n_descriptors": 19,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "logd_core",
+   "val_mean": 0.656,
+   "n_descriptors": 14,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "class_ionis",
+   "val_mean": 0.707,
+   "n_descriptors": 21,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "wide_thin",
+   "val_mean": 0.714,
+   "n_descriptors": 26,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "surface_bins",
+   "val_mean": 0.726,
+   "n_descriptors": 26,
+   "card_order": 2
+  }
+ ]
+}

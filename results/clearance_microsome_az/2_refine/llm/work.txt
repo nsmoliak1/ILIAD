@@ -1,0 +1,409 @@
+--- assistant ---
+## Working_Analysis
+
+### 1. Ranking
+
+| hypothesis_id | phenomena | descriptors[] length | mean | sd | error_by_target_quantile |
+|---|---|---|---|---|---|
+| `WIDE25` | partitioning+saturation; neutral-only lipophilic access; non-specific binding coupling; acid ionisation; amine basicity; ring electron density (halogen identity + activators); sulfur oxidation state; ester vs amide acyl; heteroatom electron density; steric shielding; charge-to-aromatic separation; polar counterweight; bulk/flexibility/ring | 25 | 0.554 | 0.0363 | mae 8.72, 8.90, 10.7, 20.0, 82.8; signed_residual -8.68, -7.98, -4.55, +14.6, +81.7 |
+| `ACID_ENC` | partitioning+saturation; neutral-only access; acid ionisation (aliphatic-acid flag + partial acids); basicity; ring electron density; sulfur oxidation state; ester hydrolysis; polar counterweight; bulk/flexibility/ring | 18 | 0.554 | 0.0514 | mae 8.64, 8.91, 9.92, 20.7, 83.7; signed_residual -8.59, -8.05, -4.04, +15.2, +82.8 |
+| `ERG_SPACE` | LEAN17 nine + charge-to-aromatic spatial separation | 21 | 0.553 | 0.0449 | mae 8.60, 8.93, 10.3, 20.7, 84.2; signed_residual -8.58, -7.97, -4.04, +14.0, +82.6 |
+| `BASE_CURVE` | as LEAN17, basicity as two thresholds | 18 | 0.551 | 0.0422 | mae 8.62, 8.92, 10.2, 19.6, 84.7; sr -8.59, -8.01, -4.08, +14.8, +83.7 |
+| `ESTATE_OX` | LEAN17 nine + heteroatom electron density | 20 | 0.551 | 0.0472 | mae 8.52, 9.11, 9.91, 20.1, 84.7; sr -8.48, -8.22, -4.01, +14.6, +83.6 |
+| `LEAN17` | nine (partitioning, gate, acid, base, ring density, sulfur, ester, polar, bulk) | 17 | 0.549 | 0.0423 | mae 8.68, 8.82, 9.85, 19.9, 84.8; sr -8.65, -7.93, -3.71, +14.7, +83.7 |
+| `BIND_COUPLE` | LEAN17 nine + binding coupling | 19 | 0.549 | 0.0411 | mae 8.67, 8.97, 10.1, 19.7, 84.6; sr -8.64, -8.05, -3.98, +14.8, +83.7 |
+| `NOGATE` | LEAN17 less gate | 16 | 0.548 | 0.0419 | mae 8.76, 8.85, 9.64, 19.8, 84.9; sr -8.70, -7.94, -3.58, +14.9, +83.9 |
+| `SPAN_ASSEMBLE` | sixteen phenomena, full span | 37 | 0.547 | 0.0356 | mae 8.68, 8.84, 12.5, 19.6, 82.9; sr -8.63, -7.99, -6.13, +14.3, +81.4 |
+| `STERIC` | LEAN17 less ring-count + sp3 soft-spot census + steric shielding | 20 | 0.546 | 0.0294 | mae 8.55, 8.69, 10.4, 19.9, 84.7; sr -8.51, -7.81, -4.05, +14.5, +83.2 |
+| `HALSPLIT` | LEAN17 nine, halogen identity split | 18 | 0.546 | 0.0401 | mae 8.69, 8.87, 9.82, 19.9, 84.8; sr -8.66, -7.99, -3.67, +14.6, +83.7 |
+| `SPAN_A_TRIM` | nine, ring density in count form, H-bond pair for TPSA | 16 | 0.546 | 0.0574 | mae 8.62, 8.61, 9.80, 22.1, 84.9; sr -8.61, -7.79, -3.81, +13.8, +82.8 |
+| `SHORT9` | six governing phenomena | 9 | 0.521 | 0.0551 | mae 9.22, 8.88, 8.86, 20.1, 87.3; sr -9.22, -8.24, -3.18, +15.6, +86.7 |
+
+Length range spanned: 9 to 37. Mean `Spearman` 0.521 at 9; 0.546-0.554 across 16-25; 0.547 at 37. The curve rises steeply from 9 to 16 and is flat thereafter - capacity above 16 buys nothing by itself, and the 37-descriptor span does not beat an 18-descriptor card. Within the plateau, gains come from *which* columns, not how many.
+
+Signed_residual: every hypothesis is largest in Y-bin 4 (+81.4 to +86.7, gross under-prediction of the top target quantile), second largest in magnitude in Y-bin 0 (-8.5 to -9.2, over-prediction of the 3.0 point mass). Sign flips between bin 2 (negative) and bin 3 (positive) in all thirteen - rank order is distorted in the middle of the range. Smallest bin-4 residual: WIDE25 (+81.7), SPAN_ASSEMBLE (+81.4); largest: SHORT9 (+86.7).
+
+### 2. Intake
+
+**WIDE25.** Partitioning: `MolLogP` n_distinct 824, min -1.97, p10 1.89, p90 5.27, max 8.98, mean_by_Y_bin 3.41→3.81 (monotone, shallow); `max(MolLogP - 3, 0)` p90 2.27, mean 0.798→0.933; beta_std 0.0918 se 0.0210 and -0.0574 se 0.0202, r 0.91 - the pair encodes a break, not a level. Gate `ifelse(nAnion74 > 0, 0, MolLogP)` p10 0.0, mean 1.65→3.65 (steepest single lipophilicity column), beta 0.0724 se 0.0133. Coupling `indicator(nCation74) * MolLogP` mean 1.08, 1.26, 1.56, 1.49, 1.11 (humped), beta -0.0903 se 0.0185, and it strips `nCation74` to -0.0141 se 0.0150 (r 0.882). Acid `nAnion74` n_distinct 3, mean 0.433→0.0291, beta -0.111 se 0.0132. Ring density: `nF` mean 0.495→0.302 beta -0.0388 se 0.00689; `nCl + nBr + nI` mean 0.605→0.209 but beta **+0.0599** se 0.0337, sign-inverted against `HALSPLIT` (-0.0313) because r 0.825 with `EState_VSA9` (beta -0.0661 se 0.0252); `indicator(Aromatic_hydroxyl_phenol)` mean 0.052→0.204→0.140 beta 0.0827 se 0.00415; `indicator(Aniline)` mean 0.348→0.593 beta 0.0580 se 0.00658; `Methoxy_group` mean 0.081→0.314 beta 0.0595 se 0.00616. Sulfur: `Sulfide` 0.0248/0.00705, `Sulfone` -0.0433/0.0136, `Thiazole_ring` 0.0220/0.0141 (|beta/se| 1.6, weakest of the three). Acyl: `Ester` mean 0.0238→0.163 beta 0.0977 se 0.0099; `NumAmideBonds` mean 0.548→0.814 beta 0.0855 se 0.00348 (the largest |beta|/se in the card, 24.6). Steric `C4SP3` n_distinct 3, mean 0.043→0.163, beta 0.0318 se 0.00812. Spatial: `ErG_Ar_Ar_far / HeavyAtomCount` mean 0.0145→0.0281 beta 0.0412 se 0.00797; the balance term `(ErG_pos_Ar_far - ErG_pos_Ar_near) / (1 + ...)` mean -0.085→-0.158, beta -0.0239 se 0.0155. Polar: `TPSA` mean flat 80.1, 81.9, 81.5, 79.7, 80.2, beta -0.0212 se 0.0106; `NumHDonors` mean 1.68→2.03→1.58, beta -0.0983 se 0.00585. Bulk: `MolWt` mean 387→423, beta **-0.0959** se 0.0203 against +0.0353 in LEAN17 - `MolWt` changes sign with the company it keeps; `NumRotatableBonds` mean 5.39→6.60, beta 0.172 se 0.0177; `RingCount` mean 3.15→3.95, beta 0.108 se 0.0176.
+
+**ACID_ENC.** Acid re-encoded: `indicator(Aliphatic_carboxylic_acid)` mean 0.31, 0.161, 0.0671, 0.0359, 0.0174, beta -0.0698 se 0.0146; `nAnion74 + nAnionPartial74` mean 0.486→0.0581, beta -0.104 se 0.0156; r 0.65 between them, so the pair's joint sd (0.159) exceeds any single-column acid term in the batch except SPAN_ASSEMBLE's. Gate se rises to 0.0263 (r -0.624 and -0.603 with the two acid columns) while its beta falls to 0.0575 - the gate is being absorbed. `MolLogP` 0.127 se 0.0279 with `max(MolLogP - 3, 0)` -0.0955 se 0.0227 (pair sd 0.056, the second largest partitioning reading). `nX` -0.0862 se 0.00674, `nCation74` -0.126 se 0.00462, `MolWt` +0.0663 se 0.0150, `NumRotatableBonds` 0.112 se 0.00617, `RingCount` 0.0490 se 0.0111, `NumHDonors` -0.0274 se 0.0134 (|beta/se| 2.0, weakest here).
+
+**ERG_SPACE.** Spatial phenomenon: `ErG_Ac_pos_mid` n_distinct 10, p90 3, max 9, mean 0.767, 0.774, 1.24, 1.40, 1.31, beta 0.0374 se 0.0143; `ErG_Ar_Ar_far / HeavyAtomCount` beta 0.0630 se 0.0109; `ErG_Hf_Ar_far` n_distinct 10, max 11, mean 0.419→1.01, beta 0.0550 se 0.00496 (|beta/se| 11.1); balance term beta -0.00927 se 0.0165, sign_splits 4 - dead. Adding the trio pulls `RingCount` from 0.0779 to 0.0376 and `MolWt` to 0.0167 se 0.0207 (r 0.547 and 0.436 with `ErG_Hf_Ar_far`): the far-range contact counts are reading molecular extent.
+
+**BASE_CURVE.** `indicator(nCation74 > 0)` -0.110 se 0.00927; `indicator(nCation74 > 1)` -0.00615 se 0.00691 sign_splits 4 - the second threshold carries nothing, the hump in `nCation74` mean_by_Y_bin (0.310, 0.375, 0.482, 0.455, 0.297) is not recovered by a step at 1.
+
+**ESTATE_OX.** `EState_VSA1 + EState_VSA2` p10 5.6 p90 49.0, mean 26.7→22.7, beta -0.0693 se 0.0124; `EState_VSA9` mean 12.4→8.16, beta -0.0312 se 0.00749; `MinEStateIndex` p10 -3.95 p90 0.248, mean -1.77→-1.00, beta 0.00791 se 0.00744 - dead, and r -0.68 with the VSA1+2 sum. Adding the three drops `nX` to -0.0369 (r 0.419-0.48 with them): the E-state surface columns are a halogen/heteroatom re-reading, not new chemistry.
+
+**LEAN17 / NOGATE.** Paired difference on every split ≤0.005; removing the gate moves `nAnion74` from -0.123 to -0.187 and `MolLogP` from 0.0966 to 0.146 - the gate is a repackaging of two additive columns, not a distinct joint quantity.
+
+**BIND_COUPLE.** `indicator(nCation74) * MolLogP` -0.0987 se 0.0283; `indicator(nCation74) * max(MolLogP - 3, 0)` +0.0141 se 0.0169 sign_splits 4 - the coupling needs one column, not two.
+
+**STERIC.** `C2SP3 + C3SP3` mean 2.52→3.47, beta -0.0467 se 0.0213 (negative, against the rising mean - absorbed by `SPS` at r 0.768); `C4SP3` 0.000776 se 0.0114 dead here but +0.0318 se 0.00812 in WIDE25; `NumBridgeheadAtoms` n_distinct 4, p90 0, max 6, mean 0.019, 0.024, 0.207, 0.192, 0.407, beta 0.0596 se 0.0153; `SPS` p10 10.6 p90 21.9, mean 14.3→16.5, beta 0.0360 se 0.0259 sign_splits 4.
+
+**HALSPLIT.** `nF` -0.0595 se 0.00338 and `nCl + nBr + nI` -0.0313 se 0.0137 - both negative and stable when `EState_VSA9` is absent; mean 0.546, below the lumped-`nX` LEAN17 at 0.549.
+
+**SPAN_A_TRIM.** Count encoding of activators: `Aromatic_hydroxyl_phenol` 0.0997 se 0.00948, `Aniline` 0.0785 se 0.00976, `Methoxy_group` 0.0633 se 0.00597 - all larger than their indicator counterparts; `NumHAcceptors` -0.101 se 0.00899 with `NumHDonors` -0.0742 se 0.00624 replaces TPSA at joint sd 0.145; `MolLogP` collapses to -0.0135 se 0.0114 once the gate is present without the saturation break.
+
+**SHORT9.** Nine columns, gate 0.119 se 0.0100, `MolWt` 0.155 se 0.0125, `nX` -0.109 se 0.00904 - each column carries more, yet mean falls to 0.521 and bin-4 residual is worst (+86.7).
+
+**SPAN_ASSEMBLE.** At 37 columns `MolWt` -0.0028 se 0.0366 sign_splits 2, `nCation74` -0.0814 se 0.0642, `indicator(nCation74) * MolLogP` -0.0439 se 0.0452, `Quaternary_nitrogen` 0.0124 se 0.0116, `indicator(nAnion74) * indicator(nCation74)` 0.0155 se 0.0124, `Thiazole_ring` 0.0130 se 0.0136 - six columns with |beta/se| < 1.3, and bin-2 mae worst on the roster (12.5).
+
+**`chemistry_prior` fragments across Y-bins.** Monotone falling: `Aliphatic_carboxylic_acid` 65, 27, 11, 6, 3; `Carboxylic_acid` 72, 36, 14, 9, 5; `Halogen_any` 125, 87, 81, 58, 51; `Sulfonamide` 40, 26, 24, 26, 18; `Sulfone` 20, 16, 14, 8, 9; `Primary_amine` 37, 26, 18, 23, 16; `Aromatic_amine` 23, 16, 12, 12, 10; `Beta-amino_alcohol` 14, 15, 9, 3, 5; `N-dealkylation_substrate_type_2` 42, 39, 38, 21, 26; `Piperidine_ring` 43, 39, 38, 21, 32; `Urea` 16, 14, 12, 7, 9. Monotone rising: `Ester` 5, 1, 4, 8, 25; `Methoxy_group` 16, 20, 20, 25, 37; `Aniline` 73, 82, 82, 86, 102; `Carbonyl_excluding_carboxyl` 100, 89, 97, 97, 130; `Sulfide` 11, 17, 17, 18, 21; `Quaternary_nitrogen` 2, 0, 0, 7, 12; `Allylic_oxidation_site` 3, 1, 2, 3, 7; `Ether` 89, 77, 69, 70, 97. Humped at bin 3: `Aromatic_hydroxyl_phenol` 11, 9, 17, 34, 24; `Phenol_no_ortho_H-bond_donor` 8, 5, 17, 32, 17; `Thiazole_ring` 10, 14, 20, 34, 25; `Imide` 0, 1, 2, 5, 1. Flat (no separation): `Amide` 89, 84, 94, 85, 104; `Secondary_amine` 119, 109, 117, 125, 122; `Nitrogen_on_aromatic_ring` 136, 114, 113, 127, 127; `Pyridine_ring` 42, 49, 41, 38, 45; `Aryl_methyl_group` 61, 51, 42, 49, 58; `Bicyclic_ring_system` 100, 85, 101, 97, 111; `Para-hydroxyphenyl` 40, 28, 31, 41, 41.
+
+| phenomenon | hypothesis_id | descriptors | by Y-bin | coefficient | contribution sd |
+|---|---|---|---|---|---|
+| lipophilic partitioning with saturation break | LEAN17 | MolLogP, max(MolLogP - 3, 0) | 3.41→3.81; 0.798→0.933 | 0.0966/0.0252; -0.086/0.0214 | 0.040 |
+| " | NOGATE | same | same | 0.146/0.0167; -0.0964/0.019 | 0.071 |
+| " | BASE_CURVE | same | same | 0.0923/0.0248; -0.086/0.0207 | 0.038 |
+| " | BIND_COUPLE | same | same | 0.0848/0.0191; -0.0761/0.0181 | 0.035 |
+| " | ERG_SPACE | same | same | 0.0931/0.0258; -0.0848/0.0241 | 0.039 |
+| " | STERIC | same | same | 0.125/0.0145; -0.0879/0.0188 | 0.058 |
+| " | ESTATE_OX | same | same | 0.078/0.0256; -0.0789/0.0211 | 0.033 |
+| " | HALSPLIT | same | same | 0.0918/0.0231; -0.0836/0.0194 | 0.038 |
+| " | ACID_ENC | same | same | 0.127/0.0279; -0.0955/0.0227 | 0.056 |
+| " | WIDE25 | same | same | 0.0918/0.021; -0.0574/0.0202 | 0.046 |
+| " | SPAN_ASSEMBLE | same | same | 0.108/0.0147; -0.0788/0.0182 | 0.049 |
+| " | SPAN_A_TRIM | MolLogP | 3.41→3.81 | -0.0135/0.0114 | 0.014 |
+| neutral-species-only lipophilic access | LEAN17 | ifelse(nAnion74 > 0, 0, MolLogP) | 1.65, 2.33, 3.05, 3.38, 3.65 | 0.0721/0.0155 | 0.072 |
+| " | BASE_CURVE | same | same | 0.0719/0.0146 | 0.072 |
+| " | BIND_COUPLE | same | same | 0.0834/0.012 | 0.083 |
+| " | ERG_SPACE | same | same | 0.0701/0.0155 | 0.070 |
+| " | STERIC | same | same | 0.069/0.0158 | 0.069 |
+| " | ESTATE_OX | same | same | 0.0679/0.0154 | 0.068 |
+| " | HALSPLIT | same | same | 0.0775/0.0132 | 0.078 |
+| " | ACID_ENC | same | same | 0.0575/0.0263 | 0.058 |
+| " | SHORT9 | same | same | 0.119/0.010 | 0.119 |
+| " | SPAN_A_TRIM | same | same | 0.075/0.0117 | 0.075 |
+| " | WIDE25 | same | same | 0.0724/0.0133 | 0.072 |
+| " | SPAN_ASSEMBLE | same | same | 0.039/0.0189 | 0.039 |
+| acid ionisation at pH 7.4 | LEAN17 | nAnion74 | 0.433, 0.268, 0.128, 0.072, 0.029 | -0.123/0.0168 | 0.123 |
+| " | NOGATE | nAnion74 | same | -0.187/0.00953 | 0.187 |
+| " | BASE_CURVE | nAnion74 | same | -0.125/0.0172 | 0.125 |
+| " | BIND_COUPLE | nAnion74 | same | -0.115/0.0151 | 0.115 |
+| " | ERG_SPACE | nAnion74 | same | -0.116/0.0152 | 0.116 |
+| " | STERIC | nAnion74 | same | -0.135/0.0153 | 0.135 |
+| " | ESTATE_OX | nAnion74 | same | -0.121/0.0181 | 0.121 |
+| " | HALSPLIT | nAnion74 | same | -0.121/0.0171 | 0.121 |
+| " | SHORT9 | nAnion74 | same | -0.0949/0.0101 | 0.095 |
+| " | SPAN_A_TRIM | nAnion74 | same | -0.131/0.015 | 0.131 |
+| " | WIDE25 | nAnion74 | same | -0.111/0.0132 | 0.111 |
+| " | ACID_ENC | indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74 | 0.31→0.017; 0.486→0.058 | -0.0698/0.0146; -0.104/0.0156 | 0.159 |
+| " | SPAN_ASSEMBLE | nAnion74, indicator(Aliphatic_carboxylic_acid) | as above | -0.104/0.0204; -0.0693/0.022 | 0.163 |
+| amine basicity | LEAN17 | nCation74 | 0.310, 0.375, 0.482, 0.455, 0.297 | -0.108/0.00417 | 0.108 |
+| " | NOGATE | nCation74 | same | -0.106/0.00409 | 0.106 |
+| " | BIND_COUPLE | nCation74 | same | -0.031/0.017 | 0.031 |
+| " | ERG_SPACE | nCation74 | same | -0.129/0.00893 | 0.129 |
+| " | STERIC | nCation74 | same | -0.102/0.00687 | 0.102 |
+| " | ESTATE_OX | nCation74 | same | -0.115/0.00439 | 0.115 |
+| " | HALSPLIT | nCation74 | same | -0.11/0.00211 | 0.110 |
+| " | ACID_ENC | nCation74 | same | -0.126/0.00462 | 0.126 |
+| " | SHORT9 | nCation74 | same | -0.107/0.00792 | 0.107 |
+| " | SPAN_A_TRIM | nCation74 | same | -0.101/0.00567 | 0.101 |
+| " | WIDE25 | nCation74 | same | -0.0141/0.015 | 0.014 |
+| " | BASE_CURVE | indicator(nCation74 > 0), indicator(nCation74 > 1) | 0.30→0.267; 0.0095→0.029 | -0.110/0.00927; -0.00615/0.00691 | 0.112 |
+| " | SPAN_ASSEMBLE | nCation74, indicator(nCation74 > 1), Quaternary_nitrogen | as above; 0.0095→0.0698 | -0.0814/0.0642; 0.0304/0.0278; 0.0124/0.0116 | 0.068 |
+| aromatic ring electron density | LEAN17 | nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group | 1.10→0.512; 0.052→0.204→0.140; 0.348→0.593; 0.081→0.314 | -0.0679/0.0058; 0.0808/0.0078; 0.0575/0.0027; 0.0518/0.0082 | 0.136 |
+| " | NOGATE | same | same | -0.0677; 0.0813; 0.0586; 0.0522 | 0.136 |
+| " | BASE_CURVE | same | same | -0.0659; 0.0733; 0.0574; 0.0491 | 0.129 |
+| " | BIND_COUPLE | same | same | -0.0662; 0.0763; 0.0605; 0.0486 | 0.132 |
+| " | ERG_SPACE | same | same | -0.0627; 0.0752; 0.0566; 0.0556 | 0.129 |
+| " | STERIC | same | same | -0.0944; 0.0798; 0.0501; 0.0459 | 0.141 |
+| " | ESTATE_OX | same | same | -0.0369; 0.0756; 0.0538; 0.053 | 0.113 |
+| " | ACID_ENC | same | same | -0.0862; 0.0741; 0.0613; 0.0431 | 0.141 |
+| " | SHORT9 | nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline) | same | -0.109; 0.0994; 0.0651 | 0.164 |
+| " | HALSPLIT | nF, nCl + nBr + nI, + three activators | 0.495→0.302; 0.605→0.209 | -0.0595/0.0034; -0.0313/0.0137; 0.0823; 0.0579; 0.0517 | 0.134 |
+| " | WIDE25 | nF, nCl + nBr + nI, + three activators | same | -0.0388; +0.0599/0.0337; 0.0827; 0.058; 0.0595 | 0.140 |
+| " | SPAN_ASSEMBLE | nF, nCl + nBr + nI, + three activators | same | -0.0453; +0.0356/0.0296; 0.0694; 0.0494; 0.0402 | 0.110 |
+| " | SPAN_A_TRIM | nX, Aromatic_hydroxyl_phenol, Aniline, Methoxy_group (counts) | 0.057→0.169; 0.433→0.872 | -0.0618; 0.0997; 0.0785; 0.0633 | 0.157 |
+| sulfur oxidation state | LEAN17 | Sulfide, Sulfone | 0.052→0.134; 0.100→0.052 | 0.0288/0.0059; -0.054/0.0113 | 0.061 |
+| " | NOGATE | same | same | 0.0287; -0.0524 | 0.060 |
+| " | BASE_CURVE | same | same | 0.0248; -0.0537 | 0.059 |
+| " | BIND_COUPLE | same | same | 0.0241; -0.0532 | 0.058 |
+| " | ERG_SPACE | same | same | 0.0231; -0.0386 | 0.045 |
+| " | STERIC | same | same | 0.0277; -0.0635 | 0.069 |
+| " | ESTATE_OX | same | same | 0.0231; -0.0488 | 0.054 |
+| " | HALSPLIT | same | same | 0.0297; -0.0528 | 0.061 |
+| " | ACID_ENC | same | same | 0.0221; -0.0591 | 0.063 |
+| " | SPAN_A_TRIM | same | same | 0.0554; -0.0622 | 0.083 |
+| " | WIDE25 | Sulfide, Thiazole_ring, Sulfone | + 0.052→0.204→0.145 | 0.0248; 0.022/0.0141; -0.0433 | 0.057 |
+| " | SPAN_ASSEMBLE | Sulfide, Thiazole_ring, Sulfone | same | 0.0113; 0.013; -0.0381 | 0.043 |
+| ester hydrolysis (acyl lability) | LEAN17 | Ester | 0.024→0.163 | 0.0825/0.0078 | 0.083 |
+| " | NOGATE | Ester | same | 0.0835 | 0.084 |
+| " | BASE_CURVE | Ester | same | 0.0847 | 0.085 |
+| " | BIND_COUPLE | Ester | same | 0.0837 | 0.084 |
+| " | ERG_SPACE | Ester | same | 0.082 | 0.082 |
+| " | STERIC | Ester | same | 0.0749 | 0.075 |
+| " | ESTATE_OX | Ester | same | 0.0954 | 0.095 |
+| " | HALSPLIT | Ester | same | 0.0832 | 0.083 |
+| " | ACID_ENC | Ester | same | 0.0818 | 0.082 |
+| " | SHORT9 | Ester | same | 0.0914 | 0.091 |
+| " | SPAN_A_TRIM | Ester | same | 0.0784 | 0.078 |
+| " | WIDE25 | Ester, NumAmideBonds | + 0.548→0.814 | 0.0977/0.0099; 0.0855/0.0035 | 0.130 |
+| " | SPAN_ASSEMBLE | Ester, NumAmideBonds | same | 0.0885; 0.0809 | 0.120 |
+| polar surface counterweight | LEAN17 | TPSA, NumHDonors | 80.1, 81.9, 81.5, 79.7, 80.2; 1.68→2.03→1.58 | -0.0639/0.0092; -0.0325/0.0108 | 0.089 |
+| " | NOGATE | same | same | -0.0614; -0.0362 | 0.089 |
+| " | BASE_CURVE | same | same | -0.066; -0.0402 | 0.097 |
+| " | BIND_COUPLE | same | same | -0.0703; -0.0436 | 0.104 |
+| " | ERG_SPACE | same | same | -0.0866; -0.0322 | 0.110 |
+| " | STERIC | same | same | -0.0504; -0.0386 | 0.081 |
+| " | ESTATE_OX | same | same | -0.042; -0.032 | 0.067 |
+| " | HALSPLIT | same | same | -0.0618; -0.0348 | 0.088 |
+| " | ACID_ENC | same | same | -0.0725; -0.0274 | 0.093 |
+| " | WIDE25 | same | same | -0.0212; -0.0983 | 0.113 |
+| " | SHORT9 | TPSA | same | -0.0923 | 0.092 |
+| " | SPAN_A_TRIM | NumHDonors, NumHAcceptors | 1.68→1.58; 4.72→5.54 | -0.0742/0.0062; -0.101/0.0090 | 0.145 |
+| " | SPAN_ASSEMBLE | TPSA_ring, TPSA_chain, NumHDonors | 39.5→53.6; 40.5→26.5 | -0.0641/0.0276; -0.0529/0.0306; -0.0895/0.010 | 0.127 |
+| bulk, flexibility, ring content | LEAN17 | MolWt, NumRotatableBonds, RingCount | 387→423; 5.39→6.60; 3.15→3.95 | 0.0353/0.0138; 0.113/0.0065; 0.0779/0.0141 | 0.169 |
+| " | NOGATE | same | same | 0.0322; 0.117; 0.0794 | 0.171 |
+| " | BASE_CURVE | same | same | 0.0413; 0.117; 0.0764 | 0.177 |
+| " | BIND_COUPLE | same | same | 0.0431; 0.119; 0.0789 | 0.182 |
+| " | ERG_SPACE | same | same | 0.0167/0.0207; 0.104; 0.0376 | 0.125 |
+| " | ESTATE_OX | same | same | 0.0936; 0.103; 0.0519 | 0.202 |
+| " | HALSPLIT | same | same | 0.0281; 0.118; 0.0808 | 0.168 |
+| " | ACID_ENC | same | same | 0.0663; 0.112; 0.049 | 0.183 |
+| " | SPAN_A_TRIM | same | same | 0.0477; 0.129; 0.0978 | 0.206 |
+| " | WIDE25 | same | same | -0.0959/0.0203; 0.172; 0.108 | 0.126 |
+| " | SPAN_ASSEMBLE | same | same | -0.0028/0.0366; 0.176; 0.0724 | 0.188 |
+| " | STERIC | MolWt, NumRotatableBonds | same | 0.0939; 0.0929 | 0.172 |
+| " | SHORT9 | MolWt | same | 0.155/0.0125 | 0.155 |
+| charge-to-aromatic spatial separation | ERG_SPACE | (ErG_pos_Ar_far - ErG_pos_Ar_near) / (1 + ErG_pos_Ar_far + ErG_pos_Ar_near), ErG_Ar_Ar_far / HeavyAtomCount, ErG_Ac_pos_mid, ErG_Hf_Ar_far | -0.085→-0.158; 0.0145→0.0281; 0.767→1.31; 0.419→1.01 | -0.00927/0.0165; 0.063/0.0109; 0.0374/0.0143; 0.055/0.005 | 0.091 |
+| " | WIDE25 | balance term, ErG_Ar_Ar_far / HeavyAtomCount | same | -0.0239/0.0155; 0.0412/0.008 | 0.048 |
+| " | SPAN_ASSEMBLE | balance term, ErG_Ar_Ar_far / HeavyAtomCount | same | -0.024/0.0177; 0.0424/0.0101 | 0.049 |
+| non-specific microsomal binding coupling | BIND_COUPLE | indicator(nCation74) * MolLogP, indicator(nCation74) * max(MolLogP - 3, 0) | 1.08→1.56→1.11; 0.253→0.439→0.324 | -0.0987/0.0283; 0.0141/0.0169 | 0.087 |
+| " | WIDE25 | indicator(nCation74) * MolLogP | same | -0.0903/0.0185 | 0.090 |
+| " | SPAN_ASSEMBLE | same | same | -0.0439/0.0452 | 0.044 |
+| heteroatom electron density | ESTATE_OX | EState_VSA9, EState_VSA1 + EState_VSA2, MinEStateIndex | 12.4→8.16; 26.7→22.7; -1.77→-1.00 | -0.0312/0.0075; -0.0693/0.0124; 0.0079/0.0074 | 0.081 |
+| " | WIDE25 | EState_VSA9 | same | -0.0661/0.0252 | 0.066 |
+| " | SPAN_ASSEMBLE | EState_VSA9, MinEStateIndex | same | -0.0505/0.0245; 0.0217/0.0071 | 0.055 |
+| steric shielding of oxidisable carbon | STERIC | C4SP3, NumBridgeheadAtoms, SPS | 0.043→0.163; 0.019→0.407; 14.3→16.5 | 0.0008/0.0114; 0.0596/0.0153; 0.036/0.0259 | 0.088 |
+| " | WIDE25 | C4SP3 | same | 0.0318/0.0081 | 0.032 |
+| " | SPAN_ASSEMBLE | C4SP3, NumBridgeheadAtoms, SPS | same | 0.0149; 0.0285; 0.0395 | 0.071 |
+| oxidisable sp3 C-H soft spots | STERIC | C2SP3 + C3SP3 | 2.52→3.47 | -0.0467/0.0213 | 0.047 |
+| " | SPAN_ASSEMBLE | C2SP3 + C3SP3, indicator(N-dealkylation_substrate_type_2), indicator(Allylic_oxidation_site) | 2.52→3.47; 0.20→0.151; 0.014→0.041 | -0.0503; -0.0531; 0.0226 | 0.092 |
+| zwitterionic state | SPAN_ASSEMBLE | indicator(nAnion74) * indicator(nCation74) | 0.0905→0.0 | 0.0155/0.0124 | 0.016 |
+| partial base ionisation | SPAN_ASSEMBLE | nCationPartial74 | 0.143→0.256 | -0.0401/0.0122 | 0.040 |
+
+### 3. Census
+
+| phenomenon | descriptors | hypothesis_id |
+|---|---|---|
+| lipophilic partitioning with saturation break | MolLogP, max(MolLogP - 3, 0) | LEAN17, NOGATE, BASE_CURVE, BIND_COUPLE, ERG_SPACE, STERIC, ESTATE_OX, HALSPLIT, ACID_ENC, WIDE25, SPAN_ASSEMBLE |
+| lipophilic partitioning with saturation break | MolLogP | SPAN_A_TRIM |
+| neutral-species-only lipophilic access | ifelse(nAnion74 > 0, 0, MolLogP) | LEAN17, BASE_CURVE, BIND_COUPLE, ERG_SPACE, STERIC, ESTATE_OX, HALSPLIT, ACID_ENC, SHORT9, SPAN_A_TRIM, WIDE25, SPAN_ASSEMBLE |
+| acid ionisation at pH 7.4 | nAnion74 | LEAN17, NOGATE, BASE_CURVE, BIND_COUPLE, ERG_SPACE, STERIC, ESTATE_OX, HALSPLIT, SHORT9, SPAN_A_TRIM, WIDE25 |
+| acid ionisation at pH 7.4 | indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74 | ACID_ENC |
+| acid ionisation at pH 7.4 | nAnion74, indicator(Aliphatic_carboxylic_acid) | SPAN_ASSEMBLE |
+| amine basicity | nCation74 | LEAN17, NOGATE, BIND_COUPLE, ERG_SPACE, STERIC, ESTATE_OX, HALSPLIT, ACID_ENC, SHORT9, SPAN_A_TRIM, WIDE25 |
+| amine basicity | indicator(nCation74 > 0), indicator(nCation74 > 1) | BASE_CURVE |
+| amine basicity | nCation74, indicator(nCation74 > 1), Quaternary_nitrogen | SPAN_ASSEMBLE |
+| aromatic ring electron density | nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group | LEAN17, NOGATE, BASE_CURVE, BIND_COUPLE, ERG_SPACE, STERIC, ESTATE_OX, ACID_ENC |
+| aromatic ring electron density | nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline) | SHORT9 |
+| aromatic ring electron density | nX, Aromatic_hydroxyl_phenol, Aniline, Methoxy_group | SPAN_A_TRIM |
+| aromatic ring electron density | nF, nCl + nBr + nI, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group | HALSPLIT, WIDE25, SPAN_ASSEMBLE |
+| sulfur oxidation state | Sulfide, Sulfone | LEAN17, NOGATE, BASE_CURVE, BIND_COUPLE, ERG_SPACE, STERIC, ESTATE_OX, HALSPLIT, ACID_ENC, SPAN_A_TRIM |
+| sulfur oxidation state | Sulfide, Thiazole_ring, Sulfone | WIDE25, SPAN_ASSEMBLE |
+| acyl lability (ester against amide) | Ester | LEAN17, NOGATE, BASE_CURVE, BIND_COUPLE, ERG_SPACE, STERIC, ESTATE_OX, HALSPLIT, ACID_ENC, SHORT9, SPAN_A_TRIM |
+| acyl lability (ester against amide) | Ester, NumAmideBonds | WIDE25, SPAN_ASSEMBLE |
+| polar surface counterweight | TPSA, NumHDonors | LEAN17, NOGATE, BASE_CURVE, BIND_COUPLE, ERG_SPACE, STERIC, ESTATE_OX, HALSPLIT, ACID_ENC, WIDE25 |
+| polar surface counterweight | TPSA | SHORT9 |
+| polar surface counterweight | NumHDonors, NumHAcceptors | SPAN_A_TRIM |
+| polar surface counterweight | TPSA_ring, TPSA_chain, NumHDonors | SPAN_ASSEMBLE |
+| bulk, flexibility, ring content | MolWt, NumRotatableBonds, RingCount | LEAN17, NOGATE, BASE_CURVE, BIND_COUPLE, ERG_SPACE, ESTATE_OX, HALSPLIT, ACID_ENC, SPAN_A_TRIM, WIDE25, SPAN_ASSEMBLE |
+| bulk, flexibility, ring content | MolWt, NumRotatableBonds | STERIC |
+| bulk, flexibility, ring content | MolWt | SHORT9 |
+| charge-to-aromatic spatial separation | balance term, ErG_Ar_Ar_far / HeavyAtomCount, ErG_Ac_pos_mid, ErG_Hf_Ar_far | ERG_SPACE |
+| charge-to-aromatic spatial separation | balance term, ErG_Ar_Ar_far / HeavyAtomCount | WIDE25, SPAN_ASSEMBLE |
+| non-specific microsomal binding coupling | indicator(nCation74) * MolLogP, indicator(nCation74) * max(MolLogP - 3, 0) | BIND_COUPLE |
+| non-specific microsomal binding coupling | indicator(nCation74) * MolLogP | WIDE25, SPAN_ASSEMBLE |
+| heteroatom electron density | EState_VSA9, EState_VSA1 + EState_VSA2, MinEStateIndex | ESTATE_OX |
+| heteroatom electron density | EState_VSA9 | WIDE25 |
+| heteroatom electron density | EState_VSA9, MinEStateIndex | SPAN_ASSEMBLE |
+| steric shielding of oxidisable carbon | C4SP3, NumBridgeheadAtoms, SPS | STERIC, SPAN_ASSEMBLE |
+| steric shielding of oxidisable carbon | C4SP3 | WIDE25 |
+| oxidisable sp3 C-H soft spots | C2SP3 + C3SP3 | STERIC |
+| oxidisable sp3 C-H soft spots | C2SP3 + C3SP3, indicator(N-dealkylation_substrate_type_2), indicator(Allylic_oxidation_site) | SPAN_ASSEMBLE |
+| zwitterionic state | indicator(nAnion74) * indicator(nCation74) | SPAN_ASSEMBLE |
+| partial base ionisation | nCationPartial74 | SPAN_ASSEMBLE |
+
+### 4. Alternatives
+
+| phenomenon | descriptors | `## Composing` subsection |
+|---|---|---|
+| lipophilic partitioning with saturation break | MolLogP, max(MolLogP - 2, 0), max(MolLogP - 4.5, 0) | Splitting a range at k (three segments) |
+| lipophilic partitioning with saturation break | min(MolLogP, 3), max(MolLogP - 3, 0) | Splitting a range at k |
+| lipophilic partitioning with saturation break | MolLogP_lipo / (1 + NumHAcceptors) | Relating two quantities |
+| neutral-species-only lipophilic access | max(MolLogP, 0) * (1 - indicator(Carboxylic_acid)) | Presence |
+| neutral-species-only lipophilic access | ifelse(nAnion74 > 0, 0, max(MolLogP - 3, 0)) | Splitting a range at k inside a gate |
+| acid ionisation at pH 7.4 | indicator(nAnion74), nAnionPartial74 | Presence |
+| acid ionisation at pH 7.4 | nAcid | raw |
+| amine basicity | sqrt(nCation74) | Reshaping a range |
+| amine basicity | nCation74 - nAnion74 | Relating two quantities |
+| amine basicity | nCation74, nCationPartial74 | raw |
+| aromatic ring electron density | ln1p(nX), indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group | Reshaping a range |
+| aromatic ring electron density | nX / (1 + NumAromaticRings), indicator(Phenol) + indicator(Methoxy_group) + indicator(Aniline) | Relating two quantities; Presence |
+| aromatic ring electron density | nF, nCl + nBr + nI, Aromatic_hydroxyl_phenol, indicator(Aniline) * (1 - indicator(Aromatic_amine)), Aromatic_amine, Methoxy_group | Presence |
+| sulfur oxidation state | indicator(Sulfide) * (1 - indicator(Sulfone)), Sulfone, sqrt(nS) | Presence; Reshaping a range |
+| acyl lability (ester against amide) | indicator(Ester) + indicator(Lactone), NumAmideBonds | Presence |
+| acyl lability (ester against amide) | ln1p(Ester + Lactone), NumAmideBonds | Reshaping a range |
+| polar surface counterweight | TPSA_ring, TPSA_chain, NumHDonors | raw |
+| polar surface counterweight | TopoPSA / LabuteASA, NHOHCount / (1 + NOCount) | Relating two quantities |
+| polar surface counterweight | max(TPSA - 75, 0), max(75 - TPSA, 0), NumHDonors | Splitting a range at k |
+| bulk, flexibility, ring content | LabuteASA, NumRotatableBonds, RingCount | raw |
+| bulk, flexibility, ring content | VMcGowan, NumRotatableBonds, RingCount | raw |
+| bulk, flexibility, ring content | NumRotatableBonds, RingCount | raw (size column ablated) |
+| charge-to-aromatic spatial separation | ErG_Hf_Ar_far, ErG_Ar_Ar_far / HeavyAtomCount, ErG_Ac_pos_mid | raw; Relating two quantities |
+| charge-to-aromatic spatial separation | ErG_pos_Ar_far / (1 + ErG_pos_Ar_near), ErG_Hf_Ar_far | Relating two quantities |
+| non-specific microsomal binding coupling | indicator(nCation74) * max(MolLogP - 3, 0) | Splitting a range at k inside a presence flag |
+| heteroatom electron density | EState_VSA1 + EState_VSA2, EState_VSA9 | Surface area (VSA) bin group |
+| heteroatom electron density | (EState_VSA1 + EState_VSA2) / LabuteASA | Surface fraction |
+| steric shielding of oxidisable carbon | C4SP3, NumBridgeheadAtoms | raw |
+| steric shielding of oxidisable carbon | NumBridgeheadAtoms, SPS / RingCount | Relating two quantities |
+| oxidisable sp3 C-H soft spots | (C1SP3 + C2SP3 + C3SP3) / HeavyAtomCount | Relating two quantities |
+| oxidisable sp3 C-H soft spots | FractionCSP3 | raw |
+| zwitterionic state | indicator(nAnion74) * nCation74 | Presence |
+| partial base ionisation | indicator(nCationPartial74) | Presence |
+
+### 5. Candidates
+
+| phenomenon | pattern | source | `## Composing` subsection | candidate descriptors |
+|---|---|---|---|---|
+| acyl lability (ester against amide) | beta_std 0.0855 se 0.00348 (|beta/se| 24.6), mean_by_Y_bin 0.548→0.814 | WIDE25, NumAmideBonds | raw | `NumAmideBonds` |
+| acyl lability (ester against amide) | count_by_Y_bin 5, 1, 4, 8, 25 | fragment Ester | Presence | `indicator(Ester) + indicator(Lactone)` |
+| bridged and quaternary saturated scaffold | mean_by_Y_bin 0.019, 0.024, 0.207, 0.192, 0.407 with p90 0 | session_descriptors, NumBridgeheadAtoms | raw | `NumBridgeheadAtoms`, `C4SP3` |
+| bridged and quaternary saturated scaffold | signed_residual +81.4 to +86.7 in Y-bin 4 | model_card, all hypotheses | Splitting a range at k | `indicator(NumBridgeheadAtoms > 0)` |
+| sulfonyl polar anchoring | count_by_Y_bin 40, 26, 24, 26, 18 | fragment Sulfonamide | raw | `Sulfonamide` |
+| free aryl-amine donor against N-alkylated aniline | count_by_Y_bin 23, 16, 12, 12, 10 against Aniline 73, 82, 82, 86, 102 | fragments Aromatic_amine, Aniline | Presence | `Aromatic_amine`, `indicator(Aniline) * (1 - indicator(Aromatic_amine))` |
+| vicinal amino-alcohol polarity | count_by_Y_bin 14, 15, 9, 3, 5 | fragment Beta-amino_alcohol | Presence | `indicator(Beta-amino_alcohol)` |
+| primary amine and amide donor load | count_by_Y_bin 37, 26, 18, 23, 16 | fragment Primary_amine | raw | `Primary_amine` |
+| acid ionisation interacting with ring halogenation | nAnion74 mean 0.433→0.029 and nX mean 1.10→0.512 both fall; Y-bin 0 holds 210 of 881 at the 3.0 point mass | session_descriptors, chemistry_prior occupancy_by_Y_bin | Presence × raw | `indicator(nAnion74) * nX` |
+| polar surface counterweight | TPSA_chain mean 40.5→26.5 against TPSA_ring 39.5→53.6 | session_descriptors | raw | `TPSA_ring`, `TPSA_chain` |
+| charge-to-aromatic spatial separation | ErG_Hf_Ar_far beta 0.0550 se 0.00496, mean 0.419→1.01 | ERG_SPACE | raw | `ErG_Hf_Ar_far`, `ErG_Ac_pos_mid`, `ErG_Ar_Ar_far / HeavyAtomCount` |
+| heteroatom electron density | EState_VSA1 + EState_VSA2 beta -0.0693 se 0.0124, mean 26.7→22.7 | ESTATE_OX | Surface area (VSA) bin group | `EState_VSA1 + EState_VSA2`, `EState_VSA9` |
+| amine basicity | mean_by_Y_bin hump 0.310, 0.375, 0.482, 0.455, 0.297; indicator(nCation74 > 1) beta -0.006 se 0.0069 | BASE_CURVE | Reshaping a range | `sqrt(nCation74)`, `nCation74 - nAnion74` |
+| bulk, flexibility, ring content | MolWt beta +0.0353 (LEAN17) against -0.0959 (WIDE25), sign_splits 2 in SPAN_ASSEMBLE | coefficient_profile | raw (ablate) | `NumRotatableBonds`, `RingCount` with no size column |
+| aromatic ring electron density | nX mean 1.10→0.512, right-skewed (max 9, p90 2) | session_descriptors, nX | Reshaping a range | `ln1p(nX)`, `nX / (1 + NumAromaticRings)` |
+
+### 6. Adjustments
+
+| move | descriptor | phenomenon | hypothesis_id | evidence |
+|---|---|---|---|---|
+| remove | (ErG_pos_Ar_far - ErG_pos_Ar_near) / (1 + ErG_pos_Ar_far + ErG_pos_Ar_near) | charge-to-aromatic spatial separation | WIDE25 | phenomenon sd 0.048 with partner; beta -0.0239 se 0.0155 (|beta/se| 1.5); in ERG_SPACE -0.00927 se 0.0165, sign_splits 4 |
+| remove | Thiazole_ring | sulfur oxidation state | WIDE25 | phenomenon sd 0.057, lower than the two-descriptor 0.061 in LEAN17; beta 0.0220 se 0.0141 (1.6), 0.0130 se 0.0136 in SPAN_ASSEMBLE |
+| remove | MolWt | bulk, flexibility, ring content | WIDE25 | phenomenon sd 0.126, lowest of the three-descriptor sets; beta -0.0959 se 0.0203 against +0.0663 se 0.0150 in ACID_ENC - sign reverses with company |
+| remove | nCation74 | amine basicity | WIDE25 | phenomenon sd 0.014; beta -0.0141 se 0.0150, r 0.882 with indicator(nCation74) * MolLogP which carries -0.0903 se 0.0185 |
+| keep | MolLogP, max(MolLogP - 3, 0) | lipophilic partitioning with saturation break | ACID_ENC | sd 0.056; 0.127 se 0.0279 and -0.0955 se 0.0227, both sign_splits 5 |
+| keep | ifelse(nAnion74 > 0, 0, MolLogP) | neutral-species-only lipophilic access | WIDE25 | sd 0.072; 0.0724 se 0.0133 (5.4) |
+| keep | indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74 | acid ionisation at pH 7.4 | ACID_ENC | sd 0.159, the largest acid reading outside SPAN_ASSEMBLE; -0.0698 se 0.0146 and -0.104 se 0.0156 |
+| keep | nCation74 | amine basicity | ACID_ENC | sd 0.126; -0.126 se 0.00462 (27) |
+| keep | nF, nCl + nBr + nI, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group | aromatic ring electron density | WIDE25 | sd 0.140; activators 0.0827/0.00415, 0.0580/0.00658, 0.0595/0.00616 all sign_splits 5 |
+| keep | Sulfide, Sulfone | sulfur oxidation state | ACID_ENC | sd 0.063; 0.0221 se 0.00625 and -0.0591 se 0.0108 |
+| keep | Ester, NumAmideBonds | acyl lability | WIDE25 | sd 0.130, double the single-Ester 0.083; 0.0977 se 0.0099 and 0.0855 se 0.00348 |
+| keep | TPSA, NumHDonors | polar surface counterweight | WIDE25 | sd 0.113; -0.0983 se 0.00585 on donors, TPSA -0.0212 se 0.0106 |
+| keep | NumRotatableBonds, RingCount | bulk, flexibility, ring content | WIDE25 | 0.172 se 0.0177 and 0.108 se 0.0176, both sign_splits 5 |
+| keep | EState_VSA9 | heteroatom electron density | WIDE25 | sd 0.066; -0.0661 se 0.0252 (2.6) |
+| keep | C4SP3 | steric shielding of oxidisable carbon | WIDE25 | sd 0.032; 0.0318 se 0.00812 (3.9), against 0.0008 se 0.0114 in STERIC where SPS absorbs it |
+| keep | indicator(nCation74) * MolLogP | non-specific microsomal binding coupling | WIDE25 | sd 0.090; -0.0903 se 0.0185 (4.9) |
+| keep | ErG_Ar_Ar_far / HeavyAtomCount, ErG_Ac_pos_mid, ErG_Hf_Ar_far | charge-to-aromatic spatial separation | ERG_SPACE | sd 0.091 for the four-descriptor set; 0.0630/0.0109, 0.0374/0.0143, 0.0550/0.00496 |
+
+### 7. Transfer
+
+| phenomenon | descriptors | transfer |
+|---|---|---|
+| lipophilic partitioning with saturation break | MolLogP, max(MolLogP - 3, 0) | atom-additive logP, defined on any novel skeleton; break at 3 sits between p10 1.89 and p90 5.27 (`session_descriptors`), so both segments stay populated off-scaffold |
+| lipophilic partitioning with saturation break | MolLogP, max(MolLogP - 2, 0), max(MolLogP - 4.5, 0) | third segment above 4.5 holds at most a tenth of train_val (p90 5.27, max(MolLogP - 4.5, 0) p90 0.772) - thin support, transfers weakly |
+| neutral-species-only lipophilic access | ifelse(nAnion74 > 0, 0, MolLogP) | acid-group SMARTS plus logP, both scaffold-free; but r -0.767 with nAnion74 is a train_val correlation, and the NOGATE-LEAN17 pair (0.548 vs 0.549) shows the joint reading is not a distinct quantity |
+| acid ionisation at pH 7.4 | nAnion74 | functional-group ionisation, transfers to any novel acid; largest single effect on the roster |
+| acid ionisation at pH 7.4 | indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74 | aliphatic-acid flag is a chemical class a novel molecule either has or has not; nAnionPartial74 adds hydantoin/barbiturate/nitrophenol, classes with only 5-11% prevalence per Y-bin - the partial term is a train_val feature more than a transferable one |
+| amine basicity | nCation74 | amine class count, scaffold-free |
+| amine basicity | indicator(nCation74 > 0), indicator(nCation74 > 1) | second threshold reaches 0.95-9.2% of a bin (`session_descriptors` mean_by_Y_bin) - a train_val sliver |
+| aromatic ring electron density | nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group | element count plus three substituent classes, all scaffold-independent; `chemistry_prior` counts are monotone over Y-bins for Halogen_any, Aniline, Methoxy_group |
+| aromatic ring electron density | nF, nCl + nBr + nI, + activators | identity split is chemically real but WIDE25 flips nCl+nBr+nI to +0.0599 se 0.0337 against EState_VSA9 at r 0.825 - that sign is a train_val collinearity artefact, not transferable |
+| aromatic ring electron density | nF, nCl + nBr + nI, indicator(Aniline) * (1 - indicator(Aromatic_amine)), Aromatic_amine, Aromatic_hydroxyl_phenol, Methoxy_group | free aryl-NH2 (count_by_Y_bin 23→10) against N-alkylated aniline (73→102) is a substitution-state distinction any novel aryl amine carries |
+| sulfur oxidation state | Sulfide, Sulfone | thioether/sulfone are element-level classes; transfer |
+| sulfur oxidation state | Sulfide, Thiazole_ring, Sulfone | Thiazole_ring is one heteroaromatic ring type, count_by_Y_bin humped at bin 3 (34) - a scaffold a split can isolate entirely |
+| acyl lability (ester against amide) | Ester, NumAmideBonds | both bond-level counts; NumAmideBonds mean 0.548→0.814 with |beta/se| 24.6, the most stable column in the batch |
+| sulfonyl polar anchoring | Sulfonamide | sulfonamide is a common bioisostere present across scaffolds; count_by_Y_bin 40, 26, 24, 26, 18 monotone-ish falling |
+| bridged and quaternary saturated scaffold | NumBridgeheadAtoms, C4SP3 | bridgehead atoms are a topological class, not a particular ring; but p90 = 0 means 90% of train_val is zero - a novel set with no bridged systems gives the column no variance |
+| vicinal amino-alcohol polarity | indicator(Beta-amino_alcohol) | HO-C-C-N motif, scaffold-free; only 46 carriers over train_val, so the flag is thin |
+| primary amine and amide donor load | Primary_amine | any N with two H, includes primary amides and sulfonamides - broad and transferable, overlaps Sulfonamide as a column |
+| acid ionisation interacting with ring halogenation | nX, indicator(nAnion74) * nX | both operands are element/group counts; the interaction encodes the 3.0 point-mass chemistry (210 of 881 in Y-bin 0, carrying 65 aliphatic acids and 125 halogen-bearing molecules) rather than a scaffold |
+| polar surface counterweight | TPSA, NumHDonors | TPSA mean_by_Y_bin flat (80.1→80.2) - separation comes only through its partners; a train_val conditioning feature |
+| polar surface counterweight | TPSA_ring, TPSA_chain, NumHDonors | framework/substituent split of the same surface; TPSA_chain 40.5→26.5 and TPSA_ring 39.5→53.6 separate in opposite directions, a Murcko-level distinction novel chemistry carries |
+| polar surface counterweight | NumHDonors, NumHAcceptors | Lipinski counts, fully scaffold-free; joint sd 0.145, the largest polar reading |
+| bulk, flexibility, ring content | MolWt, NumRotatableBonds, RingCount | all three scaffold-free, but MolWt's sign is not stable across hypotheses - the stable pair is NumRotatableBonds, RingCount |
+| charge-to-aromatic spatial separation | ErG_Ar_Ar_far / HeavyAtomCount, ErG_Ac_pos_mid, ErG_Hf_Ar_far | pharmacophore-pair counts abstract away the ring system that carries them - the most scaffold-agnostic encoding on the roster; ErG_Hf_Ar_far se 0.00496 |
+| charge-to-aromatic spatial separation | balance term | dead in both cards carrying it; nothing to transfer |
+| non-specific microsomal binding coupling | indicator(nCation74) * MolLogP | product of an amine flag and logP, both scaffold-free; carries the free-fraction chemistry a novel lipophilic base shows |
+| heteroatom electron density | EState_VSA9, EState_VSA1 + EState_VSA2 | atom-type surface sums; EState_VSA9 r 0.825 with nCl+nBr+nI in WIDE25, so it doubles as a halogen column on train_val |
+| heteroatom electron density | MinEStateIndex | single extreme atom, moved by one substituent; beta 0.0079 se 0.0074 - no transferable signal |
+| steric shielding of oxidisable carbon | C4SP3, NumBridgeheadAtoms, SPS | SPS r 0.768 with C2SP3+C3SP3 on train_val, making the set a size proxy; C4SP3 alone is the transferable part |
+| oxidisable sp3 C-H soft spots | C2SP3 + C3SP3 | every drug-like molecule has abstractable C-H; SOFT-type cards reached 0.262 - no discrimination on novel chemistry |
+| zwitterionic state | indicator(nAnion74) * indicator(nCation74) | 0 carriers in Y-bin 4 - a column that can be all-zero on a novel set |
+| partial base ionisation | nCationPartial74 | morpholine/imidazole/2-aminopyridine classes, transferable; beta -0.0401 se 0.0122 |
+
+### 8. Carry
+
+`CARRY_WIDE25` - the best-mean hypothesis (WIDE25, 0.554, sd 0.0363, tied on mean with ACID_ENC and lower in sd), carried forward with the same 25 `descriptors[]`.
+
+### 9. Plan
+
+| investigation | rooted in | research question | hypotheses |
+|---|---|---|---|
+| acyl lability completion | ACID_ENC | does `NumAmideBonds` (|beta/se| 24.6 in WIDE25, 14.2 in SPAN_ASSEMBLE) pay at length 19, where it is the only addition to the best short card? compared against CARRY_WIDE25 (carries it) and the seven BASE-A hypotheses that do not | `AMIDE19` |
+| sulfonyl polar anchoring | ACID_ENC | does the sulfonamide class, falling 40, 26, 24, 26, 18 and carried by no card, separate beyond Sulfone? | `SULFN19` |
+| bridged and quaternary saturated scaffold | ACID_ENC | does `NumBridgeheadAtoms` + `C4SP3` (mean 0.019→0.407 and 0.043→0.163) pay when SPS is absent to absorb them, addressing the +82.8 bin-4 under-prediction? | `BRIDGE20` |
+| ionisation-halogen interaction and gate necessity | ACID_ENC | is the 3.0 point mass better read as an anion-halogen interaction than as a lipophilicity gate? `ANIONHAL18` drops the gate and adds `indicator(nAnion74) * nX`; read against `AMIDE19`/`SULFN19` which keep the gate without the interaction | `ANIONHAL18` |
+| polar surface location | ACID_ENC | TPSA is flat by Y-bin (80.1→80.2) while TPSA_chain falls 40.5→26.5 and TPSA_ring rises 39.5→53.6 - does the framework/substituent split beat the total? | `PSALOC19` |
+| size-column necessity | ACID_ENC | MolWt takes +0.0663 here and -0.0959 in WIDE25; does ablating the size column entirely (keeping NumRotatableBonds, RingCount) hold or raise the mean? | `NOSIZE17` |
+| aryl amine substitution state | ACID_ENC | free aryl-NH2 falls 23→10 while total aniline rises 73→102; does splitting the aniline flag from `Aromatic_amine` sharpen ring activation? | `ARYLN19` |
+| polar amine anchoring | ACID_ENC | do the falling donor classes `Beta-amino_alcohol` (14, 15, 9, 3, 5) and `Primary_amine` (37→16) add beyond NumHDonors? | `POLARANCH20` |
+| dead-column trim at upper capacity | WIDE25 | do the four columns Adjustments removes (spatial balance, Thiazole_ring, MolWt, free nCation74) cost anything? `TRIM21` against `CARRY_WIDE25` at identical remaining columns | `TRIM21` |
+| spatial separation at trimmed encoding | ERG_SPACE | does the pharmacophore-pair trio without the dead balance term hold ERG_SPACE's 0.553? | `ERGTRIM20` |
+| upper bound assembly | WIDE25 / ACID_ENC / ERG_SPACE | three different `descriptors[]` built for maximum val Spearman: compact (18), consolidated (25), maximal-span with every Candidates row (31) | `MAX_B`, `MAX_A`, `MAX_C` |
+
+### 10. Critique
+
+| step | critique | revision |
+|---|---|---|
+| Ranking | WIDE25 and ACID_ENC tie at 0.554 with sd 0.0363 against 0.0514; per-split, ACID_ENC wins splits 3 and 4 (0.603, 0.600) and loses split 1 badly (0.502), so the tie-break by sd favours WIDE25 but the top three are within 0.001 - treating WIDE25 as "the" best risks locking in its 25 columns, four of which Adjustments shows dead. The Plan already roots eight hypotheses in ACID_ENC and only two in WIDE25, so the batch is not over-committed | no change |
+| Intake | contribution sd was computed with unlisted pairs at r 0 (the `co_varying` rule), which understates the bulk and ring-density sets, where NumRotatableBonds-RingCount and nX-activator pairs certainly have nonzero r; the 0.169 vs 0.126 gap between LEAN17 and WIDE25 bulk readings is therefore softer than stated, weakening the case that MolWt must go. MolWt is retained in every BASE-A hypothesis and ablated in only one, so the question stays testable | no change |
+| Census | eleven of thirteen hypotheses carry `ifelse(nAnion74 > 0, 0, MolLogP)`; without a gate-free member this batch repeats last batch's near-degeneracy | `ANIONHAL18: remove ifelse(nAnion74 > 0, 0, MolLogP)` |
+| Alternatives | three-segment logP and `max(TPSA - 75, 0)`/`max(75 - TPSA, 0)` rows rest on thin tails (p90 of `max(MolLogP - 4.5, 0)` is 0.772; `max(75 - TPSA, 0)` p10 0.0) and would spend capacity on a tenth of train_val; none is taken into a hypothesis | no change |
+| Candidates | `Primary_amine` matches any N with two H, so it overlaps `Sulfonamide` and primary amides as a column - in POLARANCH20 it will co-vary with NumHDonors (r likely > 0.5) and both coefficients will inflate se. Re-compose the donor-load candidate so the amine reading is not the donor count again: read it as the donor-rich fraction | `POLARANCH20: re-encode Primary_amine as NHOHCount / (1 + NOCount)` |
+| Adjustments | removing `nCation74` from WIDE25 leaves basicity carried only inside `indicator(nCation74) * MolLogP`, which is zero for every neutral molecule - basicity and coupling then cannot be separated in TRIM21. Restore the basicity column and keep the removal to the three genuinely dead ones | `TRIM21: add nCation74` |
+| Transfer | `NumBridgeheadAtoms` has p90 = 0: on a scaffold split whose test molecules are flat-aromatic the column is constant and contributes nothing, so BRIDGE20's gain (if any) may be train_val-only. Pair it with a transferable saturated-bulk reading rather than leaving the phenomenon on two sparse counts | `BRIDGE20: add FractionCSP3` |
+| Carry | carrying WIDE25 unchanged reproduces a card whose profile already shows four dead columns; its value is as the paired control for TRIM21, which is exactly how the Plan uses it | no change |
+| Plan | eight hypotheses share the same BASE-A eighteen, so any BASE-A column is present in eight of fourteen and its absence is testable only through NOSIZE17, ANIONHAL18 and the Maxima. `Sulfide`/`Sulfone` and `Methoxy_group` are in every authored hypothesis and in all three Maxima - sulfur oxidation state cannot be compared with its absence anywhere in this batch. Drop the weakest sulfur column from one hypothesis so the phenomenon is ablatable | `SULFN19: remove Sulfide` |
+| Maxima | MAX_C at 31 columns sits on the flat part of the length-Spearman curve (37 columns gave 0.547) and carries `nCationPartial74`, `indicator(nAnion74) * nX` and `Aromatic_amine`, each thin; that is the point of a maximum built from every Candidates row, but MAX_C must not also carry the columns Adjustments killed | `MAX_C: remove nCationPartial74` |
+
+### 11. Maxima
+
+- `MAX_A` (25): consolidation of WIDE25's surviving columns with ACID_ENC's two-part acid reading, WIDE25's amide column, ERG_SPACE's two strongest pharmacophore-pair columns and the bridgehead count; no MolWt, no Thiazole_ring, no spatial balance term.
+- `MAX_B` (18): compact set, every column with |beta_std/se| > 2 in at least two cards - gate, acid pair, basicity, partitioning pair, lumped halogen, three activators, ester + amide, sulfur pair, TPSA + donors, rotatable bonds + ring count.
+- `MAX_C` (31): maximal span - MAX_A plus the partial-acid term, the aryl-amine substitution split, sulfonamide, the anion-halogen interaction, the third pharmacophore pair and the framework/substituent polar split, with `nCationPartial74` removed per **Critique**.
+
+### 12. Authoring
+
+Authored: `AMIDE19`, `SULFN19` (Sulfide removed per **Critique**), `BRIDGE20` (`FractionCSP3` added), `ANIONHAL18` (gate removed), `PSALOC19`, `NOSIZE17`, `ARYLN19`, `POLARANCH20` (`NHOHCount / (1 + NOCount)` in place of `Primary_amine`), `TRIM21` (`nCation74` restored), `ERGTRIM20`, plus `CARRY_WIDE25` and the three Maxima.
+
+---
+
+## `It3.ndjson`
+
+```ndjson
+{"hypothesis_id": "CARRY_WIDE25", "hypothesis_note": "Carry of the best-mean hypothesis WIDE25 (0.554, sd 0.0363, 25 descriptors), same descriptors[], as the paired control for TRIM21. Phenomena: lipophilic partitioning into microsomal membrane and CYP channel with a break at logP 3 (MolLogP, max(MolLogP - 3, 0)); lipophilic access through the neutral species only (ifelse(nAnion74 > 0, 0, MolLogP)); non-specific binding of lipophilic cations to microsomal lipid, lowering free fraction (indicator(nCation74) * MolLogP); acid ionisation at pH 7.4 stranding the molecule in buffer (nAnion74); amine basicity (nCation74); aromatic ring electron density, halogen deactivation split by identity against activation by hydroxyl, alkoxy and amino substituents (nF, nCl + nBr + nI, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group); sulfur oxidation state from thioether and thiazole to terminal sulfone (Sulfide, Thiazole_ring, Sulfone); acyl lability, ester hydrolysis against inert amide (Ester, NumAmideBonds); heteroatom electron density (EState_VSA9); steric shielding of oxidisable carbon (C4SP3); charge-to-aromatic spatial separation ((ErG_pos_Ar_far - ErG_pos_Ar_near) / (1 + ErG_pos_Ar_far + ErG_pos_Ar_near), ErG_Ar_Ar_far / HeavyAtomCount); polar surface counterweight (TPSA, NumHDonors); bulk, flexibility, ring content (MolWt, NumRotatableBonds, RingCount). Its profile carries four columns to test for removal: the spatial balance term (-0.0239 se 0.0155), Thiazole_ring (0.022 se 0.0141), MolWt (-0.0959 se 0.0203, sign-reversed against +0.0663 in ACID_ENC) and free nCation74 (-0.0141 se 0.0150, r 0.882 with the coupling term).", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "indicator(nCation74) * MolLogP", "nAnion74", "nCation74", "nF", "nCl + nBr + nI", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfide", "Sulfone", "Thiazole_ring", "Ester", "NumAmideBonds", "EState_VSA9", "C4SP3", "(ErG_pos_Ar_far - ErG_pos_Ar_near) / (1 + ErG_pos_Ar_far + ErG_pos_Ar_near)", "TPSA", "NumHDonors", "MolWt", "NumRotatableBonds", "RingCount", "ErG_Ar_Ar_far / HeavyAtomCount"]}
+{"hypothesis_id": "MAX_A", "hypothesis_note": "Maximum, consolidated at 25 descriptors: every column the roster fits with |beta_std/se| above 2 in at least two cards, at the encoding Transfer favours, with the four dead WIDE25 columns absent. Phenomena: lipophilic partitioning with a saturation break at logP 3 (MolLogP, max(MolLogP - 3, 0), pair sd 0.046-0.056); lipophilic access through the neutral species only, a carboxylate cannot enter the buried CYP site (ifelse(nAnion74 > 0, 0, MolLogP)); non-specific binding of the lipophilic cation to microsomal phospholipid, depressing free fraction (indicator(nCation74) * MolLogP, -0.0903 se 0.0185); acid ionisation at pH 7.4, the assay-floor chemistry - 65 of the 210 molecules in the 3.0 point mass carry an aliphatic carboxylic acid against 3 of 172 at the top (nAnion74, indicator(Aliphatic_carboxylic_acid), joint sd 0.163 in SPAN_ASSEMBLE); amine basicity (nCation74); aromatic ring electron density with halogen identity split against hydroxyl, methoxy and N-substituted aniline activation (nF, nCl + nBr + nI, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group, sd 0.140); sulfur oxidation state (Sulfide, Sulfone); acyl lability, microsomal carboxylesterase hydrolysis against hydrolytically inert acyl nitrogen (Ester 0.0977 se 0.0099, NumAmideBonds 0.0855 se 0.00348, joint sd 0.130); heteroatom electron density governing ease of oxidation (EState_VSA9); steric shielding of oxidisable carbon by quaternary and bridged centres (C4SP3, NumBridgeheadAtoms, whose mean_by_Y_bin runs 0.019, 0.024, 0.207, 0.192, 0.407); charge-to-aromatic spatial separation, bulk buried far from the solvated cation (ErG_Ar_Ar_far / HeavyAtomCount, ErG_Hf_Ar_far se 0.00496); polar surface counterweight (TPSA, NumHDonors); flexibility and ring content without a size column, MolWt being the one term whose sign reverses across cards (NumRotatableBonds, RingCount).", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "indicator(nCation74) * MolLogP", "nAnion74", "indicator(Aliphatic_carboxylic_acid)", "nCation74", "nF", "nCl + nBr + nI", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfide", "Sulfone", "Ester", "NumAmideBonds", "EState_VSA9", "C4SP3", "NumBridgeheadAtoms", "ErG_Ar_Ar_far / HeavyAtomCount", "ErG_Hf_Ar_far", "TPSA", "NumHDonors", "NumRotatableBonds", "RingCount"]}
+{"hypothesis_id": "MAX_B", "hypothesis_note": "Maximum, compact at 18 descriptors: the length-versus-Spearman curve is flat from 16 to 25 (0.546-0.554) and rises steeply below 16 (0.521 at 9), so 18 is where each column still earns its place. Only columns stable in sign across every card that fits them. Phenomena: lipophilic partitioning with a break at logP 3 (MolLogP, max(MolLogP - 3, 0)); lipophilic access through the neutral species only (ifelse(nAnion74 > 0, 0, MolLogP)); acid ionisation at pH 7.4 read as the aliphatic-acid class plus the pH-7.4 anion count, the pairing that gave ACID_ENC the largest acid contribution sd at mid capacity, 0.159 (indicator(Aliphatic_carboxylic_acid), nAnion74); amine basicity (nCation74, -0.126 se 0.00462 in ACID_ENC); aromatic ring electron density with halogen lumped, since the nF / nCl+nBr+nI split flipped the heavy-halogen sign against EState_VSA9 at r 0.825 (nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group); sulfur oxidation state (Sulfide, Sulfone); acyl lability (Ester, NumAmideBonds); polar surface counterweight (TPSA, NumHDonors); flexibility and ring content (NumRotatableBonds 0.112-0.172, RingCount 0.049-0.108), with no MolWt column.", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "nAnion74", "indicator(Aliphatic_carboxylic_acid)", "nCation74", "nX", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfide", "Sulfone", "Ester", "NumAmideBonds", "TPSA", "NumHDonors", "NumRotatableBonds", "RingCount"]}
+{"hypothesis_id": "MAX_C", "hypothesis_note": "Maximum, maximal span at 31 descriptors: MAX_A plus every Candidates encoding the Evidence supports, so the upper end of the flat capacity region is probed with new chemistry rather than with second encodings. Adds to MAX_A: partly ionised acids at pH 7.4, hydantoin, barbiturate, nitro- and cyanophenol (nAnion74 + nAnionPartial74 replacing the plain count); aryl amine substitution state, free aryl-NH2 falling 23, 16, 12, 12, 10 across Y-bins while total aniline rises 73, 82, 82, 86, 102, so the N-alkylated aniline flag and the free aryl amine are separated (indicator(Aniline) * (1 - indicator(Aromatic_amine)), Aromatic_amine); sulfonyl polar anchoring, the metabolically inert S(VI) donor falling 40, 26, 24, 26, 18 (Sulfonamide); acid ionisation interacting with ring halogenation, the joint chemistry of the 3.0 point mass where 210 of 881 molecules sit, 65 with an aliphatic acid and 125 halogen-bearing (indicator(nAnion74) * nX beside nX); acceptor-to-cation mid-range contact (ErG_Ac_pos_mid); polar surface counterweight located on framework against substituents, TPSA_chain falling 40.5 to 26.5 while TPSA_ring rises 39.5 to 53.6 (TPSA_ring, TPSA_chain in place of TPSA). Critique revision applied: nCationPartial74 removed as too thin to spend a column on beside the two acid terms.", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "indicator(nCation74) * MolLogP", "nAnion74 + nAnionPartial74", "indicator(Aliphatic_carboxylic_acid)", "nCation74", "nX", "indicator(nAnion74) * nX", "nF", "nCl + nBr + nI", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline) * (1 - indicator(Aromatic_amine))", "Aromatic_amine", "Methoxy_group", "Sulfide", "Sulfone", "Sulfonamide", "Ester", "NumAmideBonds", "EState_VSA9", "EState_VSA1 + EState_VSA2", "C4SP3", "NumBridgeheadAtoms", "ErG_Ar_Ar_far / HeavyAtomCount", "ErG_Hf_Ar_far", "ErG_Ac_pos_mid", "TPSA_ring", "TPSA_chain", "NumHDonors", "NumRotatableBonds", "RingCount"]}
+{"hypothesis_id": "AMIDE19", "hypothesis_note": "Investigation: acyl lability completion. NumAmideBonds is the most stable column on the roster (beta_std 0.0855 se 0.00348 in WIDE25, 0.0809 se 0.00571 in SPAN_ASSEMBLE, mean_by_Y_bin 0.548 to 0.814) but has only ever been fitted at 25 and 37 descriptors; this asks whether acyl nitrogen load pays at the length of the best short card. Chemistry: the acyl carbon is the site, and an ester is hydrolysed by microsomal carboxylesterase while an amide is not, so ester count and amide count are one phenomenon read at two lability levels; Ester count_by_Y_bin runs 5, 1, 4, 8, 25. Axes: add the amide half of acyl lability to ACID_ENC, lengthen 18 to 19. Phenomena otherwise as ACID_ENC: lipophilic partitioning with a break at logP 3 (MolLogP, max(MolLogP - 3, 0)); lipophilic access through the neutral species only (ifelse(nAnion74 > 0, 0, MolLogP)); acid ionisation at pH 7.4 as the aliphatic-acid class plus the partly ionised classes (indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74, joint sd 0.159); amine basicity (nCation74); aromatic ring electron density (nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group); sulfur oxidation state (Sulfide, Sulfone); polar surface counterweight (TPSA, NumHDonors); bulk, flexibility, ring content (MolWt, NumRotatableBonds, RingCount). Read against SULFN19, PSALOC19 and ANIONHAL18, which carry Ester without NumAmideBonds.", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "indicator(Aliphatic_carboxylic_acid)", "nAnion74 + nAnionPartial74", "nCation74", "nX", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfide", "Sulfone", "Ester", "NumAmideBonds", "TPSA", "NumHDonors", "MolWt", "NumRotatableBonds", "RingCount"]}
+{"hypothesis_id": "SULFN19", "hypothesis_note": "Investigation: sulfonyl polar anchoring - a phenomenon no hypothesis_card carries. Chemistry: a sulfonamide is S(VI), already at its terminal oxidation state, and carries a polar N-H that holds the molecule in buffer; chemistry_prior puts Sulfonamide at 40, 26, 24, 26, 18 across Y-bins, falling like Sulfone (20, 16, 14, 8, 9) but far more prevalent, so the anchoring reading is testable where the sulfone one is thin. Axes: add sulfonyl polar anchoring (Sulfonamide) to ACID_ENC and, per the Critique on Plan, ablate Sulfide so that sulfur oxidation state is carried here by Sulfone alone and the thioether column becomes comparable with its absence somewhere in this batch; length 18 to 19. Phenomena: lipophilic partitioning with saturation (MolLogP, max(MolLogP - 3, 0)); neutral-species-only lipophilic access (ifelse(nAnion74 > 0, 0, MolLogP)); acid ionisation at pH 7.4 (indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74); amine basicity (nCation74); aromatic ring electron density (nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group); sulfur oxidation state, terminal sulfone only (Sulfone); sulfonyl polar anchoring (Sulfonamide); acyl lability (Ester, NumAmideBonds); polar surface counterweight (TPSA, NumHDonors); bulk, flexibility, ring content (MolWt, NumRotatableBonds, RingCount). Critique revisions applied: Sulfide removed.", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "indicator(Aliphatic_carboxylic_acid)", "nAnion74 + nAnionPartial74", "nCation74", "nX", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfone", "Sulfonamide", "Ester", "NumAmideBonds", "TPSA", "NumHDonors", "MolWt", "NumRotatableBonds", "RingCount"]}
+{"hypothesis_id": "BRIDGE20", "hypothesis_note": "Investigation: bridged and quaternary saturated scaffold - the phenomenon aimed at the one error every card shares, signed_residual +81.4 to +86.7 in the top target quantile. Chemistry: a bridged bicyclic or quaternary-carbon-rich saturated framework is metabolically exposed sp3 carbon held rigid, and these are exactly the molecules the linear fit under-predicts; NumBridgeheadAtoms mean_by_Y_bin runs 0.019, 0.024, 0.207, 0.192, 0.407 and C4SP3 0.043, 0.066, 0.085, 0.102, 0.163, both monotone to the top bin, while FractionCSP3 rises 0.288 to 0.348. In STERIC these columns were absorbed by SPS (r 0.657 and 0.472) and C4SP3 died at 0.0008 se 0.0114; without SPS, WIDE25 fits C4SP3 at 0.0318 se 0.00812 and STERIC fits NumBridgeheadAtoms at 0.0596 se 0.0153. Axes: add bridged and quaternary saturated scaffold to ACID_ENC with no crowding index to absorb it, lengthen 18 to 21. Phenomena otherwise as ACID_ENC: partitioning with saturation (MolLogP, max(MolLogP - 3, 0)); neutral-species-only access (ifelse(nAnion74 > 0, 0, MolLogP)); acid ionisation at pH 7.4 (indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74); basicity (nCation74); ring electron density (nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group); sulfur oxidation state (Sulfide, Sulfone); ester hydrolysis (Ester); polar counterweight (TPSA, NumHDonors); bulk, flexibility, ring content (MolWt, NumRotatableBonds, RingCount). Critique revision applied: FractionCSP3 added, because NumBridgeheadAtoms has p90 0 and would be near-constant on a scaffold split holding no bridged systems.", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "indicator(Aliphatic_carboxylic_acid)", "nAnion74 + nAnionPartial74", "nCation74", "nX", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfide", "Sulfone", "Ester", "TPSA", "NumHDonors", "MolWt", "NumRotatableBonds", "RingCount", "NumBridgeheadAtoms", "C4SP3", "FractionCSP3"]}
+{"hypothesis_id": "ANIONHAL18", "hypothesis_note": "Investigation: ionisation-halogen interaction and gate necessity. Two readings of the same Evidence. First, LEAN17 (0.549, gate present) and NOGATE (0.548, gate absent) differ by at most 0.005 on every split while the gate's removal moves nAnion74 from -0.123 to -0.187 and MolLogP from 0.0966 to 0.146 - the gate is a repackaging of two additive columns, and in ACID_ENC its se rose to 0.0263 at r -0.624 and -0.603 with the two acid terms. Second, the 3.0 point mass holds 210 of 881 molecules and is jointly enriched in acid (65 aliphatic carboxylic acids) and halogen (125 of 210 halogen-bearing, against 51 of 172 at the top), so ionisation and ring halogenation acting together on the floor is a joint quantity the additive columns cannot express. Axes: ablate neutral-species-only lipophilic access, add acid-ionisation-by-halogenation coupling (indicator(nAnion74) * nX read beside nX), length 18 stays 18. Phenomena: lipophilic partitioning with saturation, now ungated (MolLogP, max(MolLogP - 3, 0)); acid ionisation at pH 7.4 (indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74); acid-halogen coupling (indicator(nAnion74) * nX); amine basicity (nCation74); aromatic ring electron density (nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group); sulfur oxidation state (Sulfide, Sulfone); ester hydrolysis (Ester); polar counterweight (TPSA, NumHDonors); bulk, flexibility, ring content (MolWt, NumRotatableBonds, RingCount). Critique revision applied: the gate removed, so this batch has a gate-free member.", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "indicator(Aliphatic_carboxylic_acid)", "nAnion74 + nAnionPartial74", "indicator(nAnion74) * nX", "nCation74", "nX", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfide", "Sulfone", "Ester", "TPSA", "NumHDonors", "MolWt", "NumRotatableBonds", "RingCount"]}
+{"hypothesis_id": "PSALOC19", "hypothesis_note": "Investigation: polar surface location. TPSA is the flattest column on the roster by Y-bin (80.1, 81.9, 81.5, 79.7, 80.2) and its coefficient wanders from -0.0212 se 0.0106 to -0.0923 se 0.00656 depending on company, yet the same surface separates strongly once located: TPSA_chain falls 40.5, 34.2, 29.1, 30.4, 26.5 while TPSA_ring rises 39.5, 47.6, 52.4, 49.4, 53.6. Chemistry: polarity hung on substituents keeps the molecule in buffer and is itself the conjugation handle, whereas polarity built into the ring system is heteroaromatic nitrogen that travels with the aromatic core into the CYP channel; the two act in opposite directions and the total cancels them. Axes: re-encode polar surface counterweight from TPSA to TPSA_ring and TPSA_chain, lengthen 18 to 19. Phenomena otherwise as ACID_ENC: partitioning with saturation (MolLogP, max(MolLogP - 3, 0)); neutral-species-only access (ifelse(nAnion74 > 0, 0, MolLogP)); acid ionisation at pH 7.4 (indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74); basicity (nCation74); ring electron density (nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group); sulfur oxidation state (Sulfide, Sulfone); ester hydrolysis (Ester); polar counterweight (TPSA_ring, TPSA_chain, NumHDonors); bulk, flexibility, ring content (MolWt, NumRotatableBonds, RingCount).", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "indicator(Aliphatic_carboxylic_acid)", "nAnion74 + nAnionPartial74", "nCation74", "nX", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfide", "Sulfone", "Ester", "TPSA_ring", "TPSA_chain", "NumHDonors", "MolWt", "NumRotatableBonds", "RingCount"]}
+{"hypothesis_id": "NOSIZE17", "hypothesis_note": "Investigation: size-column necessity. MolWt is the only descriptor on the roster whose fitted sign reverses with company - +0.0353 se 0.0138 in LEAN17, +0.0663 se 0.0150 in ACID_ENC, +0.0939 se 0.0244 in STERIC, but -0.0959 se 0.0203 in WIDE25 and -0.0028 se 0.0366 with sign_splits 2 in SPAN_ASSEMBLE - and it sits at r 0.697 with NumRotatableBonds and 0.554 with RingCount, so the three columns read one quantity three times. A sign that flips across the range distorts rank order, which is what the target metric measures. Axes: ablate the mass reading from bulk, flexibility and ring content, leaving the two stable columns (NumRotatableBonds 0.112 se 0.00617, RingCount 0.0490 se 0.0111 in ACID_ENC); shorten 18 to 17. Phenomena otherwise as ACID_ENC: partitioning with a break at logP 3 (MolLogP, max(MolLogP - 3, 0)); neutral-species-only lipophilic access (ifelse(nAnion74 > 0, 0, MolLogP)); acid ionisation at pH 7.4 (indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74); amine basicity (nCation74); aromatic ring electron density (nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group); sulfur oxidation state (Sulfide, Sulfone); ester hydrolysis (Ester); polar surface counterweight (TPSA, NumHDonors); flexibility and ring content (NumRotatableBonds, RingCount).", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "indicator(Aliphatic_carboxylic_acid)", "nAnion74 + nAnionPartial74", "nCation74", "nX", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfide", "Sulfone", "Ester", "TPSA", "NumHDonors", "NumRotatableBonds", "RingCount"]}
+{"hypothesis_id": "ARYLN19", "hypothesis_note": "Investigation: aryl amine substitution state within aromatic ring electron density. indicator(Aniline) takes a positive coefficient in every card (0.0494 to 0.0785, se 0.0017-0.0098) and Aniline matches any aromatic-attached sp3 nitrogen, anilides and N,N-dialkyl included, count_by_Y_bin rising 73, 82, 82, 86, 102. But the free aryl amine falls: Aromatic_amine runs 23, 16, 12, 12, 10 and Primary_amine 37, 26, 18, 23, 16. Chemistry: an N-alkylated aniline offers N-dealkylation and an activated ring, while a free aryl-NH2 is a polar donor that is acetylated or conjugated rather than oxidised in a microsomal incubation, so the lumped flag averages a rising and a falling class. Axes: re-encode the activation half of aromatic ring electron density, splitting indicator(Aniline) into the N-substituted flag indicator(Aniline) * (1 - indicator(Aromatic_amine)) and the free aryl amine count Aromatic_amine; lengthen 18 to 19. Phenomena otherwise as ACID_ENC: partitioning with saturation (MolLogP, max(MolLogP - 3, 0)); neutral-species-only access (ifelse(nAnion74 > 0, 0, MolLogP)); acid ionisation at pH 7.4 (indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74); basicity (nCation74); ring electron density (nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline) * (1 - indicator(Aromatic_amine)), Aromatic_amine, Methoxy_group); sulfur oxidation state (Sulfide, Sulfone); ester hydrolysis (Ester); polar counterweight (TPSA, NumHDonors); bulk, flexibility, ring content (MolWt, NumRotatableBonds, RingCount).", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "indicator(Aliphatic_carboxylic_acid)", "nAnion74 + nAnionPartial74", "nCation74", "nX", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline) * (1 - indicator(Aromatic_amine))", "Aromatic_amine", "Methoxy_group", "Sulfide", "Sulfone", "Ester", "TPSA", "NumHDonors", "MolWt", "NumRotatableBonds", "RingCount"]}
+{"hypothesis_id": "POLARANCH20", "hypothesis_note": "Investigation: polar amine anchoring - a phenomenon no hypothesis_card carries. Chemistry: a vicinal amino-alcohol (HO-C-C-N, the beta-blocker and beta-agonist motif) and a donor-rich nitrogen carry two hydrogen-bond donors on an ionisable centre, and such molecules stay hydrated and leave the incubation intact; chemistry_prior puts Beta-amino_alcohol at 14, 15, 9, 3, 5 across Y-bins, the steepest fall of any rising-donor class, while the donor-rich fraction NHOHCount / (1 + NOCount) has mean_by_Y_bin 0.281, 0.272, 0.278, 0.321, 0.224, dipping at the top. This is distinct from the NumHDonors count, which is a raw total, and from basicity, which is a charge count. Axes: add polar amine anchoring to ACID_ENC, lengthen 18 to 20. Phenomena otherwise as ACID_ENC: partitioning with saturation (MolLogP, max(MolLogP - 3, 0)); neutral-species-only access (ifelse(nAnion74 > 0, 0, MolLogP)); acid ionisation at pH 7.4 (indicator(Aliphatic_carboxylic_acid), nAnion74 + nAnionPartial74); basicity (nCation74); ring electron density (nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group); sulfur oxidation state (Sulfide, Sulfone); ester hydrolysis (Ester); polar counterweight (TPSA, NumHDonors); bulk, flexibility, ring content (MolWt, NumRotatableBonds, RingCount). Critique revision applied: Primary_amine re-encoded as NHOHCount / (1 + NOCount), since Primary_amine matches any N with two H and would repeat the donor count it is meant to add to.", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "indicator(Aliphatic_carboxylic_acid)", "nAnion74 + nAnionPartial74", "nCation74", "nX", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfide", "Sulfone", "Ester", "TPSA", "NumHDonors", "indicator(Beta-amino_alcohol)", "NHOHCount / (1 + NOCount)", "MolWt", "NumRotatableBonds", "RingCount"]}
+{"hypothesis_id": "TRIM21", "hypothesis_note": "Investigation: dead-column trim at upper capacity. WIDE25 ties for best mean (0.554) while its coefficient_profile shows three columns with |beta_std/se| below 1.7: the charge-to-aromatic balance term (-0.0239 se 0.0155, and -0.00927 se 0.0165 sign_splits 4 in ERG_SPACE), Thiazole_ring (0.0220 se 0.0141, a single heteroaromatic ring type whose count peaks at Y-bin 3 and which a scaffold split can isolate whole) and MolWt (-0.0959 se 0.0203, sign-reversed against every mid-length card). Read against CARRY_WIDE25 at identical remaining columns, this says whether dead columns cost rank performance or merely capacity. Axes: ablate the balance encoding of charge-to-aromatic spatial separation, ablate Thiazole_ring from sulfur oxidation state, ablate the mass reading of bulk; shorten 25 to 22. Phenomena: lipophilic partitioning with a break at logP 3 (MolLogP, max(MolLogP - 3, 0)); neutral-species-only lipophilic access (ifelse(nAnion74 > 0, 0, MolLogP)); non-specific microsomal binding of lipophilic cations (indicator(nCation74) * MolLogP); acid ionisation at pH 7.4 (nAnion74); amine basicity (nCation74); aromatic ring electron density with halogen identity split (nF, nCl + nBr + nI, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group); sulfur oxidation state (Sulfide, Sulfone); acyl lability (Ester, NumAmideBonds); heteroatom electron density (EState_VSA9); steric shielding of oxidisable carbon (C4SP3); charge-to-aromatic spatial separation (ErG_Ar_Ar_far / HeavyAtomCount); polar surface counterweight (TPSA, NumHDonors); flexibility and ring content (NumRotatableBonds, RingCount). Critique revision applied: nCation74 retained, since removing it would leave basicity readable only inside the coupling term, which is zero for every neutral molecule.", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "indicator(nCation74) * MolLogP", "nAnion74", "nCation74", "nF", "nCl + nBr + nI", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfide", "Sulfone", "Ester", "NumAmideBonds", "EState_VSA9", "C4SP3", "ErG_Ar_Ar_far / HeavyAtomCount", "TPSA", "NumHDonors", "NumRotatableBonds", "RingCount"]}
+{"hypothesis_id": "ERGTRIM20", "hypothesis_note": "Investigation: spatial separation at trimmed encoding. ERG_SPACE reached 0.553 at 21 descriptors with three strong pharmacophore-pair columns - ErG_Hf_Ar_far 0.0550 se 0.00496, ErG_Ar_Ar_far / HeavyAtomCount 0.0630 se 0.0109, ErG_Ac_pos_mid 0.0374 se 0.0143 - and one dead one, the near-versus-far balance at -0.00927 se 0.0165 sign_splits 4. Chemistry: the CYP heme sits at the end of a lipophilic channel, so aromatic and branch-carbon bulk presented far from the acceptor and cationic centres can bury the reactive face while the polar centres stay solvated; counted as pharmacophore pairs this is abstracted away from the ring system carrying it, the encoding most likely to survive a scaffold split. Axes: re-encode charge-to-aromatic spatial separation by dropping the balance term, shorten 21 to 20. Phenomena otherwise as ERG_SPACE: lipophilic partitioning with saturation (MolLogP, max(MolLogP - 3, 0)); neutral-species-only lipophilic access (ifelse(nAnion74 > 0, 0, MolLogP)); acid ionisation at pH 7.4 (nAnion74); amine basicity (nCation74); aromatic ring electron density (nX, indicator(Aromatic_hydroxyl_phenol), indicator(Aniline), Methoxy_group); sulfur oxidation state (Sulfide, Sulfone); ester hydrolysis (Ester); polar surface counterweight (TPSA, NumHDonors); bulk, flexibility, ring content (MolWt, NumRotatableBonds, RingCount); charge-to-aromatic spatial separation (ErG_Ar_Ar_far / HeavyAtomCount, ErG_Ac_pos_mid, ErG_Hf_Ar_far).", "descriptors": ["MolLogP", "max(MolLogP - 3, 0)", "ifelse(nAnion74 > 0, 0, MolLogP)", "nAnion74", "nCation74", "nX", "indicator(Aromatic_hydroxyl_phenol)", "indicator(Aniline)", "Methoxy_group", "Sulfide", "Sulfone", "Ester", "TPSA", "NumHDonors", "MolWt", "NumRotatableBonds", "RingCount", "ErG_Ar_Ar_far / HeavyAtomCount", "ErG_Ac_pos_mid", "ErG_Hf_Ar_far"]}
+```

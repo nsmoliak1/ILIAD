@@ -1,0 +1,478 @@
+--- assistant ---
+# Working_Analysis
+
+## Step 1 — Ranking
+
+| hypothesis_id | phenomena | descriptors[] length | mean | sd | error_by_target_quantile |
+|---|---|---|---|---|---|
+| H_NOPOLAR6 | protonated basic amine; anionic acid group; lipophilicity; molecular size vs cavity; planar aromatic surface; cation-to-aromatic separation | 6 | 0.622 | 0.096 | n/a (Binary) |
+| H_SPANC_TRIM12 | protonated basic amine; anionic acid group; polar surface; molecular size vs cavity; planar aromatic surface; cation-to-aromatic separation; neutral donor burden; lipophilic base | 12 | 0.620 | 0.115 | n/a |
+| H_SHORT5 | protonated basic amine; anionic acid group; lipophilicity; polar surface; cation-to-aromatic separation | 5 | 0.619 | 0.086 | n/a |
+| H_TPSASPLIT8 | protonated basic amine; anionic acid group; polar surface (framework/substituent); lipophilicity; size; aromatic surface; cation-to-aromatic separation | 8 | 0.619 | 0.114 | n/a |
+| H_SIZE8 | as H_BASE7, size re-encoded as compactness | 8 | 0.617 | 0.0878 | n/a |
+| H_BASE7 | anchor; acid; polar surface; lipophilicity; size; aromatic surface; cation-to-aromatic separation | 7 | 0.616 | 0.0865 | n/a |
+| H_HALO10 | H_BASE7 + halogen substitution | 10 | 0.616 | 0.0844 | n/a |
+| H_FLEX10 | H_BASE7 + conformational flexibility/elongation | 10 | 0.611 | 0.0869 | n/a |
+| H_SPANC_PLUS19 | TRIM12 + azole heme ligation + flexibility + halogen + labile site | 19 | 0.611 | 0.119 | n/a |
+| H_COUPLE10 | H_BASE7 + lipophilic base (coupled) | 10 | 0.608 | 0.0659 | n/a |
+| H_AZOLE10 | H_BASE7 + heteroaromatic N heme ligation | 10 | 0.606 | 0.0945 | n/a |
+| H_BEST14 | nine phenomena, one-to-two columns each | 15 | 0.599 | 0.115 | n/a |
+| H_CPLX10 | H_BASE7 + skeletal complexity/stereogenicity | 10 | 0.598 | 0.0756 | n/a |
+| H_SOFT11 | H_BASE7 + labile oxidation site (4 columns) | 11 | 0.575 | 0.0954 | n/a |
+| SPAN_ASSEMBLE | all thirteen phenomena | 31 | 0.570 | 0.101 | n/a |
+| H_INT2B | lipophilic base only | 4 | 0.542 | 0.0718 | n/a |
+| H_ANCHOR5 | protonated basic amine only | 5 | 0.488 | 0.0695 | n/a |
+
+Length range spanned: 4 to 31. Against mean AUPRC: 4-column single-phenomenon arms 0.488–0.542; 5–12 columns carrying four to eight phenomena 0.606–0.622 (flat plateau); 15 columns 0.599; 19 columns 0.611; 31 columns 0.570. The length:AUPRC relation is a plateau over 5–12 with monotone loss beyond 14, and loss below 5 only when capacity is spent on one phenomenon. Three best-mean: H_NOPOLAR6, H_SPANC_TRIM12, H_SHORT5; H_TPSASPLIT8 ties H_SHORT5 to three digits. Regression-only Y-bin residual statement: not applicable, target is Binary.
+
+## Step 2 — Intake
+
+Y-bins: b=0 non-substrate (occupancy 384), b=1 substrate (occupancy 148).
+
+Descriptor statistics used throughout (`session_descriptors`):
+
+- `indicator(nCation74)` n_distinct 2, min 0, max 1; mean_by_Y_bin [0.247, 0.649], Q1 [0,0], Q3 [0,1].
+- `nAnion74` n_distinct 3, min 0, p90 1, max 2; mean [0.161, 0.0203], Q1 [0,0], Q3 [0,0].
+- `TopoPSA` n_distinct 400, min 0, p10 23.5, p90 126, max 276; mean [79.7, 50.2], Q1 [43.1, 31.4], Q3 [106, 63.9]. Facing quartiles: b1 Q3 63.9 against b0 Q1 43.1 → −20.8, middle halves overlap; midpoint of facing quartiles 53.5, midpoint of means 65.0.
+- `MolLogP` n_distinct 525, min −1.09, p10 0.701, p90 4.88, max 9.15; mean [2.79, 3.09], Q1 [1.60, 2.04], Q3 [3.97, 4.24] — b1 shifted up by only 0.30 with fully overlapping middle halves.
+- `MolWt` n_distinct 518, min 46, p10 189, p90 490, max 1210; mean [349, 314], Q1 [250, 255], Q3 [412, 371] — the separation is in the upper tail, not at Q1.
+- `nAromAtom / HeavyAtomCount` n_distinct 140, min 0, p90 0.68, max 1.0; mean [0.405, 0.430], Q1 [0.25, 0.333], Q3 [0.60, 0.571].
+- `ErG_pos_Ar_mid / HeavyAtomCount` n_distinct 60, min 0, p10 0, p90 0.0881, max 0.2; mean [0.0189, 0.0493], Q1 [0,0], Q3 [0.037, 0.0833] — b1 Q3 is 2.3× b0 Q3; zero for at least a quarter of both classes.
+- `TPSA_ring` mean [36.0, 20.4], max 259; `TPSA_chain` mean [38.5, 24.6], max 171 — both halves of the total fall by ~40% in b1.
+- `SlogP_VSA1 / LabuteASA` mean [0.047, 0.0497] (flat), p90 0.11; `SlogP_VSA6 / LabuteASA` mean [0.259, 0.277], p90 0.446; `nAromBond` mean [9.53, 9.86], max 32.
+- `LabuteASA` mean [146, 134], max 514; `Kappa1` mean [17.5, 15.6], min 2.4, max 77.6; `HeavyAtomCount` mean [24.5, 22.2], max 86; `LabuteASA / Kappa1` mean [8.47, 8.64], min 5.41, max 11.0.
+- `nCationPartial74` n_distinct 3, max 2; mean [0.148, 0.189]. `indicator(Piperidine_ring) + indicator(Piperazine_ring)` max 2; mean [0.167, 0.385], Q3 [0, 1]. `N-dealkylation_substrate_type_2` max 2; mean [0.0755, 0.230]. `indicator(N-dealkylation_substrate_type_2) + indicator(Beta-amino_alcohol)` mean [0.0781, 0.297], Q3 [0, 1]. `max(nCation74 - 1, 0)` mean [0.0234, 0.0203] — no separation.
+- `Imidazole_ring` max 2, mean [0.122, 0.0405]; `Nitrogen_on_aromatic_ring` max 8, p90 2, mean [0.852, 0.507]; `Pyridine_ring` max 2, mean [0.138, 0.122] (flat).
+- `NumRotatableBonds` p90 9, max 16, mean [4.41, 4.34]; `Kappa2` max 34.8, mean [7.17, 6.71]; `Diameter / Radius` min 1.0 max 2.0, mean [1.89, 1.88] — all three near-flat across bins.
+- `nX` max 7, mean [0.544, 0.514]; `nF` mean [0.234, 0.257]; `nCl` mean [0.292, 0.230] — flat.
+- `ln1p(BertzCT) / HeavyAtomCount` mean [0.309, 0.308]; `FpDensityMorgan2` mean [1.80, 1.82]; `NumAtomStereoCenters` p90 6, max 21, mean [1.82, 1.09] — only the stereocentre count separates, and it does so through a long right tail (b0 Q3 1.0 with mean 1.82).
+- `Allylic_oxidation_site` n_distinct 7, p90 1, max 9; mean [0.393, 0.0676], Q3 [0,0] — separation is presence in b0, the count tail is 3A4-type terpenoid chemistry. `Para-hydroxyphenyl` max 3, mean [0.216, 0.318]; `Aryl_methyl_group` max 3, mean [0.258, 0.284] (flat).
+- `Carbonyl_group` max 12, p90 2, mean [1.07, 0.480]; `Carbonyl_group / (1 + RingCount)` max 6, mean [0.298, 0.130]; `NHOHCount` max 8, mean [1.64, 1.14]; `Ester` mean [0.250, 0.0541].
+- `indicator(nCation74) * MolLogP` mean [0.797, 2.17], Q3 [0, 3.82]; `(1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP` mean [0.746, 2.14]; `indicator(nCation74) * (nAromAtom / HeavyAtomCount)` mean [0.0981, 0.288]; `indicator(nCation74) * TopoPSA` mean [20.4, 27.8]; `indicator(nCation74) * (1 - indicator(nAnion74))` mean [0.232, 0.642].
+- Alternatives already tabulated: `(ErG_pos_Ar_mid + ErG_pos_Ar_far) / (1 + ErG_pos_Ar_near)` mean [0.415, 1.02], max 6; `indicator(ErG_pos_Ar_mid) * indicator(ErG_Ac_Ar_mid)` mean [0.302, 0.608]; `ErG_Ac_Ar_mid` p90 7, max 39, mean [3.04, 2.11]; `nBase` mean [0.435, 0.966]; `max(TPSA - 75, 0)` mean [17.5, 3.36]; `max(MolWt - 400, 0)` mean [38.5, 10.8].
+
+Hypothesis by hypothesis:
+
+**H_NOPOLAR6** (best mean). Anchor `indicator(nCation74)` beta_std 0.629/se 0.0838, the largest anchor coefficient at any length below 12. With `TopoPSA` absent, `MolWt` turns to −0.676/se 0.0876 and `MolLogP` to +0.262/se 0.0859 — both signs flip relative to H_BASE7, so size is carrying the polarity direction that `TopoPSA` held (r(MolWt, TopoPSA) 0.647 in the cards that hold both). `nAnion74` −0.551/se 0.0604, `ErG_pos_Ar_mid / HeavyAtomCount` 0.448/se 0.0795, `nAromAtom / HeavyAtomCount` −0.137/se 0.0479.
+
+**H_SPANC_TRIM12.** Anchor pair `indicator(nCation74)` 0.733/se 0.105 and `indicator(N-dealkylation_substrate_type_2) + indicator(Beta-amino_alcohol)` 0.450/se 0.158 (r 0.379). Acid −0.636/se 0.0906. Polar surface `TopoPSA` −0.852/se 0.0867 with `SlogP_VSA1 / LabuteASA` +0.233/se 0.063 — the flat-mean surface-fraction column takes the opposite sign to the area. Size pair `LabuteASA` −0.345/se 0.230 and `Kappa1` +0.279/se 0.169 at r 0.977 near-cancels. Aromatic pair `nAromBond` +0.171/se 0.0709 against `SlogP_VSA6 / LabuteASA` −0.271/se 0.0497 at r 0.546 partly cancels. Geometry 0.540/se 0.0875, the largest in the batch. Donor burden `NHOHCount` −0.185/se 0.110. Lipophilic base −0.502/se 0.0922 at r 0.829 with the anchor.
+
+**H_SHORT5.** Four phenomena, all five columns sign_splits 5: anchor 0.556/se 0.0746, acid −0.489/se 0.0695, `TopoPSA` −0.724/se 0.0921 (se a third of H_BASE7's 0.174 — dropping `MolWt` removes the collinearity), `MolLogP` −0.209/se 0.0835, geometry 0.417/se 0.0731.
+
+**H_TPSASPLIT8.** `TPSA_ring` −1.09/se 0.211 and `TPSA_chain` −0.918/se 0.141 both large, `MolLogP` −0.613/se 0.192 and `MolWt` +0.691/se 0.224 both inflate against the single-total card; `nAromAtom / HeavyAtomCount` collapses to +0.0065/se 0.0609, sign_splits 3. Decomposing polar surface raises that phenomenon's contribution sd to 1.425 without raising the mean.
+
+**H_SIZE8.** `LabuteASA / Kappa1` 0.0689/se 0.0207 and `HeavyAtomCount` 0.0723/se 0.145: compactness is determined but tiny, plain size undetermined; `TopoPSA` −0.784/se 0.161.
+
+**H_BASE7.** `TopoPSA` −0.847/se 0.174 with `MolWt` +0.138/se 0.160 (sign_splits 4) — size is not identified beside the area. `MolLogP` −0.283/se 0.155.
+
+**H_HALO10.** `nX` +0.555/se 0.207, `nF` −0.528/se 0.167, `nCl` −0.531/se 0.118 at r 0.773 and 0.605: a three-column near-cancel on flat mean_by_Y_bin.
+
+**H_FLEX10.** `Kappa2` −0.255/se 0.360 (r 0.912 with MolWt), `NumRotatableBonds` +0.220/se 0.171, `Diameter / Radius` −0.0204/se 0.0543 sign_splits 2. Nothing determined; `MolWt` becomes +0.237/se 0.0871 only because Kappa2 absorbs the size direction.
+
+**H_SPANC_PLUS19.** Every added phenomenon weak: `Imidazole_ring` −0.277/se 0.102 (the only determined one), `Nitrogen_on_aromatic_ring` −0.0771/se 0.139, `NumRotatableBonds` 0.223/se 0.232, `Kappa2` −0.192/se 0.448, `nX` −0.202/se 0.0199, `Allylic_oxidation_site` −0.464/se 0.112, `Para-hydroxyphenyl` −0.0474/se 0.070. `Kappa1`/`LabuteASA` se 0.552/0.461 — size wholly unidentified at this capacity.
+
+**H_COUPLE10.** Anchor inflates to 1.65/se 0.375 while the three gated columns take −0.437, −0.384, −0.698; the coupled set's contribution sd 1.291 is bought entirely from the anchor's variance (r 0.92, 0.852, 0.707), and the mean falls to 0.608.
+
+**H_AZOLE10.** `Imidazole_ring` −0.290/se 0.106, `Nitrogen_on_aromatic_ring` +0.127/se 0.0639 (opposite sign to its own count_by_Y_bin direction, r 0.545 with Imidazole), `Pyridine_ring` +0.0188/se 0.108 sign_splits 3.
+
+**H_BEST14.** Anchor set contribution sd 0.999; `MolWt` −0.228/se 0.216 with `max(MolWt - 400, 0)` −0.298/se 0.175 at r 0.844; `TopoPSA` drops to −0.400/se 0.141 once the anchor-gated and carbonyl columns are present; `ErG_Ac_Ar_mid / HeavyAtomCount` −0.109/se 0.130 sign_splits 4; `Carbonyl_group / (1 + RingCount)` −0.241/se 0.103.
+
+**H_CPLX10.** `ln1p(BertzCT) / HeavyAtomCount` −0.509/se 0.113 but r −0.826 with `MolWt`, which turns −0.246/se 0.281; `FpDensityMorgan2` 0.166/se 0.0681; `NumAtomStereoCenters` −0.104/se 0.0989. Complexity is a size re-reading, not a new direction.
+
+**H_SOFT11.** `Allylic_oxidation_site` −0.562/se 0.0475 is the best-determined fragment column in the session; `N-dealkylation_substrate_type_2` +0.259/se 0.142; `Para-hydroxyphenyl` 0.00191/se 0.0677 and `Aryl_methyl_group` 0.0439/se 0.0693 are null. `MolLogP` and `MolWt` collapse to −0.0806 and −0.0319, sign_splits 2 — the four soft-site columns absorbed the bulk terms and the mean fell to 0.575.
+
+**SPAN_ASSEMBLE.** `indicator(Lactone) + indicator(Barbiturate_scaffold) + indicator(Benzodiazepine_scaffold)` −1.83/se 0.223 on 32 molecules holding zero substrates; every size column unidentified (`Kappa1` se 0.446, `max(MolWt - 400, 0)` se 0.403); mean 0.570, the lowest of the multi-phenomenon cards.
+
+**H_INT2B / H_ANCHOR5.** Single-phenomenon arms: coupled set sd 1.072 at 0.542; anchor set sd 0.976 at 0.488, with `max(nCation74 - 1, 0)` −0.152/se 0.049 and `indicator(Piperidine_ring) + indicator(Piperazine_ring)` 0.0731/se 0.0605. One phenomenon alone, however densely encoded, cannot reach the plateau.
+
+`chemistry_prior` fragments by `count_by_Y_bin` (base substrate share 148/532 = 0.278):
+
+- Zero substrates: `Aromatic_carboxylic_acid` [17,0], `Lactone` [20,0], `Tetrazole_ring` [8,0], `Thiazole_ring` [7,0], `Benzodiazepine_scaffold` [8,0], `Barbiturate_scaffold` [4,0], `Hydrazine` [7,0], `Hydrazone` [4,0], `Aldehyde` [2,0], `Epoxide` [2,0].
+- Strongly depleted: `Carboxylic_acid` [45,3] 0.06, `Aliphatic_carboxylic_acid` [29,3] 0.09, `Ester` [59,6] 0.09, `Allylic_oxidation_site` [62,8] 0.11, `Aromatic_amine` [31,4] 0.11, `Imidazole_ring` [44,6] 0.12, `Sulfonamide` [35,5] 0.13, `Nitro_group` [23,3] 0.12, `Dihydropyridine` [18,2] 0.10.
+- Moderately depleted: `Carbonyl_group` [231,54] 0.19, `Carbonyl_excluding_carboxyl` [204,52] 0.20, `Amide` [122,31] 0.20, `Nitrogen_on_aromatic_ring` [153,43] 0.22, `Primary_amine` [62,17] 0.22, `Pyrrole-type_NH` [41,12] 0.23.
+- Enriched: `Beta-amino_alcohol` [2,10] 0.83, `N-dealkylation_substrate_type_2` [28,34] 0.55, `Amidine` [5,6] 0.55, `Piperidine_ring` [39,35] 0.47, `Piperazine_ring` [25,22] 0.47, `Guanidine` [7,5] 0.42, `Para-hydroxyphenyl` [61,37] 0.38, `Morpholine_ring` [5,3] 0.38.
+- Flat: `Benzene_ring` [286,125], `Aniline` [112,41], `Halogen_any` [108,44], `Ether` [158,60], `Aryl_methyl_group` [77,30], `Methoxy_group` [64,26], `Tertiary_amine` [266,115], `Bicyclic_ring_system` [174,74].
+
+Combined:
+
+| phenomenon | hypothesis_id | descriptors | by Y-bin | coefficient | contribution sd |
+|---|---|---|---|---|---|
+| protonated basic amine | H_NOPOLAR6 | indicator(nCation74) | m[0.247,0.649]; Q1[0,0]; Q3[0,1] | 0.629/0.0838 | 0.629 |
+| protonated basic amine | H_SPANC_TRIM12 | indicator(nCation74); indicator(N-dealkylation_substrate_type_2) + indicator(Beta-amino_alcohol) | m[0.247,0.649]/[0.0781,0.297]; Q1[0,0]/[0,0]; Q3[0,1]/[0,1] | 0.733/0.105; 0.450/0.158 | 0.995 |
+| protonated basic amine | H_SHORT5 | indicator(nCation74) | m[0.247,0.649] | 0.556/0.0746 | 0.556 |
+| protonated basic amine | H_TPSASPLIT8 | indicator(nCation74) | m[0.247,0.649] | 0.434/0.0861 | 0.434 |
+| protonated basic amine | H_SIZE8 | indicator(nCation74) | m[0.247,0.649] | 0.542/0.0817 | 0.542 |
+| protonated basic amine | H_BASE7 | indicator(nCation74) | m[0.247,0.649] | 0.532/0.0818 | 0.532 |
+| protonated basic amine | H_HALO10 | indicator(nCation74) | m[0.247,0.649] | 0.490/0.0791 | 0.490 |
+| protonated basic amine | H_FLEX10 | indicator(nCation74) | m[0.247,0.649] | 0.523/0.0838 | 0.523 |
+| protonated basic amine | H_SPANC_PLUS19 | indicator(nCation74); indicator(N-dealkylation_substrate_type_2) + indicator(Beta-amino_alcohol) | m[0.247,0.649]/[0.0781,0.297] | 0.613/0.0992; 0.412/0.158 | 0.858 |
+| protonated basic amine | H_COUPLE10 | indicator(nCation74) | m[0.247,0.649] | 1.65/0.375 | 1.65 |
+| protonated basic amine | H_AZOLE10 | indicator(nCation74) | m[0.247,0.649] | 0.531/0.0855 | 0.531 |
+| protonated basic amine | H_BEST14 | indicator(nCation74); nCationPartial74; indicator(Piperidine_ring) + indicator(Piperazine_ring); N-dealkylation_substrate_type_2 | m[0.247,0.649]/[0.148,0.189]/[0.167,0.385]/[0.0755,0.230]; Q3[0,1]/[0,0]/[0,1]/[0,0] | 0.813/0.100; 0.275/0.0526; 0.151/0.0418; 0.248/0.140 | 0.999 |
+| protonated basic amine | H_CPLX10 | indicator(nCation74) | m[0.247,0.649] | 0.473/0.0747 | 0.473 |
+| protonated basic amine | H_SOFT11 | indicator(nCation74) | m[0.247,0.649] | 0.392/0.0657 | 0.392 |
+| protonated basic amine | SPAN_ASSEMBLE | indicator(nCation74); nCationPartial74; indicator(Piperidine_ring) + indicator(Piperazine_ring); N-dealkylation_substrate_type_2 | as H_BEST14 | 0.766/0.0819; 0.285/0.0769; 0.121/0.0652; 0.304/0.175 | 0.976 |
+| protonated basic amine | H_ANCHOR5 | indicator(nCation74); nCationPartial74; max(nCation74 - 1, 0); indicator(Piperidine_ring) + indicator(Piperazine_ring); N-dealkylation_substrate_type_2 | + max(nCation74 - 1, 0) m[0.0234,0.0203] | 0.916/0.0815; 0.361/0.0385; −0.152/0.049; 0.0731/0.0605; 0.118/0.112 | 0.976 |
+| anionic acid group | H_NOPOLAR6 | nAnion74 | m[0.161,0.0203]; Q1[0,0]; Q3[0,0] | −0.551/0.0604 | 0.551 |
+| anionic acid group | H_SPANC_TRIM12 | nAnion74 | m[0.161,0.0203] | −0.636/0.0906 | 0.636 |
+| anionic acid group | H_SHORT5 | nAnion74 | m[0.161,0.0203] | −0.489/0.0695 | 0.489 |
+| anionic acid group | H_TPSASPLIT8 | nAnion74 | m[0.161,0.0203] | −0.525/0.0705 | 0.525 |
+| anionic acid group | H_SIZE8 | nAnion74 | m[0.161,0.0203] | −0.479/0.0696 | 0.479 |
+| anionic acid group | H_BASE7 | nAnion74 | m[0.161,0.0203] | −0.485/0.0682 | 0.485 |
+| anionic acid group | H_HALO10 | nAnion74 | m[0.161,0.0203] | −0.518/0.0732 | 0.518 |
+| anionic acid group | H_FLEX10 | nAnion74 | m[0.161,0.0203] | −0.500/0.0727 | 0.500 |
+| anionic acid group | H_SPANC_PLUS19 | nAnion74 | m[0.161,0.0203] | −0.721/0.0657 | 0.721 |
+| anionic acid group | H_COUPLE10 | nAnion74 | m[0.161,0.0203] | −0.496/0.076 | 0.496 |
+| anionic acid group | H_AZOLE10 | nAnion74 | m[0.161,0.0203] | −0.502/0.0612 | 0.502 |
+| anionic acid group | H_BEST14 | nAnion74 | m[0.161,0.0203] | −0.565/0.0604 | 0.565 |
+| anionic acid group | H_CPLX10 | nAnion74 | m[0.161,0.0203] | −0.521/0.0755 | 0.521 |
+| anionic acid group | H_SOFT11 | nAnion74 | m[0.161,0.0203] | −0.564/0.0692 | 0.564 |
+| anionic acid group | SPAN_ASSEMBLE | nAnion74 | m[0.161,0.0203] | −0.634/0.0768 | 0.634 |
+| lipophilicity | H_NOPOLAR6 | MolLogP | m[2.79,3.09]; Q1[1.60,2.04]; Q3[3.97,4.24] | +0.262/0.0859 | 0.262 |
+| lipophilicity | H_SHORT5 | MolLogP | m[2.79,3.09] | −0.209/0.0835 | 0.209 |
+| lipophilicity | H_TPSASPLIT8 | MolLogP | m[2.79,3.09] | −0.613/0.192 | 0.613 |
+| lipophilicity | H_SIZE8 | MolLogP | m[2.79,3.09] | −0.245/0.148 | 0.245 |
+| lipophilicity | H_BASE7 | MolLogP | m[2.79,3.09] | −0.283/0.155 | 0.283 |
+| lipophilicity | H_HALO10 | MolLogP | m[2.79,3.09] | −0.237/0.156 | 0.237 |
+| lipophilicity | H_FLEX10 | MolLogP | m[2.79,3.09] | −0.297/0.151 | 0.297 |
+| lipophilicity | H_COUPLE10 | MolLogP | m[2.79,3.09] | −0.113/0.183 | 0.113 |
+| lipophilicity | H_AZOLE10 | MolLogP | m[2.79,3.09] | −0.265/0.150 | 0.265 |
+| lipophilicity | H_BEST14 | MolLogP | m[2.79,3.09] | +0.281/0.177 | 0.281 |
+| lipophilicity | H_CPLX10 | MolLogP | m[2.79,3.09] | −0.307/0.157 | 0.307 |
+| lipophilicity | H_SOFT11 | MolLogP | m[2.79,3.09] | −0.0806/0.179 | 0.081 |
+| lipophilicity | SPAN_ASSEMBLE | MolLogP | m[2.79,3.09] | +0.353/0.174 | 0.353 |
+| polar surface | H_SHORT5 | TopoPSA | m[79.7,50.2]; Q1[43.1,31.4]; Q3[106,63.9] | −0.724/0.0921 | 0.724 |
+| polar surface | H_SPANC_TRIM12 | TopoPSA; SlogP_VSA1 / LabuteASA | m[79.7,50.2]/[0.047,0.0497] | −0.852/0.0867; +0.233/0.063 | 0.883 |
+| polar surface | H_TPSASPLIT8 | TPSA_ring; TPSA_chain | m[36.0,20.4]/[38.5,24.6]; Q1[12.4,3.24]/[0,3.24]; Q3[52.6,32.5]/[57.6,38.3] | −1.09/0.211; −0.918/0.141 | 1.425 |
+| polar surface | H_SIZE8 | TopoPSA | m[79.7,50.2] | −0.784/0.161 | 0.784 |
+| polar surface | H_BASE7 | TopoPSA | m[79.7,50.2] | −0.847/0.174 | 0.847 |
+| polar surface | H_HALO10 | TopoPSA | m[79.7,50.2] | −0.912/0.184 | 0.912 |
+| polar surface | H_FLEX10 | TopoPSA | m[79.7,50.2] | −0.881/0.150 | 0.881 |
+| polar surface | H_SPANC_PLUS19 | TopoPSA; SlogP_VSA1 / LabuteASA | m[79.7,50.2]/[0.047,0.0497] | −0.987/0.150; +0.188/0.0922 | 1.005 |
+| polar surface | H_COUPLE10 | TopoPSA | m[79.7,50.2] | −0.583/0.277 | 0.583 |
+| polar surface | H_AZOLE10 | TopoPSA | m[79.7,50.2] | −0.842/0.173 | 0.842 |
+| polar surface | H_BEST14 | TopoPSA | m[79.7,50.2] | −0.400/0.141 | 0.400 |
+| polar surface | H_CPLX10 | TopoPSA | m[79.7,50.2] | −0.883/0.186 | 0.883 |
+| polar surface | H_SOFT11 | TopoPSA | m[79.7,50.2] | −0.677/0.185 | 0.677 |
+| polar surface | SPAN_ASSEMBLE | TopoPSA; SlogP_VSA1 / LabuteASA | m[79.7,50.2]/[0.047,0.0497] | −0.370/0.135; +0.226/0.0934 | 0.434 |
+| molecular size vs cavity | H_NOPOLAR6 | MolWt | m[349,314]; Q1[250,255]; Q3[412,371] | −0.676/0.0876 | 0.676 |
+| molecular size vs cavity | H_SPANC_TRIM12 | LabuteASA; Kappa1 | m[146,134]/[17.5,15.6] | −0.345/0.230; +0.279/0.169 (r 0.977) | 0.093 |
+| molecular size vs cavity | H_TPSASPLIT8 | MolWt | m[349,314] | +0.691/0.224 | 0.691 |
+| molecular size vs cavity | H_SIZE8 | LabuteASA / Kappa1; HeavyAtomCount | m[8.47,8.64]/[24.5,22.2] | 0.0689/0.0207; 0.0723/0.145 | 0.093 |
+| molecular size vs cavity | H_BASE7 | MolWt | m[349,314] | +0.138/0.160 | 0.138 |
+| molecular size vs cavity | H_HALO10 | MolWt | m[349,314] | +0.161/0.164 | 0.161 |
+| molecular size vs cavity | H_FLEX10 | MolWt | m[349,314] | +0.237/0.0871 | 0.237 |
+| molecular size vs cavity | H_SPANC_PLUS19 | LabuteASA; Kappa1 | m[146,134]/[17.5,15.6] | +0.152/0.461; −0.0406/0.552 | 0.114 |
+| molecular size vs cavity | H_COUPLE10 | MolWt | m[349,314] | +0.166/0.187 | 0.166 |
+| molecular size vs cavity | H_AZOLE10 | MolWt | m[349,314] | +0.108/0.149 | 0.108 |
+| molecular size vs cavity | H_BEST14 | MolWt; max(MolWt - 400, 0) | m[349,314]/[38.5,10.8]; Q3[412,371]/[11.8,0] | −0.228/0.216; −0.298/0.175 (r 0.844) | 0.506 |
+| molecular size vs cavity | H_CPLX10 | MolWt | m[349,314] | −0.246/0.281 | 0.246 |
+| molecular size vs cavity | H_SOFT11 | MolWt | m[349,314] | −0.0319/0.197 | 0.032 |
+| molecular size vs cavity | SPAN_ASSEMBLE | MolWt; max(MolWt - 400, 0); Kappa1 | m[349,314]/[38.5,10.8]/[17.5,15.6] | −0.687/0.385; +0.354/0.403; −0.0288/0.446 | 0.457 |
+| planar aromatic surface | H_NOPOLAR6 | nAromAtom / HeavyAtomCount | m[0.405,0.430]; Q1[0.25,0.333]; Q3[0.60,0.571] | −0.137/0.0479 | 0.137 |
+| planar aromatic surface | H_SPANC_TRIM12 | nAromBond; SlogP_VSA6 / LabuteASA | m[9.53,9.86]/[0.259,0.277] | +0.171/0.0709; −0.271/0.0497 (r 0.546) | 0.228 |
+| planar aromatic surface | H_TPSASPLIT8 | nAromAtom / HeavyAtomCount | m[0.405,0.430] | +0.0065/0.0609 | 0.007 |
+| planar aromatic surface | H_SIZE8 | nAromAtom / HeavyAtomCount | m[0.405,0.430] | −0.143/0.0565 | 0.143 |
+| planar aromatic surface | H_BASE7 | nAromAtom / HeavyAtomCount | m[0.405,0.430] | −0.0993/0.0483 | 0.099 |
+| planar aromatic surface | H_HALO10 | nAromAtom / HeavyAtomCount | m[0.405,0.430] | −0.131/0.0483 | 0.131 |
+| planar aromatic surface | H_FLEX10 | nAromAtom / HeavyAtomCount | m[0.405,0.430] | −0.102/0.0462 | 0.102 |
+| planar aromatic surface | H_SPANC_PLUS19 | nAromBond; SlogP_VSA6 / LabuteASA | m[9.53,9.86]/[0.259,0.277] | +0.186/0.211; −0.326/0.0799 | 0.273 |
+| planar aromatic surface | H_COUPLE10 | nAromAtom / HeavyAtomCount | m[0.405,0.430] | −0.0573/0.0458 | 0.057 |
+| planar aromatic surface | H_AZOLE10 | nAromAtom / HeavyAtomCount | m[0.405,0.430] | −0.0944/0.0546 | 0.094 |
+| planar aromatic surface | H_BEST14 | nAromAtom / HeavyAtomCount | m[0.405,0.430] | −0.280/0.0905 | 0.280 |
+| planar aromatic surface | H_CPLX10 | nAromAtom / HeavyAtomCount | m[0.405,0.430] | −0.0947/0.0508 | 0.095 |
+| planar aromatic surface | H_SOFT11 | nAromAtom / HeavyAtomCount | m[0.405,0.430] | −0.237/0.053 | 0.237 |
+| planar aromatic surface | SPAN_ASSEMBLE | nAromAtom / HeavyAtomCount; SlogP_VSA6 / LabuteASA | m[0.405,0.430]/[0.259,0.277] | −0.025/0.151; −0.169/0.122 (r 0.778) | 0.189 |
+| cation-to-aromatic separation | H_NOPOLAR6 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493]; Q1[0,0]; Q3[0.037,0.0833] | 0.448/0.0795 | 0.448 |
+| cation-to-aromatic separation | H_SPANC_TRIM12 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.540/0.0875 | 0.540 |
+| cation-to-aromatic separation | H_SHORT5 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.417/0.0731 | 0.417 |
+| cation-to-aromatic separation | H_TPSASPLIT8 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.412/0.079 | 0.412 |
+| cation-to-aromatic separation | H_SIZE8 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.445/0.0795 | 0.445 |
+| cation-to-aromatic separation | H_BASE7 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.439/0.0794 | 0.439 |
+| cation-to-aromatic separation | H_HALO10 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.453/0.0866 | 0.453 |
+| cation-to-aromatic separation | H_FLEX10 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.430/0.075 | 0.430 |
+| cation-to-aromatic separation | H_SPANC_PLUS19 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.515/0.088 | 0.515 |
+| cation-to-aromatic separation | H_COUPLE10 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.482/0.0987 | 0.482 |
+| cation-to-aromatic separation | H_AZOLE10 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.441/0.0774 | 0.441 |
+| cation-to-aromatic separation | H_BEST14 | ErG_pos_Ar_mid / HeavyAtomCount; ErG_Ac_Ar_mid / HeavyAtomCount | m[0.0189,0.0493]/[0.106,0.0845] | 0.460/0.0784; −0.109/0.130 | 0.473 |
+| cation-to-aromatic separation | H_CPLX10 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.423/0.0938 | 0.423 |
+| cation-to-aromatic separation | H_SOFT11 | ErG_pos_Ar_mid / HeavyAtomCount | m[0.0189,0.0493] | 0.475/0.08 | 0.475 |
+| cation-to-aromatic separation | SPAN_ASSEMBLE | ErG_pos_Ar_mid / HeavyAtomCount; ErG_pos_Ar_near; ErG_Ac_Ar_mid / HeavyAtomCount | m[0.0189,0.0493]/[0.646,0.892]/[0.106,0.0845] | 0.424/0.0853; −0.0724/0.0873; −0.0531/0.181 | 0.434 |
+| lipophilic base | H_SPANC_TRIM12 | (1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP | m[0.746,2.14]; Q3[0,3.81] | −0.502/0.0922 | 0.502 |
+| lipophilic base | H_SPANC_PLUS19 | (1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP | m[0.746,2.14] | −0.524/0.0659 | 0.524 |
+| lipophilic base | H_COUPLE10 | indicator(nCation74) * MolLogP; indicator(nCation74) * (nAromAtom / HeavyAtomCount); indicator(nCation74) * TopoPSA | m[0.797,2.17]/[0.0981,0.288]/[20.4,27.8] | −0.437/0.108; −0.384/0.166; −0.698/0.253 | 1.291 |
+| lipophilic base | H_INT2B | indicator(nCation74) * MolLogP; indicator(nCation74) * (nAromAtom / HeavyAtomCount); indicator(nCation74) * TopoPSA; indicator(nCation74) * (1 - indicator(nAnion74)) | + m[0.232,0.642] | −0.286/0.096; 0.0774/0.188; −0.933/0.164; 1.61/0.339 | 1.072 |
+| lipophilic base | H_BEST14 | indicator(nCation74) * MolLogP | m[0.797,2.17] | −0.478/0.0907 | 0.478 |
+| lipophilic base | SPAN_ASSEMBLE | indicator(nCation74) * MolLogP | m[0.797,2.17] | −0.582/0.114 | 0.582 |
+| neutral donor / carbonyl burden | H_SPANC_TRIM12 | NHOHCount | m[1.64,1.14]; Q1[1,0]; Q3[2,2] | −0.185/0.110 | 0.185 |
+| neutral donor / carbonyl burden | H_SPANC_PLUS19 | NHOHCount | m[1.64,1.14] | −0.174/0.141 | 0.174 |
+| neutral donor / carbonyl burden | H_BEST14 | Carbonyl_group / (1 + RingCount) | m[0.298,0.130]; Q3[0.5,0.25] | −0.241/0.103 | 0.241 |
+| neutral donor / carbonyl burden | SPAN_ASSEMBLE | Carbonyl_group; NHOHCount; indicator(Lactone) + indicator(Barbiturate_scaffold) + indicator(Benzodiazepine_scaffold) | m[1.07,0.480]/[1.64,1.14]/[0.0833,0] | −0.395/0.190; −0.306/0.111; −1.83/0.223 | 1.996 |
+| heteroaromatic N heme ligation | H_AZOLE10 | Imidazole_ring; Nitrogen_on_aromatic_ring; Pyridine_ring | m[0.122,0.0405]/[0.852,0.507]/[0.138,0.122] | −0.290/0.106; +0.127/0.0639; +0.0188/0.108 | 0.249 |
+| heteroaromatic N heme ligation | H_SPANC_PLUS19 | Imidazole_ring; Nitrogen_on_aromatic_ring | m[0.122,0.0405]/[0.852,0.507] | −0.277/0.102; −0.0771/0.139 | 0.244 |
+| heteroaromatic N heme ligation | SPAN_ASSEMBLE | Imidazole_ring; Nitrogen_on_aromatic_ring | m[0.122,0.0405]/[0.852,0.507] | −0.306/0.087; −0.139/0.109 | 0.399 |
+| conformational flexibility / elongation | H_FLEX10 | NumRotatableBonds; Kappa2; Diameter / Radius | m[4.41,4.34]/[7.17,6.71]/[1.89,1.88] | 0.220/0.171; −0.255/0.360; −0.0204/0.0543 | 0.149 |
+| conformational flexibility / elongation | H_SPANC_PLUS19 | NumRotatableBonds; Kappa2 | m[4.41,4.34]/[7.17,6.71] | 0.223/0.232; −0.192/0.448 | 0.132 |
+| conformational flexibility / elongation | SPAN_ASSEMBLE | NumRotatableBonds; Kappa2; Diameter / Radius | as H_FLEX10 | 0.213/0.255; −0.301/0.349; −0.141/0.0805 | 0.191 |
+| halogen substitution at oxidation positions | H_HALO10 | nX; nF; nCl | m[0.544,0.514]/[0.234,0.257]/[0.292,0.230] | 0.555/0.207; −0.528/0.167; −0.531/0.118 | 0.243 |
+| halogen substitution at oxidation positions | H_SPANC_PLUS19 | nX | m[0.544,0.514] | −0.202/0.0199 | 0.202 |
+| halogen substitution at oxidation positions | SPAN_ASSEMBLE | nX | m[0.544,0.514] | −0.183/0.0499 | 0.183 |
+| skeletal complexity / stereogenicity | H_CPLX10 | ln1p(BertzCT) / HeavyAtomCount; FpDensityMorgan2; NumAtomStereoCenters | m[0.309,0.308]/[1.80,1.82]/[1.82,1.09] | −0.509/0.113; 0.166/0.0681; −0.104/0.0989 | 0.545 |
+| skeletal complexity / stereogenicity | SPAN_ASSEMBLE | ln1p(BertzCT) / HeavyAtomCount; NumAtomStereoCenters | m[0.309,0.308]/[1.82,1.09] | −0.568/0.171; 0.160/0.218 | 0.590 |
+| labile oxidation site | H_SOFT11 | Allylic_oxidation_site; N-dealkylation_substrate_type_2; Para-hydroxyphenyl; Aryl_methyl_group | m[0.393,0.0676]/[0.0755,0.230]/[0.216,0.318]/[0.258,0.284]; Q3[0,0]/[0,0]/[0,0.25]/[0,0] | −0.562/0.0475; 0.259/0.142; 0.00191/0.0677; 0.0439/0.0693 | 0.626 |
+| labile oxidation site | H_SPANC_PLUS19 | Allylic_oxidation_site; Para-hydroxyphenyl | m[0.393,0.0676]/[0.216,0.318] | −0.464/0.112; −0.0474/0.070 | 0.466 |
+| labile oxidation site | H_BEST14 | Allylic_oxidation_site | m[0.393,0.0676] | −0.492/0.0544 | 0.492 |
+| labile oxidation site | SPAN_ASSEMBLE | Allylic_oxidation_site; Para-hydroxyphenyl; Aryl_methyl_group | m[0.393,0.0676]/[0.216,0.318]/[0.258,0.284] | −0.580/0.0863; −0.0775/0.0775; −0.0207/0.053 | 0.586 |
+
+## Step 3 — Census
+
+| phenomenon | descriptors | hypothesis_id |
+|---|---|---|
+| protonated basic amine | indicator(nCation74) | H_NOPOLAR6, H_SHORT5, H_TPSASPLIT8, H_SIZE8, H_BASE7, H_HALO10, H_FLEX10, H_COUPLE10, H_AZOLE10, H_CPLX10, H_SOFT11 |
+| protonated basic amine | indicator(nCation74); indicator(N-dealkylation_substrate_type_2) + indicator(Beta-amino_alcohol) | H_SPANC_TRIM12, H_SPANC_PLUS19 |
+| protonated basic amine | indicator(nCation74); nCationPartial74; indicator(Piperidine_ring) + indicator(Piperazine_ring); N-dealkylation_substrate_type_2 | H_BEST14, SPAN_ASSEMBLE |
+| protonated basic amine | indicator(nCation74); nCationPartial74; max(nCation74 - 1, 0); indicator(Piperidine_ring) + indicator(Piperazine_ring); N-dealkylation_substrate_type_2 | H_ANCHOR5 |
+| anionic acid group | nAnion74 | H_NOPOLAR6, H_SPANC_TRIM12, H_SHORT5, H_TPSASPLIT8, H_SIZE8, H_BASE7, H_HALO10, H_FLEX10, H_SPANC_PLUS19, H_COUPLE10, H_AZOLE10, H_BEST14, H_CPLX10, H_SOFT11, SPAN_ASSEMBLE |
+| lipophilicity | MolLogP | H_NOPOLAR6, H_SHORT5, H_TPSASPLIT8, H_SIZE8, H_BASE7, H_HALO10, H_FLEX10, H_COUPLE10, H_AZOLE10, H_BEST14, H_CPLX10, H_SOFT11, SPAN_ASSEMBLE |
+| polar surface | TopoPSA | H_SHORT5, H_SIZE8, H_BASE7, H_HALO10, H_FLEX10, H_COUPLE10, H_AZOLE10, H_BEST14, H_CPLX10, H_SOFT11 |
+| polar surface | TopoPSA; SlogP_VSA1 / LabuteASA | H_SPANC_TRIM12, H_SPANC_PLUS19, SPAN_ASSEMBLE |
+| polar surface | TPSA_ring; TPSA_chain | H_TPSASPLIT8 |
+| molecular size vs cavity | MolWt | H_NOPOLAR6, H_TPSASPLIT8, H_BASE7, H_HALO10, H_FLEX10, H_COUPLE10, H_AZOLE10, H_CPLX10, H_SOFT11 |
+| molecular size vs cavity | LabuteASA; Kappa1 | H_SPANC_TRIM12, H_SPANC_PLUS19 |
+| molecular size vs cavity | LabuteASA / Kappa1; HeavyAtomCount | H_SIZE8 |
+| molecular size vs cavity | MolWt; max(MolWt - 400, 0) | H_BEST14 |
+| molecular size vs cavity | MolWt; max(MolWt - 400, 0); Kappa1 | SPAN_ASSEMBLE |
+| planar aromatic surface | nAromAtom / HeavyAtomCount | H_NOPOLAR6, H_TPSASPLIT8, H_SIZE8, H_BASE7, H_HALO10, H_FLEX10, H_COUPLE10, H_AZOLE10, H_BEST14, H_CPLX10, H_SOFT11 |
+| planar aromatic surface | nAromBond; SlogP_VSA6 / LabuteASA | H_SPANC_TRIM12, H_SPANC_PLUS19 |
+| planar aromatic surface | nAromAtom / HeavyAtomCount; SlogP_VSA6 / LabuteASA | SPAN_ASSEMBLE |
+| cation-to-aromatic separation | ErG_pos_Ar_mid / HeavyAtomCount | H_NOPOLAR6, H_SPANC_TRIM12, H_SHORT5, H_TPSASPLIT8, H_SIZE8, H_BASE7, H_HALO10, H_FLEX10, H_SPANC_PLUS19, H_COUPLE10, H_AZOLE10, H_CPLX10, H_SOFT11 |
+| cation-to-aromatic separation | ErG_pos_Ar_mid / HeavyAtomCount; ErG_Ac_Ar_mid / HeavyAtomCount | H_BEST14 |
+| cation-to-aromatic separation | ErG_pos_Ar_mid / HeavyAtomCount; ErG_pos_Ar_near; ErG_Ac_Ar_mid / HeavyAtomCount | SPAN_ASSEMBLE |
+| lipophilic base | (1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP | H_SPANC_TRIM12, H_SPANC_PLUS19 |
+| lipophilic base | indicator(nCation74) * MolLogP | H_BEST14, SPAN_ASSEMBLE |
+| lipophilic base | indicator(nCation74) * MolLogP; indicator(nCation74) * (nAromAtom / HeavyAtomCount); indicator(nCation74) * TopoPSA | H_COUPLE10 |
+| lipophilic base | indicator(nCation74) * MolLogP; indicator(nCation74) * (nAromAtom / HeavyAtomCount); indicator(nCation74) * TopoPSA; indicator(nCation74) * (1 - indicator(nAnion74)) | H_INT2B |
+| neutral donor / carbonyl burden | NHOHCount | H_SPANC_TRIM12, H_SPANC_PLUS19 |
+| neutral donor / carbonyl burden | Carbonyl_group / (1 + RingCount) | H_BEST14 |
+| neutral donor / carbonyl burden | Carbonyl_group; NHOHCount; indicator(Lactone) + indicator(Barbiturate_scaffold) + indicator(Benzodiazepine_scaffold) | SPAN_ASSEMBLE |
+| heteroaromatic N heme ligation | Imidazole_ring; Nitrogen_on_aromatic_ring; Pyridine_ring | H_AZOLE10 |
+| heteroaromatic N heme ligation | Imidazole_ring; Nitrogen_on_aromatic_ring | H_SPANC_PLUS19, SPAN_ASSEMBLE |
+| conformational flexibility / elongation | NumRotatableBonds; Kappa2; Diameter / Radius | H_FLEX10, SPAN_ASSEMBLE |
+| conformational flexibility / elongation | NumRotatableBonds; Kappa2 | H_SPANC_PLUS19 |
+| halogen substitution at oxidation positions | nX; nF; nCl | H_HALO10 |
+| halogen substitution at oxidation positions | nX | H_SPANC_PLUS19, SPAN_ASSEMBLE |
+| skeletal complexity / stereogenicity | ln1p(BertzCT) / HeavyAtomCount; FpDensityMorgan2; NumAtomStereoCenters | H_CPLX10 |
+| skeletal complexity / stereogenicity | ln1p(BertzCT) / HeavyAtomCount; NumAtomStereoCenters | SPAN_ASSEMBLE |
+| labile oxidation site | Allylic_oxidation_site; N-dealkylation_substrate_type_2; Para-hydroxyphenyl; Aryl_methyl_group | H_SOFT11 |
+| labile oxidation site | Allylic_oxidation_site; Para-hydroxyphenyl | H_SPANC_PLUS19 |
+| labile oxidation site | Allylic_oxidation_site | H_BEST14 |
+| labile oxidation site | Allylic_oxidation_site; Para-hydroxyphenyl; Aryl_methyl_group | SPAN_ASSEMBLE |
+
+## Step 4 — Alternatives
+
+| phenomenon | descriptors | `## Composing` subsection |
+|---|---|---|
+| protonated basic amine | nBase | raw |
+| protonated basic amine | nCation74 - nAnion74 | Relating two quantities |
+| protonated basic amine | indicator(nCation74); indicator(Piperidine_ring) + indicator(Piperazine_ring); N-dealkylation_substrate_type_2 | Presence |
+| protonated basic amine | indicator(nCation74); nCationPartial74 | raw |
+| anionic acid group | indicator(nAnion74) | Presence |
+| anionic acid group | nAnion74 + nAnionPartial74 | Presence |
+| anionic acid group | nAcid | raw |
+| lipophilicity | MolLogP_lipo | raw |
+| lipophilicity | max(MolLogP - 4, 0); MolLogP | Splitting a range at k |
+| polar surface | TopoPSA / LabuteASA | Relating two quantities |
+| polar surface | TopoPSA; max(TopoPSA - 60, 0) | Splitting a range at k |
+| polar surface | NumHAcceptors; NHOHCount | raw |
+| polar surface | MolLogP_polar | raw |
+| molecular size vs cavity | HeavyAtomCount | raw |
+| molecular size vs cavity | VMcGowan | raw |
+| molecular size vs cavity | Kappa1; max(Kappa1 - 20, 0) | Splitting a range at k |
+| planar aromatic surface | nAromBond / HeavyAtomCount | Relating two quantities |
+| planar aromatic surface | SlogP_VSA6 / LabuteASA | raw (ratio already composed) |
+| cation-to-aromatic separation | (ErG_pos_Ar_mid + ErG_pos_Ar_far) / (1 + ErG_pos_Ar_near) | Relating two quantities |
+| cation-to-aromatic separation | indicator(ErG_pos_Ar_mid) * indicator(ErG_Ac_Ar_mid) | Presence |
+| cation-to-aromatic separation | indicator(ErG_pos_Ar_mid) | Presence |
+| lipophilic base | indicator(nBase) * MolLogP_lipo | Presence |
+| lipophilic base | indicator(nCation74) * max(MolLogP - 2, 0) | Splitting a range at k |
+| neutral donor / carbonyl burden | Carbonyl_group; NumHDonors | raw |
+| neutral donor / carbonyl burden | indicator(Ester) + indicator(Lactone) | Presence |
+| neutral donor / carbonyl burden | Amide / (1 + RingCount) | Relating two quantities |
+| heteroaromatic N heme ligation | Imidazole_ring | raw |
+| heteroaromatic N heme ligation | indicator(Imidazole_ring) + indicator(Pyridine_ring) + indicator(Thiazole_ring) | Presence |
+| conformational flexibility / elongation | NumRotatableBonds / (1 + RingCount) | Relating two quantities |
+| conformational flexibility / elongation | Phi | raw |
+| halogen substitution at oxidation positions | indicator(Halogen_any) | Presence |
+| halogen substitution at oxidation positions | nX / HeavyAtomCount | Relating two quantities |
+| skeletal complexity / stereogenicity | FractionCSP3 | raw |
+| skeletal complexity / stereogenicity | sqrt(NumAtomStereoCenters) | Reshaping a range |
+| labile oxidation site | indicator(Allylic_oxidation_site) | Presence |
+| labile oxidation site | indicator(Para-hydroxyphenyl) | Presence |
+
+## Step 5 — Candidates
+
+| phenomenon | pattern | source | `## Composing` subsection | candidate descriptors |
+|---|---|---|---|---|
+| protonated basic amine | mean_by_Y_bin 0.247→0.649 on a two-valued key, Q3 0→1 | session_descriptors, indicator(nCation74) | raw | indicator(nCation74) |
+| protonated basic amine | count_by_Y_bin [28,34] (0.55 substrate share) | chemistry_prior, N-dealkylation_substrate_type_2 | raw | N-dealkylation_substrate_type_2 |
+| protonated basic amine | count_by_Y_bin [39,35] and [25,22] | chemistry_prior, Piperidine_ring / Piperazine_ring | Presence | indicator(Piperidine_ring) + indicator(Piperazine_ring) |
+| protonated basic amine | count_by_Y_bin [5,6] and [7,5] — strong-base amidine/guanidine | chemistry_prior, Amidine / Guanidine | Presence | indicator(Amidine) + indicator(Guanidine) |
+| protonated basic amine | mean_by_Y_bin 0.148→0.189, partial protonation | session_descriptors, nCationPartial74 | raw | nCationPartial74 |
+| anionic acid group | mean_by_Y_bin 0.161→0.0203, n_distinct 3 | session_descriptors, nAnion74 | Presence | indicator(nAnion74) |
+| anionic acid group | count_by_Y_bin [45,3] / [17,0] | chemistry_prior, Carboxylic_acid / Aromatic_carboxylic_acid | raw | nAnion74 |
+| lipophilicity | mean_by_Y_bin 2.79→3.09 with Q1/Q3 both shifted +0.3 | session_descriptors, MolLogP | raw | MolLogP, MolLogP_lipo |
+| polar surface | mean_by_Y_bin 79.7→50.2, facing quartiles 43.1/63.9 overlapping, midpoints 53.5 and 65.0 | session_descriptors, TopoPSA | Splitting a range at k | max(TopoPSA - 60, 0), min(TopoPSA, 60) |
+| polar surface | mean gap large but co-varies with MolWt (r 0.647) | coefficient_profile, H_BASE7 | Relating two quantities | TopoPSA / LabuteASA |
+| polar surface | mean_by_Y_bin 1.64→1.14 donors | session_descriptors, NHOHCount | raw | NHOHCount |
+| molecular size vs cavity | mean_by_Y_bin 349→314 with Q1 250/255 identical — separation only above Q3 | session_descriptors, MolWt | Splitting a range at k | max(MolWt - 400, 0) |
+| molecular size vs cavity | beta_std +0.138/se 0.160 beside TopoPSA, −0.676/se 0.088 without it | coefficient_profile, H_BASE7 vs H_NOPOLAR6 | raw | HeavyAtomCount, VMcGowan |
+| planar aromatic surface | mean_by_Y_bin 0.405→0.430, Q1 0.25→0.333 | session_descriptors, nAromAtom / HeavyAtomCount | raw | nAromAtom / HeavyAtomCount |
+| planar aromatic surface | contribution sd 0.228 from a cancelling pair | coefficient_profile, H_SPANC_TRIM12 | raw | SlogP_VSA6 / LabuteASA |
+| cation-to-aromatic separation | mean_by_Y_bin 0.0189→0.0493, Q3 0.037→0.0833, p90 0.0881 | session_descriptors, ErG_pos_Ar_mid / HeavyAtomCount | raw | ErG_pos_Ar_mid / HeavyAtomCount |
+| cation-to-aromatic separation | mean_by_Y_bin 0.415→1.02 (2.5×), max 6 | session_descriptors, (ErG_pos_Ar_mid + ErG_pos_Ar_far) / (1 + ErG_pos_Ar_near) | Relating two quantities | (ErG_pos_Ar_mid + ErG_pos_Ar_far) / (1 + ErG_pos_Ar_near) |
+| cation-to-aromatic separation | mean_by_Y_bin 0.302→0.608 on a two-valued key | session_descriptors, indicator(ErG_pos_Ar_mid) * indicator(ErG_Ac_Ar_mid) | Presence | indicator(ErG_pos_Ar_mid) * indicator(ErG_Ac_Ar_mid) |
+| lipophilic base | mean_by_Y_bin 0.797→2.17, Q3 0→3.82 | session_descriptors, indicator(nCation74) * MolLogP | Relating two quantities | (1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP |
+| neutral donor / carbonyl burden | mean_by_Y_bin 1.07→0.480, p90 2, max 12 | session_descriptors, Carbonyl_group | Relating two quantities | Carbonyl_group / (1 + RingCount) |
+| neutral donor / carbonyl burden | count_by_Y_bin [59,6] and [20,0] | chemistry_prior, Ester / Lactone | Presence | indicator(Ester) + indicator(Lactone) |
+| heteroaromatic N heme ligation | count_by_Y_bin [44,6] 0.12 share; beta_std −0.28 to −0.31 at se ~0.09–0.11 in three cards | chemistry_prior + coefficient_profile, Imidazole_ring | raw | Imidazole_ring |
+| conformational flexibility / elongation | mean_by_Y_bin 4.41→4.34 flat, contribution sd 0.149 | session_descriptors, NumRotatableBonds | Relating two quantities | NumRotatableBonds / (1 + RingCount) |
+| halogen substitution at oxidation positions | count_by_Y_bin [108,44] flat; three-column cancel to sd 0.243 | chemistry_prior, Halogen_any | Relating two quantities | nX / HeavyAtomCount |
+| skeletal complexity / stereogenicity | mean_by_Y_bin 1.82→1.09 with b0 Q3 1.0 — right tail | session_descriptors, NumAtomStereoCenters | Reshaping a range | sqrt(NumAtomStereoCenters) |
+| labile oxidation site | mean_by_Y_bin 0.393→0.0676, Q3 [0,0], p90 1, max 9 | session_descriptors, Allylic_oxidation_site | Presence | indicator(Allylic_oxidation_site) |
+| labile oxidation site | count_by_Y_bin [61,37] 0.38 share | chemistry_prior, Para-hydroxyphenyl | Presence | indicator(Para-hydroxyphenyl) |
+
+## Step 6 — Adjustments
+
+| move | descriptor | phenomenon | hypothesis_id | evidence |
+|---|---|---|---|---|
+| keep | indicator(nCation74) | protonated basic amine | H_NOPOLAR6 | contribution sd 0.629; beta_std 0.629 against se 0.0838 (7.5:1), sign_splits 5 |
+| keep | nAnion74 | anionic acid group | H_NOPOLAR6 | contribution sd 0.551; −0.551 against se 0.0604 (9:1) |
+| keep | MolLogP | lipophilicity | H_SHORT5 | contribution sd 0.209; −0.209 against se 0.0835 (2.5:1); sign flips to +0.262 in H_NOPOLAR6 where polar surface is absent |
+| keep | ErG_pos_Ar_mid / HeavyAtomCount | cation-to-aromatic separation | H_SPANC_TRIM12 | contribution sd 0.540; 0.540 against se 0.0875 (6:1), sign_splits 5 in every card holding it |
+| keep | TopoPSA | polar surface | H_SHORT5 | contribution sd 0.724; −0.724 against se 0.0921 (8:1) |
+| keep | MolWt | molecular size vs cavity | H_NOPOLAR6 | contribution sd 0.676; −0.676 against se 0.0876 (7.7:1) when TopoPSA is absent |
+| remove | LabuteASA | molecular size vs cavity | H_SPANC_TRIM12 | pair contribution sd 0.093 at r 0.977 with Kappa1; −0.345 against se 0.230 (1.5:1) |
+| remove | Kappa1 | molecular size vs cavity | H_SPANC_TRIM12 | same pair, +0.279 against se 0.169 (1.6:1), sign opposite its partner |
+| remove | nAromBond | planar aromatic surface | H_SPANC_TRIM12 | pair contribution sd 0.228; +0.171 against se 0.0709, sign opposite SlogP_VSA6 / LabuteASA at r 0.546 |
+| keep | SlogP_VSA6 / LabuteASA | planar aromatic surface | H_SPANC_TRIM12 | −0.271 against se 0.0497 (5.5:1), the determined half of that pair |
+| keep | SlogP_VSA1 / LabuteASA | polar surface | H_SPANC_TRIM12 | +0.233 against se 0.063 (3.7:1) beside TopoPSA, pair contribution sd 0.883 |
+| keep | NHOHCount | neutral donor / carbonyl burden | H_SPANC_TRIM12 | contribution sd 0.185; −0.185 against se 0.110 (1.7:1), sign_splits 5 |
+| keep | (1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP | lipophilic base | H_SPANC_TRIM12 | contribution sd 0.502; −0.502 against se 0.0922 (5.4:1) |
+| remove | indicator(N-dealkylation_substrate_type_2) + indicator(Beta-amino_alcohol) | protonated basic amine | H_SPANC_TRIM12 | +0.450 against se 0.158 (2.8:1) but the Beta-amino_alcohol half is 12 molecules of one β-blocker family; replaced by N-dealkylation_substrate_type_2 ([28,34]) |
+| keep | nAromAtom / HeavyAtomCount | planar aromatic surface | H_NOPOLAR6 | contribution sd 0.137; −0.137 against se 0.0479 (2.9:1), sign_splits 5 |
+
+## Step 7 — Transfer
+
+| phenomenon | descriptors | transfer |
+|---|---|---|
+| protonated basic amine | indicator(nCation74) | Any novel scaffold carrying an aliphatic amine, amidine, guanidine or quaternary N reads 1; a group-level rule, not a scaffold count (`session_descriptors` n_distinct 2, prevalence 0.247/0.649 in both classes) — transfers |
+| protonated basic amine | indicator(nCation74); indicator(N-dealkylation_substrate_type_2) + indicator(Beta-amino_alcohol) | Beta-amino_alcohol is 12 `chemistry_prior` molecules with 10 substrates — one scaffold family; a scaffold split need not reproduce it (train_val feature) |
+| protonated basic amine | indicator(nCation74); nCationPartial74; indicator(Piperidine_ring) + indicator(Piperazine_ring); N-dealkylation_substrate_type_2 | Piperidine/piperazine and N-methyl-on-saturated-ring are ubiquitous amine-bearing ring classes ([39,35], [25,22], [28,34] in `chemistry_prior`) — transfers, though ring-class flags are more scaffold-bound than the ionisation key |
+| protonated basic amine | indicator(nCation74); nCationPartial74; max(nCation74 - 1, 0); indicator(Piperidine_ring) + indicator(Piperazine_ring); N-dealkylation_substrate_type_2 | max(nCation74 - 1, 0) separates 12 molecules, mean_by_Y_bin 0.0234/0.0203 — no class information, carries split noise |
+| protonated basic amine | nBase | mean_by_Y_bin 0.435→0.966; folds every N=C-N match (amidine 2, guanidine 3) so a novel amidine scores 2 on a key whose train_val mass is at 0/1 — weaker transfer than the indicator |
+| anionic acid group | nAnion74 | Carboxyl/sulfonate/tetrazole ionisation at pH 7.4 is structure-independent; `chemistry_prior` Carboxylic_acid [45,3] and Aromatic_carboxylic_acid [17,0] make this a chemistry rule, not a scaffold — transfers |
+| anionic acid group | indicator(nAnion74) | Same chemistry with the second acid's information dropped (n_distinct 3, p90 1) — transfers, marginally less resolved |
+| lipophilicity | MolLogP | Atom-contribution sum defined for any molecule; class means 2.79/3.09 nearly coincident, so its coefficient depends on what it is fitted beside (sign flips between H_NOPOLAR6 and H_SHORT5) — transfers weakly, unstable in direction |
+| polar surface | TopoPSA | N/O/S/P surface, defined for any novel molecule, largest single |beta|/se in the batch — transfers |
+| polar surface | TopoPSA / LabuteASA | Polar fraction of total surface, size-free and bounded, so a novel large molecule is not pushed off the train_val range — transfers better than the absolute area |
+| polar surface | TopoPSA; max(TopoPSA - 60, 0) | k = 60 sits between facing quartiles 43.1 and 63.9 and below p90 126, so both segments are populated on novel chemistry — transfers |
+| polar surface | TPSA_ring; TPSA_chain | Murcko split depends on what the framework algorithm calls a ring system; the pair's contribution sd 1.425 with no mean gain indicates train_val-specific loading |
+| molecular size vs cavity | MolWt | Defined everywhere, but mean 349/314 with identical Q1 means the signal is a right tail (max 1210) — an unbounded column whose one coefficient is set by a few large train_val molecules |
+| molecular size vs cavity | HeavyAtomCount / VMcGowan | Same size direction on bounded, integer/volume scales, both monotone in atoms — transfers as well as MolWt with less tail leverage |
+| molecular size vs cavity | max(MolWt - 400, 0) | Zero for ~three-quarters of train_val (p90 490, b1 Q3 0), so on a novel scaffold set the segment may be near-constant — train_val feature |
+| molecular size vs cavity | LabuteASA; Kappa1 | r 0.977, contribution sd 0.093: the fitted pair is a difference of two large near-identical columns — coefficients will not reproduce out of sample |
+| molecular size vs cavity | LabuteASA / Kappa1 | Surface per acyclic-equivalent atom, min 5.41 max 11.0 — a bounded compactness reading that any novel molecule falls inside |
+| planar aromatic surface | nAromAtom / HeavyAtomCount | Aromatic fraction, bounded [0,1], present in every drug-like scaffold — transfers |
+| planar aromatic surface | nAromBond; SlogP_VSA6 / LabuteASA | The raw count is unbounded (max 32) and cancels against the fraction at r 0.546; the fraction alone transfers |
+| cation-to-aromatic separation | ErG_pos_Ar_mid / HeavyAtomCount | Counts cation-centre-to-ring-centre pairs at 5-7 bonds, per atom — a pharmacophore distance, scaffold-agnostic, exactly the 2D6 salt-bridge-to-clamp geometry; transfers |
+| cation-to-aromatic separation | (ErG_pos_Ar_mid + ErG_pos_Ar_far) / (1 + ErG_pos_Ar_near) | Band balance, bounded by construction, size-free; mean_by_Y_bin 0.415→1.02 is the largest relative class gap in `session_descriptors` — transfers |
+| cation-to-aromatic separation | indicator(ErG_pos_Ar_mid) * indicator(ErG_Ac_Ar_mid) | Presence of both a cation-aryl and an acceptor-aryl pair at 5-7 bonds, 0.302→0.608 — transfers, coarser |
+| cation-to-aromatic separation | ErG_pos_Ar_mid / HeavyAtomCount; ErG_Ac_Ar_mid / HeavyAtomCount | ErG_Ac_Ar_mid has max 39 against p90 7; even divided by atoms, its coefficient (−0.109/se 0.130) rests on a train_val tail |
+| lipophilic base | (1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP | Non-zwitterionic base scaled by lipophilicity — a property product, defined on any novel amine; transfers |
+| lipophilic base | indicator(nCation74) * MolLogP; indicator(nCation74) * (nAromAtom / HeavyAtomCount); indicator(nCation74) * TopoPSA | r 0.92/0.852/0.707 with the bare anchor; the anchor's coefficient inflates to 1.65 — the split of variance between anchor and gated columns is a train_val artefact |
+| neutral donor / carbonyl burden | NHOHCount | Lipinski donor count, defined everywhere, mean 1.64→1.14 — transfers |
+| neutral donor / carbonyl burden | Carbonyl_group / (1 + RingCount) | Carbonyl density; `chemistry_prior` Carbonyl_group [231,54] spans amides, ketones, esters across many scaffolds — transfers |
+| neutral donor / carbonyl burden | indicator(Ester) + indicator(Lactone) | Ester [59,6] and Lactone [20,0]; the lactone half holds zero substrates in train_val, a 20-molecule zero cell — partly train_val feature |
+| neutral donor / carbonyl burden | Carbonyl_group; NHOHCount; indicator(Lactone) + indicator(Barbiturate_scaffold) + indicator(Benzodiazepine_scaffold) | beta_std −1.83/se 0.223 on 32 molecules with zero substrates: a memorised empty cell, will not reproduce on novel scaffolds |
+| heteroaromatic N heme ligation | Imidazole_ring | Azole N coordinating ferric heme is the canonical inhibitor motif; [44,6] across many scaffolds and sign_splits 5 in three cards — transfers |
+| heteroaromatic N heme ligation | Imidazole_ring; Nitrogen_on_aromatic_ring; Pyridine_ring | Pyridine_ring mean 0.138/0.122 and beta 0.0188 sign_splits 3; Nitrogen_on_aromatic_ring changes sign between cards — the two extra columns carry no reproducible direction |
+| conformational flexibility / elongation | NumRotatableBonds; Kappa2; Diameter / Radius | All three means flat across bins (4.41/4.34, 7.17/6.71, 1.89/1.88); Kappa2 is r 0.912 with MolWt — the fitted set is a size restatement |
+| halogen substitution at oxidation positions | nX; nF; nCl | Halogen_any [108,44] is at the base rate; the three columns cancel to sd 0.243 — the fitted split among halogens is train_val-specific |
+| skeletal complexity / stereogenicity | ln1p(BertzCT) / HeavyAtomCount; FpDensityMorgan2; NumAtomStereoCenters | ln1p(BertzCT)/HeavyAtomCount means are identical across bins (0.309/0.308) and r −0.826 with MolWt; the fitted −0.509 is size read backwards |
+| labile oxidation site | Allylic_oxidation_site | sp3 C-H next to C=C: terpenoid/steroid chemistry, [62,8]; a real 3A4-vs-2D6 chemotype distinction but concentrated in one structural class that a scaffold split may place wholly in test or wholly in train |
+| labile oxidation site | indicator(Allylic_oxidation_site) | Same chemotype without the count tail (max 9) — transfers better than the count |
+| labile oxidation site | Allylic_oxidation_site; N-dealkylation_substrate_type_2; Para-hydroxyphenyl; Aryl_methyl_group | Para-hydroxyphenyl and Aryl_methyl_group are at base rate ([61,37], [77,30]) and fitted 0.00191 and 0.0439 — no direction to transfer |
+
+## Step 8 — Carry
+
+Best-mean hypothesis H_NOPOLAR6 (0.622) carried forward unchanged: `indicator(nCation74)`, `nAnion74`, `MolLogP`, `MolWt`, `nAromAtom / HeavyAtomCount`, `ErG_pos_Ar_mid / HeavyAtomCount`.
+
+## Step 9 — Plan
+
+| investigation | rooted in | research question | hypotheses |
+|---|---|---|---|
+| Polar-surface encoding | H_NOPOLAR6 | Does polar surface enter as a size-free fraction or as absolute area with a threshold? H_NOPOLAR6 (absent) vs P_DENS6 (TopoPSA / LabuteASA, size ablated) vs P_SPLIT7 (area plus segment above 60) vs H_SHORT5-class arms carrying bare TopoPSA | P_DENS6, P_SPLIT7 |
+| Size encoding | H_NOPOLAR6 | Which size column carries the cavity limit when polar surface is absent: MolWt (carry, −0.676/se 0.088), heavy-atom count, or McGowan volume? | SZ_HAC6, SZ_VOL6 |
+| Cation-aromatic geometry re-encoding | H_SHORT5 | Is the 5-7-bond cation-aryl signal best read per atom, as a band balance, or as joint presence with an acceptor-aryl pair? GEO_RATIO5 vs GEO_AND5 vs H_SHORT5 | GEO_RATIO5, GEO_AND5 |
+| Alicyclic-amine motif | H_NOPOLAR6 | Beyond the ionisation flag, do the amine-bearing ring classes add? AMINE_RING8 (ring classes + N-methyl-on-ring) vs AMINE_PART7 (partial protonation only) vs carry | AMINE_RING8, AMINE_PART7 |
+| Acyl clearance | H_NOPOLAR6 | Does carbonyl/ester burden — competing hydrolytic and 3A4 clearance — add over polarity and size? ACYL8 vs carry | ACYL8 |
+| Heme ligation minimal | H_SHORT5 | Imidazole alone, stripped of the two undetermined azole columns that sank H_AZOLE10: AZOLE6 vs H_SHORT5 | AZOLE6 |
+| Acid encoding | H_SHORT5 | Count or presence for the anion? ACIDIND5 vs H_SHORT5 | ACIDIND5 |
+| Capacity floor | H_SHORT5 | Is lipophilicity load-bearing at the floor? CORE4 (anchor, acid, polar surface, geometry) vs H_SHORT5 and against the 5-12 plateau | CORE4 |
+| Span shortening | H_SPANC_TRIM12 | Does the 12-column card's mean survive deletion of the near-cancelling size pair and the cancelling aromatic count? TRIM9 vs H_SPANC_TRIM12 | TRIM9 |
+| Labile-site isolation | H_NOPOLAR6 | Allylic oxidation as a single presence column, the four-column version having sunk H_SOFT11: ALLYL7 vs carry | ALLYL7 |
+| Anchor necessity | H_SHORT5 | The cationic anchor sits in every card holding a model_card, so its contribution has never been measured by absence: NOANCHOR4 vs H_SHORT5 | NOANCHOR4 |
+
+## Step 10 — Critique
+
+| step | critique | revision |
+|---|---|---|
+| Ranking | 0.622, 0.620, 0.619, 0.619 are separated by far less than sd/√5 ≈ 0.04; the paired split vectors disagree in shape (H_SPANC_TRIM12 splits[1] 0.434 against H_NOPOLAR6 0.670, splits[3] 0.561 against 0.458), so "best" names two different model families, not one winner. Rooting the whole batch in H_NOPOLAR6 would discard the TopoPSA-bearing family that wins splits 0 and 3. | no change (both families rooted: P_SPLIT7, GEO_RATIO5, GEO_AND5, AZOLE6, ACIDIND5, CORE4, TRIM9 carry TopoPSA; P_DENS6, SZ_HAC6, SZ_VOL6, AMINE_RING8, AMINE_PART7, ACYL8, ALLYL7 do not) |
+| Intake | MolLogP's sign is not a property of the chemistry: +0.262 in H_NOPOLAR6, −0.209 in H_SHORT5, −0.613 in H_TPSASPLIT8, +0.281 in H_BEST14. Any arm carrying MolLogP plus one bulk column is fitting a difference of two collinear columns; ADME transfer on a scaffold split will not preserve that difference. | P_DENS6: remove MolWt; SZ_HAC6: no change (MolLogP retained against a bounded atom count, not an unbounded mass) |
+| Census | Eleven of seventeen cards carry `indicator(nCation74)`, `nAnion74`, `ErG_pos_Ar_mid / HeavyAtomCount` in identical form — the census shows the batch has mostly permuted the periphery. Without an arm lacking the anchor, that phenomenon's contribution is unmeasurable, and `nAnion74` likewise sits in all fifteen multi-phenomenon cards. | NOANCHOR4 added (anchor absent); ACIDIND5: re-encode nAnion74 as indicator(nAnion74) so the acid phenomenon is at least varied in encoding |
+| Alternatives | Several rows re-encode phenomena the Evidence already shows to be dead (flexibility as Phi, halogen as nX / HeavyAtomCount, complexity as FractionCSP3); spending this batch's capacity on them would repeat H_FLEX10/H_HALO10/H_CPLX10, all at or below H_BASE7. | no change (no hypothesis in the Plan carries flexibility, halogen or complexity) |
+| Candidates | k = 60 on TopoPSA sits between the facing quartiles but `max(TopoPSA - 60, 0)` is fitted beside bare TopoPSA, so the pair spans "slope below 60" and "slope above 60" — valid, both segments populated (p10 23.5, p90 126). `max(MolWt - 400, 0)` re-composed: zero for b1 at Q3, so it is dropped from every arm. `TopoPSA / LabuteASA` re-composed: LabuteASA min 17.4, no zero denominator, bounded ratio holds across both operands' ranges. `indicator(Amidine) + indicator(Guanidine)` re-composed: 23 train_val molecules total — too thin for a scaffold split, dropped. | P_SPLIT7: no change; MAX_A: remove max(MolWt - 400, 0) (never added); no arm carries indicator(Amidine) + indicator(Guanidine) |
+| Adjustments | Removing `LabuteASA`/`Kappa1` and `nAromBond` from H_SPANC_TRIM12 removes 3 of 12 columns whose joint contribution sd is 0.25 — but H_SPANC_TRIM12 is the only card at 12 columns, so the length effect and the column effect are confounded in TRIM9 alone. | TRIM9: no change; the confound is read against H_SPANC_TRIM12's own splits[] |
+| Transfer | `Beta-amino_alcohol` (12 molecules, one β-blocker family) and the cyclic-ureide flag (32 molecules, zero substrates) are memorised cells; `Allylic_oxidation_site` as a count (max 9) loads on terpenoids. On a scaffold split these are the first columns to break. | TRIM9 and MAX_B: re-encode indicator(N-dealkylation_substrate_type_2) + indicator(Beta-amino_alcohol) as N-dealkylation_substrate_type_2; ALLYL7 and MAX_A: re-encode Allylic_oxidation_site as indicator(Allylic_oxidation_site) |
+| Carry | Carrying H_NOPOLAR6 verbatim carries an arm in which `MolWt` has taken the polarity direction; if the next batch reads its +/− signs as chemistry it will mis-attribute size. | no change (hypothesis_note records the sign transfer explicitly) |
+| Plan | Eleven investigations at 5-9 columns each all sit inside the plateau, so most will return 0.60-0.62 and the batch risks learning nothing about length. The plateau's upper edge (12-15) and lower edge (4) need occupied rungs. | CORE4 and NOANCHOR4 occupy length 4; TRIM9 occupies 9; MAX_B occupies 11 |
+| Maxima | MAX_A, MAX_B, MAX_C must differ in family, not only in column count, or the three are one experiment. | MAX_A absolute-area family; MAX_B TRIM12-derived surface-fraction family; MAX_C size-free density family at length 6 |
+
+## Step 11 — Maxima
+
+- **MAX_A** (9): `indicator(nCation74)`, `nAnion74`, `TopoPSA`, `MolLogP`, `MolWt`, `nAromAtom / HeavyAtomCount`, `ErG_pos_Ar_mid / HeavyAtomCount`, `indicator(Piperidine_ring) + indicator(Piperazine_ring)`, `indicator(Allylic_oxidation_site)`.
+- **MAX_B** (11): `indicator(nCation74)`, `N-dealkylation_substrate_type_2`, `nAnion74`, `ErG_pos_Ar_mid / HeavyAtomCount`, `SlogP_VSA6 / LabuteASA`, `TopoPSA`, `SlogP_VSA1 / LabuteASA`, `MolWt`, `NHOHCount`, `(1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP`, `Imidazole_ring`.
+- **MAX_C** (6): `indicator(nCation74)`, `nCationPartial74`, `nAnion74`, `TopoPSA / LabuteASA`, `MolLogP`, `ErG_pos_Ar_mid / HeavyAtomCount`.
+
+## Step 12 — Authoring
+
+Authored below: P_DENS6, P_SPLIT7, SZ_HAC6, SZ_VOL6, GEO_RATIO5, GEO_AND5, AMINE_RING8, AMINE_PART7, ACYL8, AZOLE6, ACIDIND5, CORE4, TRIM9, ALLYL7, plus NOANCHOR4 added by the **Census** critique row.
+
+## Step 13 — Output
+
+### It3.ndjson
+
+```ndjson
+{"hypothesis_id": "H_NOPOLAR6", "hypothesis_note": "Carry of the best-mean hypothesis (0.622, sd 0.096) with descriptors[] unchanged. Protonated basic amine at pH 7.4: indicator(nCation74), beta_std 0.629/se 0.0838, the largest anchor coefficient below length 12. Anionic acid group: nAnion74, -0.551/se 0.0604. Lipophilicity: MolLogP. Molecular size against the small cavity: MolWt. Planar aromatic surface: nAromAtom / HeavyAtomCount. Cation-to-aromatic separation at the 5-7-bond band: ErG_pos_Ar_mid / HeavyAtomCount, 0.448/se 0.0795. Warning for the next iteration, per the Carry critique: with polar surface absent, MolWt fits -0.676 and MolLogP +0.262, both signs opposite to the cards holding TopoPSA (MolWt +0.138, MolLogP -0.283 in H_BASE7, r(MolWt, TopoPSA) 0.647) - here MolWt carries the polarity direction, not bulk, so its sign must not be read as a cavity-size account.", "descriptors": ["indicator(nCation74)", "nAnion74", "MolLogP", "MolWt", "nAromAtom / HeavyAtomCount", "ErG_pos_Ar_mid / HeavyAtomCount"]}
+{"hypothesis_id": "P_DENS6", "hypothesis_note": "Polar-surface encoding investigation, size-free-density arm. Research question: does polar surface act as a fraction of total surface rather than as absolute area, the absolute area being r 0.647 with MolWt and forcing MolWt to +0.138/se 0.160 in H_BASE7? Polar surface: TopoPSA / LabuteASA (LabuteASA min 17.4, no zero denominator; bounded ratio, so a novel large molecule stays inside the train_val range). Protonated basic amine: indicator(nCation74). Anionic acid group: nAnion74. Lipophilicity: MolLogP. Planar aromatic surface: nAromAtom / HeavyAtomCount. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_NOPOLAR6: re-encode polar surface as a surface fraction (restoring the phenomenon H_NOPOLAR6 ablated), ablate molecular size, length 6. Critique revision applied (Intake row): MolWt removed so the density column is not fitted as a difference against a collinear bulk column.", "descriptors": ["indicator(nCation74)", "nAnion74", "TopoPSA / LabuteASA", "MolLogP", "nAromAtom / HeavyAtomCount", "ErG_pos_Ar_mid / HeavyAtomCount"]}
+{"hypothesis_id": "P_SPLIT7", "hypothesis_note": "Polar-surface encoding investigation, threshold arm. Research question: does polar surface act with a break rather than one slope? session_descriptors gives TopoPSA mean_by_Y_bin [79.7, 50.2], facing quartiles b1 Q3 63.9 against b0 Q1 43.1 (overlapping middle halves), midpoint of facing quartiles 53.5 and midpoint of means 65.0, so k = 60 sits between them with p10 23.5 and p90 126 leaving both segments populated. Polar surface: TopoPSA with max(TopoPSA - 60, 0), giving one slope below 60 and a second above. Protonated basic amine: indicator(nCation74). Anionic acid group: nAnion74. Lipophilicity: MolLogP. Molecular size: MolWt. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_NOPOLAR6: re-encode polar surface as a two-segment split, ablate planar aromatic surface, lengthen 6 to 7.", "descriptors": ["indicator(nCation74)", "nAnion74", "TopoPSA", "max(TopoPSA - 60, 0)", "MolLogP", "MolWt", "ErG_pos_Ar_mid / HeavyAtomCount"]}
+{"hypothesis_id": "SZ_HAC6", "hypothesis_note": "Size-encoding investigation, heavy-atom arm. Research question: with polar surface absent, which column carries the cavity limit - MolWt (H_NOPOLAR6, -0.676/se 0.0876, but min 46 max 1210 with class means 349/314 separated only in the right tail) or a bounded atom count? Molecular size against the small 2D6 cavity: HeavyAtomCount (mean_by_Y_bin [24.5, 22.2], max 86). Protonated basic amine: indicator(nCation74). Anionic acid group: nAnion74. Lipophilicity: MolLogP. Planar aromatic surface: nAromAtom / HeavyAtomCount. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_NOPOLAR6: re-encode MolWt as HeavyAtomCount, length 6. Paired against SZ_VOL6 within the same investigation.", "descriptors": ["indicator(nCation74)", "nAnion74", "MolLogP", "HeavyAtomCount", "nAromAtom / HeavyAtomCount", "ErG_pos_Ar_mid / HeavyAtomCount"]}
+{"hypothesis_id": "SZ_VOL6", "hypothesis_note": "Size-encoding investigation, volume arm. Research question as SZ_HAC6: the cavity limit read as McGowan characteristic volume, a per-atom-increment volume sum (mean_by_Y_bin [259, 242], p10 138, p90 368) rather than as mass, which is inflated by heavy halogens and counter-ions. Molecular size against the small cavity: VMcGowan. Protonated basic amine: indicator(nCation74). Anionic acid group: nAnion74. Lipophilicity: MolLogP. Planar aromatic surface: nAromAtom / HeavyAtomCount. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_NOPOLAR6: re-encode MolWt as VMcGowan, length 6. SZ_HAC6 minus SZ_VOL6 per split separates atom count from occupied volume.", "descriptors": ["indicator(nCation74)", "nAnion74", "MolLogP", "VMcGowan", "nAromAtom / HeavyAtomCount", "ErG_pos_Ar_mid / HeavyAtomCount"]}
+{"hypothesis_id": "GEO_RATIO5", "hypothesis_note": "Cation-aromatic geometry investigation, band-balance arm. Research question: is the distance between the protonated nitrogen and the aromatic region best read per heavy atom (ErG_pos_Ar_mid / HeavyAtomCount, 0.41-0.54 with se 0.073-0.099 in thirteen cards) or as the balance between the mid-to-far bands and the near band? session_descriptors gives (ErG_pos_Ar_mid + ErG_pos_Ar_far) / (1 + ErG_pos_Ar_near) mean_by_Y_bin [0.415, 1.02], a 2.5x class ratio and the largest relative gap in the record, against 0.0189/0.0493 for the per-atom form; the bounded ratio is size-free and needs no denominator floor (denominator >= 1 by construction). Cation-to-aromatic separation: (ErG_pos_Ar_mid + ErG_pos_Ar_far) / (1 + ErG_pos_Ar_near). Protonated basic amine: indicator(nCation74). Anionic acid group: nAnion74. Polar surface: TopoPSA. Lipophilicity: MolLogP. Axes moves from H_SHORT5: re-encode the geometry column as a band balance, length 5.", "descriptors": ["indicator(nCation74)", "nAnion74", "TopoPSA", "MolLogP", "(ErG_pos_Ar_mid + ErG_pos_Ar_far) / (1 + ErG_pos_Ar_near)"]}
+{"hypothesis_id": "GEO_AND5", "hypothesis_note": "Cation-aromatic geometry investigation, joint-presence arm. Research question as GEO_RATIO5, at the coarsest encoding: a cationic centre and an acceptor each 5-7 bonds from an aromatic ring centre, present together - indicator(ErG_pos_Ar_mid) * indicator(ErG_Ac_Ar_mid), mean_by_Y_bin [0.302, 0.608], prevalence doubling between classes on a two-valued key. Cation-to-aromatic separation: indicator(ErG_pos_Ar_mid) * indicator(ErG_Ac_Ar_mid). Protonated basic amine: indicator(nCation74). Anionic acid group: nAnion74. Polar surface: TopoPSA. Lipophilicity: MolLogP. Axes moves from H_SHORT5: re-encode the geometry column as joint presence of the two pharmacophore relations, length 5. Against GEO_RATIO5 and H_SHORT5 this reads whether the geometry needs distance magnitude at all.", "descriptors": ["indicator(nCation74)", "nAnion74", "TopoPSA", "MolLogP", "indicator(ErG_pos_Ar_mid) * indicator(ErG_Ac_Ar_mid)"]}
+{"hypothesis_id": "AMINE_RING8", "hypothesis_note": "Alicyclic-amine investigation, ring-class arm. Research question: beyond the pH 7.4 ionisation flag, do the saturated amine-bearing ring classes add? chemistry_prior gives Piperidine_ring [39,35] and Piperazine_ring [25,22] (substrate share 0.47 against a base 0.278) and N-dealkylation_substrate_type_2, N-methyl on a saturated ring, [28,34] at 0.55 - the classic 2D6 basic-amine chemotype. Protonated basic amine at pH 7.4 carried by indicator(nCation74), indicator(Piperidine_ring) + indicator(Piperazine_ring) (mean_by_Y_bin [0.167, 0.385], Q3 [0,1]) and N-dealkylation_substrate_type_2 ([0.0755, 0.230]). Anionic acid group: nAnion74. Lipophilicity: MolLogP. Molecular size: MolWt. Planar aromatic surface: nAromAtom / HeavyAtomCount. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_NOPOLAR6: lengthen the anchor phenomenon from one descriptor to three, lengthen 6 to 8. Beta-amino_alcohol excluded per the Transfer reading (12 molecules, one beta-blocker family).", "descriptors": ["indicator(nCation74)", "indicator(Piperidine_ring) + indicator(Piperazine_ring)", "N-dealkylation_substrate_type_2", "nAnion74", "MolLogP", "MolWt", "nAromAtom / HeavyAtomCount", "ErG_pos_Ar_mid / HeavyAtomCount"]}
+{"hypothesis_id": "AMINE_PART7", "hypothesis_note": "Alicyclic-amine investigation, partial-protonation arm. Research question: is the amine signal exhausted by the fully protonated flag, or does the 10-90%-protonated class (morpholine, imidazole, 2-aminopyridine, amine beside a carbonyl) add independently? nCationPartial74 mean_by_Y_bin [0.148, 0.189], fitted 0.275/se 0.0526 in H_BEST14, 0.285/se 0.0769 in SPAN_ASSEMBLE, 0.361/se 0.0385 in H_ANCHOR5, sign_splits 5 in all three, and r -0.231 with indicator(nCation74) so the two columns are near-orthogonal. Protonated basic amine: indicator(nCation74) with nCationPartial74. Anionic acid group: nAnion74. Lipophilicity: MolLogP. Molecular size: MolWt. Planar aromatic surface: nAromAtom / HeavyAtomCount. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_NOPOLAR6: lengthen the anchor phenomenon from one descriptor to two, lengthen 6 to 7. AMINE_RING8 minus AMINE_PART7 per split separates ring-class membership from degree of protonation.", "descriptors": ["indicator(nCation74)", "nCationPartial74", "nAnion74", "MolLogP", "MolWt", "nAromAtom / HeavyAtomCount", "ErG_pos_Ar_mid / HeavyAtomCount"]}
+{"hypothesis_id": "ACYL8", "hypothesis_note": "Acyl-clearance investigation, add arm. Research question: does carbonyl and ester functionality - substrate chemistry for hydrolases and for CYP3A4 rather than 2D6 - subtract independently of polarity and size? chemistry_prior: Carbonyl_group [231,54] substrate share 0.19, Carbonyl_excluding_carboxyl [204,52] 0.20, Amide [122,31] 0.20, Ester [59,6] 0.09, Lactone [20,0]. session_descriptors: Carbonyl_group / (1 + RingCount) mean_by_Y_bin [0.298, 0.130], Q3 [0.5, 0.25], fitted -0.241/se 0.103 in H_BEST14. Carbonyl and acyl burden carried by Carbonyl_group / (1 + RingCount) (density, so the column is not a ring count) and indicator(Ester) + indicator(Lactone). Protonated basic amine: indicator(nCation74). Anionic acid group: nAnion74. Lipophilicity: MolLogP. Molecular size: MolWt. Planar aromatic surface: nAromAtom / HeavyAtomCount. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_NOPOLAR6: add the carbonyl/acyl phenomenon at two descriptors, lengthen 6 to 8.", "descriptors": ["indicator(nCation74)", "nAnion74", "MolLogP", "MolWt", "nAromAtom / HeavyAtomCount", "ErG_pos_Ar_mid / HeavyAtomCount", "Carbonyl_group / (1 + RingCount)", "indicator(Ester) + indicator(Lactone)"]}
+{"hypothesis_id": "AZOLE6", "hypothesis_note": "Heme-ligation investigation, minimal arm. Research question: H_AZOLE10 (0.606) added three azole columns of which only Imidazole_ring was determined (-0.290/se 0.106; -0.277/se 0.102 in H_SPANC_PLUS19; -0.306/se 0.087 in SPAN_ASSEMBLE, sign_splits 5 in all three), while Nitrogen_on_aromatic_ring changed sign between cards and Pyridine_ring fitted 0.0188/se 0.108 at sign_splits 3 on flat mean_by_Y_bin [0.138, 0.122]. Does the azole column help once those two are gone? Heteroaromatic nitrogen ligating ferric heme, inhibitor rather than substrate chemistry: Imidazole_ring (chemistry_prior [44,6], substrate share 0.12; excluded from nCation74 by construction so it cannot restate the anchor). Protonated basic amine: indicator(nCation74). Anionic acid group: nAnion74. Polar surface: TopoPSA. Lipophilicity: MolLogP. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_SHORT5: add the heme-ligation phenomenon at one descriptor, lengthen 5 to 6.", "descriptors": ["indicator(nCation74)", "nAnion74", "TopoPSA", "MolLogP", "ErG_pos_Ar_mid / HeavyAtomCount", "Imidazole_ring"]}
+{"hypothesis_id": "ACIDIND5", "hypothesis_note": "Acid-encoding investigation. Research question: does the anion phenomenon need the count of ionised acids or only their presence? nAnion74 has n_distinct 3, p90 1 and max 2, mean_by_Y_bin [0.161, 0.0203] with Q3 [0,0] in both classes, so the count adds a second acid for a handful of molecules only; it fits -0.479 to -0.721 at se 0.060-0.091 across fifteen cards. Anionic acid group at pH 7.4: indicator(nAnion74) (carboxylic, sulfonic, phosphonic, tetrazole, acyl sulfonamide; chemistry_prior Carboxylic_acid [45,3], Aromatic_carboxylic_acid [17,0], Tetrazole_ring [8,0]). Protonated basic amine: indicator(nCation74). Polar surface: TopoPSA. Lipophilicity: MolLogP. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_SHORT5: re-encode nAnion74 as indicator(nAnion74), length 5. Critique revision applied (Census row): the acid phenomenon is varied in encoding somewhere in this batch rather than held fixed in every arm.", "descriptors": ["indicator(nCation74)", "indicator(nAnion74)", "TopoPSA", "MolLogP", "ErG_pos_Ar_mid / HeavyAtomCount"]}
+{"hypothesis_id": "CORE4", "hypothesis_note": "Capacity investigation, floor rung. Research question: the length:AUPRC relation is a plateau over 5-12 columns (0.606-0.622) collapsing to 0.488-0.542 at one densely encoded phenomenon; does lipophilicity carry anything at the floor, MolLogP fitting -0.209/se 0.0835 in H_SHORT5 and reversing sign in four other cards? Four phenomena, one descriptor each, nothing else. Protonated basic amine at pH 7.4: indicator(nCation74). Anionic acid group: nAnion74. Polar surface: TopoPSA (mean_by_Y_bin [79.7, 50.2], the widest class gap of any continuous column). Cation-to-aromatic separation at the 5-7-bond band: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_SHORT5: ablate lipophilicity, shorten 5 to 4. H_SHORT5 minus CORE4 per split is the paired contribution of MolLogP.", "descriptors": ["indicator(nCation74)", "nAnion74", "TopoPSA", "ErG_pos_Ar_mid / HeavyAtomCount"]}
+{"hypothesis_id": "NOANCHOR4", "hypothesis_note": "Anchor-necessity investigation, added by the Census critique: indicator(nCation74) sits in every one of the seventeen hypotheses holding a model_card, so a phenomenon present everywhere cannot be compared with its absence. H_SHORT5 less the cationic anchor. Anionic acid group: nAnion74. Polar surface: TopoPSA. Lipophilicity: MolLogP. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount - retained deliberately, since it is r 0.533 with the anchor and this arm reads how much of the anchor's 0.53-0.63 the geometry column can recover on its own. Axes moves from H_SHORT5: ablate the protonated-basic-amine phenomenon, shorten 5 to 4. H_SHORT5 minus NOANCHOR4 per split is the paired contribution of the salt-bridge anchor.", "descriptors": ["nAnion74", "TopoPSA", "MolLogP", "ErG_pos_Ar_mid / HeavyAtomCount"]}
+{"hypothesis_id": "TRIM9", "hypothesis_note": "Span-shortening investigation against H_SPANC_TRIM12 (0.620, sd 0.115). Research question: does that card's mean survive deletion of the columns its own coefficient_profile shows to be unidentified? Deleted: LabuteASA (-0.345/se 0.230) and Kappa1 (+0.279/se 0.169) at r 0.977, whose joint contribution sd is 0.093 - a difference of two near-identical columns that cannot reproduce out of sample; nAromBond (+0.171/se 0.0709), sign opposite SlogP_VSA6 / LabuteASA at r 0.546, the pair's contribution sd only 0.228. Remaining phenomena: protonated basic amine at pH 7.4 (indicator(nCation74) 0.733/se 0.105, N-dealkylation_substrate_type_2); anionic acid group (nAnion74 -0.636/se 0.0906); cation-to-aromatic separation (ErG_pos_Ar_mid / HeavyAtomCount 0.540/se 0.0875, the batch's largest); planar aromatic surface (SlogP_VSA6 / LabuteASA -0.271/se 0.0497); polar surface (TopoPSA -0.852/se 0.0867 with SlogP_VSA1 / LabuteASA +0.233/se 0.063); neutral donor burden (NHOHCount -0.185/se 0.110); lipophilic base as one recognition element ((1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP -0.502/se 0.0922). Axes moves: ablate molecular size entirely, shorten the aromatic-surface phenomenon from two descriptors to one, shorten 12 to 9. Critique revision applied (Transfer row): indicator(N-dealkylation_substrate_type_2) + indicator(Beta-amino_alcohol) re-encoded as N-dealkylation_substrate_type_2, the Beta-amino_alcohol half being 12 molecules of a single beta-blocker family that a scaffold split need not reproduce.", "descriptors": ["indicator(nCation74)", "N-dealkylation_substrate_type_2", "nAnion74", "ErG_pos_Ar_mid / HeavyAtomCount", "SlogP_VSA6 / LabuteASA", "TopoPSA", "SlogP_VSA1 / LabuteASA", "NHOHCount", "(1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP"]}
+{"hypothesis_id": "ALLYL7", "hypothesis_note": "Labile-site investigation, isolated arm. Research question: H_SOFT11 (0.575) carried the labile oxidation site at four descriptors, two of them null (Para-hydroxyphenyl 0.00191/se 0.0677, Aryl_methyl_group 0.0439/se 0.0693, both at base-rate count_by_Y_bin [61,37] and [77,30]), and its bulk columns collapsed (MolLogP -0.0806, MolWt -0.0319, sign_splits 2). Does the one determined column help when carried alone? Allylic oxidation chemotype, sp3 C-H beside a C=C - terpenoid and steroid chemistry cleared by CYP3A4, not 2D6: indicator(Allylic_oxidation_site), chemistry_prior [62,8], substrate share 0.11, fitted -0.46 to -0.58 at se 0.048-0.112 in four cards. Protonated basic amine: indicator(nCation74). Anionic acid group: nAnion74. Lipophilicity: MolLogP. Molecular size: MolWt. Planar aromatic surface: nAromAtom / HeavyAtomCount. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_NOPOLAR6: add the labile-oxidation-site phen```ndjson
+{"hypothesis_id": "ALLYL7", "hypothesis_note": "Labile-site investigation, isolated arm. Research question: H_SOFT11 (0.575) carried the labile oxidation site at four descriptors, two null (Para-hydroxyphenyl 0.00191/se 0.0677, Aryl_methyl_group 0.0439/se 0.0693, both at base-rate count_by_Y_bin [61,37] and [77,30]), and its bulk columns collapsed (MolLogP -0.0806, MolWt -0.0319, sign_splits 2). Does the one determined column help when carried alone? Allylic oxidation chemotype, sp3 C-H beside a C=C, terpenoid and steroid chemistry cleared by CYP3A4 rather than 2D6: indicator(Allylic_oxidation_site), chemistry_prior [62,8] substrate share 0.11, session_descriptors mean_by_Y_bin [0.393, 0.0676] with Q3 [0,0] and p90 1, fitted -0.46 to -0.58 at se 0.048-0.112 in four cards. Protonated basic amine: indicator(nCation74). Anionic acid group: nAnion74. Lipophilicity: MolLogP. Molecular size: MolWt. Planar aromatic surface: nAromAtom / HeavyAtomCount. Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount. Axes moves from H_NOPOLAR6: add the labile-oxidation-site phenomenon at one descriptor, lengthen 6 to 7. Critique revision applied (Transfer row): Allylic_oxidation_site re-encoded as indicator(Allylic_oxidation_site), the count reaching max 9 on a handful of terpenoids so the raw column's coefficient rests on a train_val tail.", "descriptors": ["indicator(nCation74)", "nAnion74", "MolLogP", "MolWt", "nAromAtom / HeavyAtomCount", "ErG_pos_Ar_mid / HeavyAtomCount", "indicator(Allylic_oxidation_site)"]}
+{"hypothesis_id": "MAX_A", "hypothesis_note": "Maximum, absolute-area family at length 9: the plateau's best-determined column per phenomenon with both bulk readings retained, since H_BASE7 and H_NOPOLAR6 split splits[0]/splits[3] between the TopoPSA-bearing and TopoPSA-free families. Protonated basic amine at pH 7.4, the salt bridge to the Glu216/Asp301 pair: indicator(nCation74) (mean_by_Y_bin [0.247, 0.649]) with indicator(Piperidine_ring) + indicator(Piperazine_ring) ([0.167, 0.385], chemistry_prior shares 0.47). Anionic acid group, electrostatic exclusion from that same carboxylate pair: nAnion74. Polar surface: TopoPSA (-0.72 to -0.99 at se 0.087-0.19 in ten cards). Lipophilicity: MolLogP. Molecular size against the small cavity: MolWt. Planar aromatic surface for the Phe120/Phe483 clamp: nAromAtom / HeavyAtomCount. Cation-to-aromatic separation at the 5-7-bond band: ErG_pos_Ar_mid / HeavyAtomCount. Allylic oxidation chemotype, 3A4 rather than 2D6: indicator(Allylic_oxidation_site). Critique revisions applied: max(MolWt - 400, 0) not added (b1 Q3 0, zero for three-quarters of train_val); Allylic_oxidation_site re-encoded as its presence flag.", "descriptors": ["indicator(nCation74)", "indicator(Piperidine_ring) + indicator(Piperazine_ring)", "nAnion74", "TopoPSA", "MolLogP", "MolWt", "nAromAtom / HeavyAtomCount", "ErG_pos_Ar_mid / HeavyAtomCount", "indicator(Allylic_oxidation_site)"]}
+{"hypothesis_id": "MAX_B", "hypothesis_note": "Maximum, surface-fraction family at length 11, descending from H_SPANC_TRIM12 (0.620) with the unidentified size pair replaced and the one determined azole column added. Protonated basic amine at pH 7.4: indicator(nCation74) (0.733/se 0.105 in that card) with N-dealkylation_substrate_type_2, N-methyl on a saturated ring, chemistry_prior [28,34]. Anionic acid group: nAnion74 (-0.636/se 0.0906). Cation-to-aromatic separation: ErG_pos_Ar_mid / HeavyAtomCount (0.540/se 0.0875). Planar aromatic surface: SlogP_VSA6 / LabuteASA (-0.271/se 0.0497), the determined half of the cancelling aromatic pair. Polar surface: TopoPSA with SlogP_VSA1 / LabuteASA (+0.233/se 0.063, opposite sign to the area). Molecular size against the cavity: MolWt, replacing LabuteASA and Kappa1 (r 0.977, pair contribution sd 0.093). Neutral donor burden: NHOHCount. Lipophilic base as one recognition element: (1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP (-0.502/se 0.0922). Heteroaromatic nitrogen ligating ferric heme: Imidazole_ring. Critique revision applied: indicator(N-dealkylation_substrate_type_2) + indicator(Beta-amino_alcohol) re-encoded as N-dealkylation_substrate_type_2.", "descriptors": ["indicator(nCation74)", "N-dealkylation_substrate_type_2", "nAnion74", "ErG_pos_Ar_mid / HeavyAtomCount", "SlogP_VSA6 / LabuteASA", "TopoPSA", "SlogP_VSA1 / LabuteASA", "MolWt", "NHOHCount", "(1 - indicator(nAnion74)) * indicator(nCation74) * MolLogP", "Imidazole_ring"]}
+{"hypothesis_id": "MAX_C", "hypothesis_note": "Maximum, size-free density family at length 6: every column bounded or per-atom, so nothing depends on a train_val tail. Protonated basic amine at pH 7.4: indicator(nCation74) with nCationPartial74 (r -0.231, near-orthogonal; 0.275-0.361 at se 0.039-0.077, sign_splits 5 in three cards). Anionic acid group: nAnion74. Polar surface as a fraction of total surface: TopoPSA / LabuteASA (LabuteASA min 17.4, no zero denominator), replacing the absolute area that is r 0.647 with MolWt. Lipophilicity: MolLogP. Cation-to-aromatic separation at the 5-7-bond band: ErG_pos_Ar_mid / HeavyAtomCount. Molecular size carried by no column of its own - the two ratios divide bulk out, which is the reading the H_NOPOLAR6-vs-H_BASE7 sign reversal of MolWt calls for.", "descriptors": ["indicator(nCation74)", "nCationPartial74", "nAnion74", "TopoPSA / LabuteASA", "MolLogP", "ErG_pos_Ar_mid / HeavyAtomCount"]}
+```
+
+File `It3.ndjson` content is the four blocks above taken together with the earlier block: 19 hypotheses — `H_NOPOLAR6` (Carry), `P_DENS6`, `P_SPLIT7`, `SZ_HAC6`, `SZ_VOL6`, `GEO_RATIO5`, `GEO_AND5`, `AMINE_RING8`, `AMINE_PART7`, `ACYL8`, `AZOLE6`, `ACIDIND5`, `CORE4`, `NOANCHOR4`, `TRIM9`, `ALLYL7`, `MAX_A`, `MAX_B`, `MAX_C`. Lengths span 4 to 11, concentrated on the 5–9 plateau the `model_card`s identify, with rungs at 4 (`CORE4`, `NOANCHOR4`) and 11 (`MAX_B`).

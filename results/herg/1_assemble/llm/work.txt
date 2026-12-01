@@ -1,0 +1,296 @@
+--- assistant ---
+# Working_Analysis
+
+## 1. Endpoint
+
+Target: binary hERG block. Process producing the label is open-state pore block in the inner cavity below the selectivity filter. Physical steps, and the phenomena each implies:
+
+1. **Access to the cavity** — drug enters through the open intracellular gate or partitions laterally from membrane. Requires apolar bulk tolerance; polar/H-bonded surface must be desolvated. Phenomena: **lipophilic aromatic surface**, **polar desolvation burden**, **molecular bulk**.
+2. **Anchoring at Tyr652** — protonated amine makes cation-π. Phenomenon: **protonated basic nitrogen**; and, because the ammonium anchors only while apolar arms occupy the Phe656 wall, the joint aspect **cationic amphiphilicity** (cation and hydrophobe acting as one, not as a sum).
+3. **Geometry of the two arms** — the cation must sit a defined topological span from the aromatic/hydrophobic centres; splayed multi-arm shapes fit the wide cavity. Phenomena: **cationic amphiphilicity** at a separation, **flexible elongated shape**, **fused planar aromatic core** stacking on Phe656.
+4. **Exclusion** — a fixed anion at pH 7.4 is repelled by the cavity's acidic ring and by desolvation cost. Phenomenon: **anionic acid centre**.
+5. **Substituent electronics on the aryl arms** — halogen and other polarisable/electron-withdrawing substituents raise cavity affinity per unit size. Phenomena: **halogen and polarisable apolar substitution**, **aromatic-periphery substitution**.
+
+Combination: (2)×(1) is multiplicative (amphiphile), (4) subtracts, (1) and (3) act on size-normalised quantities because the cavity is finite — so size-free encodings should transfer better to scaffold-novel test chemistry than absolute ones.
+
+## 2. Ranking
+
+| hypothesis_id | phenomena | descriptors[] length | mean | sd |
+|---|---|---|---|---|
+| CORE8 | base, acid, lipo-arom, polar, bulk, amphiphilicity, shape | 8 | 0.859 | 0.0314 |
+| SPAN_A | same seven, raw, duplicated encodings | 12 | 0.855 | 0.0304 |
+| CORE10 | same seven, re-encoded | 10 | 0.850 | 0.0343 |
+| SIZE_ASA | base, acid, lipo, polar, bulk(ln1p ASA) | 5 | 0.849 | 0.0356 |
+| SPAN_C | same seven, piecewise | 15 | 0.845 | 0.0394 |
+| CAT_ION | base(2 cols), lipo, acid | 4 | 0.840 | 0.0360 |
+| CHG_NET | net charge, lipo, polar, bulk | 4 | 0.840 | 0.0281 |
+| CHG_SPLIT | base, acid, lipo, polar, bulk | 5 | 0.838 | 0.0327 |
+| NOACID | base, lipo, polar, bulk | 4 | 0.838 | 0.0243 |
+| GEO_MID | amphiphilicity(mid), base, lipo | 4 | 0.838 | 0.0160 |
+| SPAN_B | seven, ratio/coupled encodings | 13 | 0.836 | 0.0415 |
+| GEO_BANDS | amphiphilicity(3 bands), base, lipo | 5 | 0.836 | 0.0231 |
+| LIPO_AROM | lipo as aromatic content, base, acid | 4 | 0.836 | 0.0440 |
+| SIZE_VOL | base, acid, lipo, polar, bulk(volume) | 5 | 0.835 | 0.0364 |
+| GEO_BAL | amphiphilicity(balance), base, lipo | 4 | 0.834 | 0.0151 |
+| LIPO_LOGP | lipo, base, acid | 3 | 0.830 | 0.0281 |
+| AMPH_PLUS | amphiphilicity, lipo, acid | 3 | 0.829 | 0.0419 |
+| SIZE_NONE | base, acid, lipo, polar | 4 | 0.828 | 0.0277 |
+| THR_LIPO | lipo piecewise, base, acid, polar | 5 | 0.827 | 0.0319 |
+| THR_TPSA | polar piecewise, lipo, base, acid | 5 | 0.826 | 0.0289 |
+| SHP_FLEX | shape(rotors, sp3), lipo, base | 4 | 0.824 | 0.0108 |
+| POL_SURF | polar size-free, lipo, base | 4 | 0.820 | 0.0345 |
+| GEO_TRIAD | amphiphilicity(triad flag), base, lipo | 3 | 0.819 | 0.0152 |
+| POL_DON | polar as counts, lipo, base | 4 | 0.817 | 0.0151 |
+| POL_TPSA | polar as TPSA, lipo, base | 3 | 0.816 | 0.0151 |
+| SHP_TOPO | shape(Kappa), lipo, base | 5 | 0.815 | 0.0340 |
+| CAT_BASE | base(nBase), lipo, acid | 3 | 0.815 | 0.0318 |
+| CAT_FRAG | base as motifs, lipo, acid | 6 | 0.798 | 0.0321 |
+| INT_AMPH | amphiphilicity only | 1 | 0.781 | 0.0551 |
+| LIPO_SURF | lipo as apolar surface fraction, base, acid | 3 | 0.740 | 0.0534 |
+
+Length range 1–15. Mean AUROC rises steeply 1→4 (0.781→~0.84), rises again 5→8 (0.849→0.859), and is flat-to-slightly-down 8→15 (0.859, 0.855, 0.850, 0.845). No capacity penalty beyond 8; the gain from 8 onward comes only if new phenomena, not duplicate encodings, fill the added columns. Regression bins not applicable (binary target).
+
+## 3. Intake
+
+Y-bins: b=0 non-blocker (169), b=1 blocker (354).
+
+**CORE8** (best). nCation74 n_distinct 4, min 0, p10 0, p90 1, max 3; mean_by_Y_bin [0.58, 0.85], Q1 [0,1], Q3 [1,1]; beta_std 0.262, se 0.0415. nAnion74 n_distinct 5, p90 1, max 4; mean [0.343, 0.0339], Q1 [0,0], Q3 [1,0] — middle halves disjoint at the upper quartile; beta_std -0.789, se 0.148. MolLogP n_distinct 480, min -4.61, p10 -0.434, p90 4.71, max 10.3; mean [1.23, 3.09], Q1 [-0.369, 2.11], Q3 [2.69, 4.17]; beta_std 0.0696, se 0.166 — collapsed beside NumAromaticRings (r 0.548) and TPSA (r -0.443). NumAromaticRings n_distinct 6, max 5; mean [1.31, 2.25], Q1 [1,2], Q3 [2,3]; beta_std 0.619, se 0.0664. TPSA n_distinct 369, p10 19.9, p90 116, max 218; mean [83.0, 59.5], Q1 [55.3, 32.1], Q3 [107, 78.8]; beta_std -0.828, se 0.174. MolWt p10 235, p90 496, max 838; mean [323, 397]; beta_std 0.838, se 0.210. ErG_pos_Ar_mid n_distinct 6, p90 3, max 5; mean [0.55, 1.54], Q1 [0,1], Q3 [1,2]; beta_std 0.362, se 0.0189 — the lowest se/|beta| in the card. NumRotatableBonds p10 2, p90 10, max 23; mean [4.41, 5.97]; beta_std 0.292, se 0.0839.
+
+**SPAN_A**: adds indicator(nCation74) (mean [0.509, 0.771]; beta 0.094, se 0.250, r 0.883 with nCation74), Carboxylic_acid (mean [0.278, 0.0254]; beta 0.0115, se 0.232, r 0.92 with nAnion74), NumHDonors (mean [2.09, 1.55], Q1 [1,1], Q3 [3,2]; beta 0.0141, se 0.111), Kappa2 (mean [6.72, 8.61]; beta 0.639, se 0.414, r 0.852 with MolWt). Every added column is a near-duplicate; each raises its partner's se (MolWt se 0.337 here vs 0.210 in CORE8) and mean AUROC falls 0.859→0.855.
+
+**CORE10**: TopoPSA / LabuteASA n_distinct 481, p10 0.147, p90 0.848; mean [0.772, 0.365], Q1 [0.418, 0.224], Q3 [0.911, 0.462] — facing quartiles 0.418 vs 0.462, only -0.044 overlap, the tightest separation of any continuous descriptor in session_descriptors; beta -0.867, se 0.183. ErG_pos_Ar_mid / HeavyAtomCount mean [0.0214, 0.0561]; beta 0.540, se 0.0259. indicator(nCation74) * MolLogP mean [0.401, 2.34], Q1 [0, 0], Q3 [0.493, 3.79]; beta 0.379, se 0.0874. VMcGowan beta -0.0948, se 0.272 (r 0.895 with Kappa2) — bulk column destroyed by collinearity. MolLogP_lipo beta 0.298, se 0.178; MolLogP_polar beta 0.124, se 0.0904. FractionCSP3 mean [0.453, 0.415]; beta -0.175, se 0.0572, sign stable.
+
+**SPAN_B**: TopoPSA / LabuteASA beta -1.12, se 0.125 — largest stable |beta| of the batch. indicator(nCation74) * MolLogP beta 0.570, se 0.0858. MolLogP_lipo beta 0.799, se 0.235. Apolar surface fraction (SlogP_VSA5+6+7+12)/LabuteASA mean [0.428, 0.517], beta **-0.418** — sign flips against its own Y-bin ordering when TopoPSA/LabuteASA is present (r -0.639): as a lipophilicity encoding alone (LIPO_SURF, 0.740) it is the weakest arm of the session. NHOHCount beta 0.00746, se 0.0531; Phi beta 0.0743, se 0.212; indicator(N-dealkylation_substrate_type_2) beta -0.0185, se 0.0712.
+
+**SPAN_C**: ln1p(LabuteASA) mean [4.82, 5.11]; beta 1.35, se 0.219 — the single strongest bulk column anywhere (SIZE_ASA 1.36, se 0.188, at only 5 descriptors, 0.849). TPSA beta -0.880, se 0.205 while max(TPSA - 75, 0) beta 0.0773, se 0.104 (r 0.868) — no break point earned. max(MolLogP - 3, 0) beta -0.206, se 0.283 (THR_LIPO -0.371, se 0.230) — no break point earned. nAromAtom / HeavyAtomCount beta 0.557, se 0.0775 alone in SPAN_C but -0.904 in LIPO_AROM beside NumAromaticRings (r 0.825) — the two cannot be carried together. indicator(ErG_pos_Ar_mid)*indicator(ErG_Ar_Ar_mid) beta -0.141: the coarse flag inverts relative to the graded count.
+
+**Geometry arms**: ErG_pos_Ar_mid beta 0.778 (GEO_MID) / 0.734 (GEO_BANDS), se ≤0.058, both AUROC 0.836-0.838; ErG_pos_Ar_near beta 0.00512, se 0.0617 — near-range cation-aryl contact carries nothing; ErG_pos_Ar_far beta 0.345, se 0.118; mean_by_Y_bin far [0.13, 0.508] is a 4× class ratio. Mid + far carry the phenomenon, near does not.
+
+**chemistry_prior fragments across Y-bins** (b=0 169, b=1 354; base rate 0.68 blocker). Strongly blocker-side by ratio: Nitrile [4, 36] (0.90), Imidazole_ring [5, 38] (0.88), Alkyl_halide [5, 31] (0.86), Para-hydroxyphenyl [15, 91] (0.86), Piperidine_ring [26, 121] (0.82), N-dealkylation_substrate_type_2 [24, 111] (0.82), Halogen_any [38, 157] (0.81), Bicyclic_ring_system [55, 202] (0.79), Aryl_methyl_group [24, 84] (0.78), Benzene_ring [108, 332] (0.75), Piperazine_ring [13, 49] (0.79), Aniline [36, 104] (0.74), Ether [59, 166] (0.74), Pyrrole-type_NH [10, 34] (0.77). Strongly non-blocker-side: Carboxylic_acid [38, 7] (0.16), Aliphatic_carboxylic_acid [32, 6], Aromatic_carboxylic_acid [6, 1], Tetrazole_ring [5, 1], Terminal_alkyne [4, 0], Barbiturate_scaffold [2, 0], Primary_amide [9, 4], Ketone [25, 21] (0.46), Lactone [11, 7]. Neutral: Allylic_oxidation_site [18, 18], Nitro_group [5, 5], Phenol [13, 17], Dihydropyridine [6, 7].
+
+| phenomenon | hypothesis_id | descriptors | by Y-bin (mean; Q1/Q3) | coefficient (beta_std, se) | contribution sd |
+|---|---|---|---|---|---|
+| protonated basic nitrogen | CORE8 | nCation74 | 0.58/0.85; Q1 0,1; Q3 1,1 | 0.262, 0.0415 | 0.262 |
+| protonated basic nitrogen | SPAN_A | nCation74, indicator(nCation74) | 0.58/0.85; 0.509/0.771 | 0.161, 0.252; 0.094, 0.250 | 0.248 |
+| protonated basic nitrogen | SPAN_C | nCation74+nCationPartial74, indicator(Piperidine_ring)+indicator(Piperazine_ring) | 0.74/1.05; 0.231/0.48 | 0.352, 0.0596; 0.0981, 0.0707 | 0.392 |
+| protonated basic nitrogen | CAT_ION | nCation74, nCationPartial74 | 0.58/0.85; 0.16/0.201 | 0.864, 0.0255; 0.460, 0.0698 | 0.905 |
+| protonated basic nitrogen | CAT_BASE | nBase | 0.834/1.04 | 0.624, 0.0409 | 0.624 |
+| protonated basic nitrogen | CORE10 | nBase | 0.834/1.04 | 0.144, 0.0868 | 0.144 |
+| anionic acid centre | CORE8 | nAnion74 | 0.343/0.0339; Q3 1,0 | -0.789, 0.148 | 0.789 |
+| anionic acid centre | SPAN_A | nAnion74, Carboxylic_acid | 0.343/0.0339; 0.278/0.0254 | -0.774, 0.114; 0.0115, 0.232 | 0.763 |
+| anionic acid centre | SPAN_C | indicator(nAnion74), Aliphatic_carboxylic_acid | 0.272/0.0282; 0.243/0.0226 | -0.729, 0.105; 0.0655, 0.209 | 0.678 |
+| anionic acid centre | SPAN_B | nAcid, ifelse(FormalChargeTotal < 0, 1, 0) | 0.42/0.0395; 0.0592/0.00565 | -0.548, 0.314; -0.0787, 0.0968 | 0.588 |
+| lipophilic aromatic surface | CORE8 | MolLogP, NumAromaticRings | 1.23/3.09; 1.31/2.25 | 0.0696, 0.166; 0.619, 0.0664 | 0.660 |
+| lipophilic aromatic surface | SPAN_A | MolLogP, NumAromaticRings | as above | 0.0456, 0.187; 0.705, 0.095 | 0.731 |
+| lipophilic aromatic surface | LIPO_LOGP | MolLogP | 1.23/3.09 | 1.20, 0.0606 | 1.20 |
+| lipophilic aromatic surface | SPAN_B | MolLogP_lipo, (SlogP_VSA5+6+7+12)/LabuteASA | 4.04/5.68; 0.428/0.517 | 0.799, 0.235; -0.418, 0.157 | 0.713 |
+| lipophilic aromatic surface | CORE10 | MolLogP_lipo, MolLogP_polar | 4.04/5.68; -2.81/-2.59 | 0.298, 0.178; 0.124, 0.0904 | 0.323 |
+| lipophilic aromatic surface | SPAN_C | MolLogP, max(MolLogP-3,0), nAromAtom/HeavyAtomCount | 1.23/3.09; 0.231/0.709; 0.335/0.449 | -0.005, 0.209; -0.206, 0.283; 0.557, 0.0775 | 0.593 |
+| polar desolvation burden | CORE8 | TPSA | 83.0/59.5; Q1 55.3,32.1 | -0.828, 0.174 | 0.828 |
+| polar desolvation burden | SPAN_B / CORE10 | TopoPSA / LabuteASA | 0.772/0.365; Q1 0.418,0.224 | -1.12, 0.125 / -0.867, 0.183 | 1.12 / 0.867 |
+| polar desolvation burden | POL_SURF | TPSA / LabuteASA, PEOE_VSA1+PEOE_VSA2 | 0.718/0.345; 22.8/20.7 | -1.05, 0.234; 0.216, 0.0743 | 0.942 |
+| polar desolvation burden | POL_DON | NumHDonors, NumHAcceptors | 2.09/1.55; 4.53/3.88 | -0.0762, 0.0684; 0.101, 0.0176 | 0.093 |
+| polar desolvation burden | SPAN_C | TPSA, max(TPSA-75,0), min(NumHDonors,3) | 83.0/59.5; 19.9/8.38; 1.84/1.44 | -0.880, 0.205; 0.0773, 0.104; -0.0225, 0.0864 | 0.826 |
+| molecular bulk | CORE8 | MolWt | 323/397 | 0.838, 0.210 | 0.838 |
+| molecular bulk | SIZE_ASA / SPAN_C | ln1p(LabuteASA) | 4.82/5.11 | 1.36, 0.188 / 1.35, 0.219 | 1.36 / 1.35 |
+| molecular bulk | SIZE_VOL | VMcGowan | 242/304 | 0.787, 0.141 | 0.787 |
+| molecular bulk | CORE10 | VMcGowan | 242/304 | -0.0948, 0.272 | 0.095 |
+| cationic amphiphilicity | CORE8 / GEO_MID | ErG_pos_Ar_mid | 0.55/1.54; Q1 0,1 | 0.362, 0.0189 / 0.778, 0.0419 | 0.362 / 0.778 |
+| cationic amphiphilicity | INT_AMPH | indicator(nCation74) * MolLogP | 0.401/2.34 | 1.33, 0.107 | 1.33 |
+| cationic amphiphilicity | CORE10 | ErG_pos_Ar_mid/HeavyAtomCount, indicator(nCation74)*MolLogP | 0.0214/0.0561; 0.401/2.34 | 0.540, 0.0259; 0.379, 0.0874 | 0.763 |
+| cationic amphiphilicity | SPAN_B | indicator(nCation74)*MolLogP, ErG_pos_Ar_far/HeavyAtomCount | 0.401/2.34; 0.0045/0.0159 | 0.570, 0.0858; 0.138, 0.0466 | 0.586 |
+| cationic amphiphilicity | GEO_BANDS | ErG_pos_Ar_near, _mid, _far | 0.929/1.2; 0.55/1.54; 0.13/0.508 | 0.005, 0.062; 0.734, 0.058; 0.345, 0.118 | 0.882 |
+| cationic amphiphilicity | SPAN_C | indicator(ErG_pos_Ar_mid)*indicator(ErG_Ar_Ar_mid), ifelse(nCation74>0,max(MolLogP-2,0),0) | 0.101/0.223; 0.187/1.03 | -0.141, 0.0544; 0.440, 0.116 | 0.432 |
+| flexible elongated shape | CORE8 | NumRotatableBonds | 4.41/5.97 | 0.292, 0.0839 | 0.292 |
+| flexible elongated shape | SPAN_A | NumRotatableBonds, Kappa2 | 4.41/5.97; 6.72/8.61 | -0.0399, 0.239; 0.639, 0.414 | 0.607 |
+| flexible elongated shape | SHP_TOPO | Kappa2, Kappa3, Diameter/Radius | 6.72/8.61; 3.9/4.52; 1.87/1.92 | 0.997, 0.338; -0.780, 0.356; 0.201, 0.0734 | 0.500 |
+| flexible elongated shape | CORE10 | Kappa2, FractionCSP3 | 6.72/8.61; 0.453/0.415 | 0.499, 0.203; -0.175, 0.0572 | 0.489 |
+| flexible elongated shape | SPAN_C | max(NumRotatableBonds-6,0), Kappa3 | 0.633/1.18; 3.9/4.52 | 0.112, 0.188; 0.135, 0.237 | 0.230 |
+
+**Phenomena the Evidence shows clearly govern the target**: (i) **polar desolvation burden**, largest stable contribution sd anywhere (TopoPSA/LabuteASA 1.12 at se 0.125; TPSA 0.83-0.88 at se ~0.17), and size-free ratio forms carry it better than counts (POL_DON contribution sd 0.093); (ii) **molecular bulk**, ln1p(LabuteASA) 1.35-1.36 with se 0.19-0.22 and sign stable in 5/5 splits; (iii) **anionic acid centre**, 0.59-0.79 with sign stable in 5/5 everywhere, driven by a fragment class the prior separates 38:7; (iv) **lipophilic aromatic surface**, 0.66-1.20, though MolLogP and NumAromaticRings and nAromAtom/HeavyAtomCount cannot be carried together without sign flips; (v) **cationic amphiphilicity at mid separation**, ErG_pos_Ar_mid the single lowest-se column in the batch (se 0.019-0.058) and 0.36-0.78; (vi) **protonated basic nitrogen**, 0.26-0.90, rule-based counts beating motif indicators (CAT_ION 0.840 vs CAT_FRAG 0.798). **Flexible elongated shape** is real but small and unstable in Kappa encodings; **piecewise break points** on MolLogP and TPSA earned nothing.
+
+**Phenomena no hypothesis_card carries**: (a) **halogen and polarisable apolar substitution** — Halogen_any [38,157], Alkyl_halide [5,31] separate the bins and no card carries a halogen column (LIPO_SURF pooled Cl/Br/S into a 4-bin sum whose coefficient inverted); (b) **fused planar aromatic core** — Bicyclic_ring_system [55,202], no fused-ring-system descriptor carried anywhere; (c) **aromatic-periphery substitution** — Para-hydroxyphenyl [15,91], Aryl_methyl_group [24,84], Nitrile [4,36]; (d) **skeletal complexity/branching density** — no FpDensity, BertzCT or Zagreb column anywhere, and Endpoint implies per-atom pharmacophore density governs a finite cavity; (e) **cation-to-hydrophobe pairing** (ErG_pos_Hf), distinct from cation-to-aromatic-centre pairing since the Phe656 wall contacts aliphatic ring nodes and branch carbons too.
+
+## 4. Census
+
+| phenomenon | descriptors | hypothesis_id |
+|---|---|---|
+| protonated basic nitrogen | nCation74 | CORE8, SPAN_A(+indicator), CHG_SPLIT, NOACID, LIPO_*, POL_*, SHP_*, GEO_*, SIZE_*, THR_* |
+| protonated basic nitrogen | nCation74, nCationPartial74 | CAT_ION |
+| protonated basic nitrogen | nBase | CAT_BASE, CORE10, SPAN_B(+indicator(N-dealkylation_substrate_type_2)) |
+| protonated basic nitrogen | nCation74+nCationPartial74, indicator(Piperidine_ring)+indicator(Piperazine_ring) | SPAN_C |
+| protonated basic nitrogen | indicator(Piperidine_ring), indicator(Piperazine_ring), indicator(N-dealkylation_substrate_type_2), nCationPartial74 | CAT_FRAG |
+| protonated basic nitrogen + anionic acid centre (fused) | nCation74 - nAnion74 | CHG_NET |
+| anionic acid centre | nAnion74 | CORE8, CHG_SPLIT, LIPO_*, SIZE_*, THR_*, CAT_* |
+| anionic acid centre | nAnion74, Carboxylic_acid | SPAN_A |
+| anionic acid centre | indicator(nAnion74), Aliphatic_carboxylic_acid | SPAN_C |
+| anionic acid centre | nAcid, ifelse(FormalChargeTotal < 0, 1, 0) | SPAN_B |
+| lipophilic aromatic surface | MolLogP | LIPO_LOGP, POL_*, SHP_*, GEO_*, SIZE_*, CAT_*, THR_* |
+| lipophilic aromatic surface | MolLogP, NumAromaticRings | CORE8, SPAN_A |
+| lipophilic aromatic surface | nAromAtom / HeavyAtomCount, NumAromaticRings | LIPO_AROM |
+| lipophilic aromatic surface | (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7 + SlogP_VSA12) / LabuteASA | LIPO_SURF |
+| lipophilic aromatic surface | MolLogP_lipo, (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7 + SlogP_VSA12) / LabuteASA | SPAN_B |
+| lipophilic aromatic surface | MolLogP_lipo, MolLogP_polar | CORE10 |
+| lipophilic aromatic surface | MolLogP, max(MolLogP - 3, 0) | THR_LIPO, SPAN_C(+nAromAtom/HeavyAtomCount) |
+| polar desolvation burden | TPSA | CORE8, CHG_SPLIT, POL_TPSA, SIZE_* |
+| polar desolvation burden | TPSA, NumHDonors | SPAN_A |
+| polar desolvation burden | NumHDonors, NumHAcceptors | POL_DON |
+| polar desolvation burden | TPSA / LabuteASA, PEOE_VSA1 + PEOE_VSA2 | POL_SURF |
+| polar desolvation burden | TopoPSA / LabuteASA | CORE10; SPAN_B(+NHOHCount) |
+| polar desolvation burden | TPSA, max(TPSA - 75, 0) | THR_TPSA; SPAN_C(+min(NumHDonors,3)) |
+| molecular bulk | MolWt | CORE8, SPAN_A, CHG_SPLIT, CHG_NET, NOACID |
+| molecular bulk | VMcGowan | SIZE_VOL, SPAN_B, CORE10 |
+| molecular bulk | ln1p(LabuteASA) | SIZE_ASA, SPAN_C |
+| cationic amphiphilicity | ErG_pos_Ar_mid | CORE8, SPAN_A |
+| cationic amphiphilicity | ErG_pos_Ar_mid, ErG_Ar_Ar_mid | GEO_MID |
+| cationic amphiphilicity | ErG_pos_Ar_near, ErG_pos_Ar_mid, ErG_pos_Ar_far | GEO_BANDS |
+| cationic amphiphilicity | (ErG_pos_Ar_far - ErG_pos_Ar_near) / (1 + ErG_pos_Ar_far + ErG_pos_Ar_near), ErG_pos_Ar_mid / HeavyAtomCount | GEO_BAL |
+| cationic amphiphilicity | indicator(ErG_pos_Ar_mid) * indicator(ErG_Ac_Ar_mid) * indicator(ErG_Ar_Ar_mid) | GEO_TRIAD |
+| cationic amphiphilicity | indicator(nCation74) * MolLogP | INT_AMPH, AMPH_PLUS |
+| cationic amphiphilicity | indicator(nCation74) * MolLogP, ErG_pos_Ar_far / HeavyAtomCount | SPAN_B |
+| cationic amphiphilicity | ErG_pos_Ar_mid / HeavyAtomCount, indicator(nCation74) * MolLogP | CORE10 |
+| cationic amphiphilicity | indicator(ErG_pos_Ar_mid) * indicator(ErG_Ar_Ar_mid), ifelse(nCation74 > 0, max(MolLogP - 2, 0), 0) | SPAN_C |
+| flexible elongated shape | NumRotatableBonds | CORE8 |
+| flexible elongated shape | NumRotatableBonds, FractionCSP3 | SHP_FLEX |
+| flexible elongated shape | NumRotatableBonds, Kappa2 | SPAN_A |
+| flexible elongated shape | Kappa2, Kappa3, Diameter / Radius | SHP_TOPO |
+| flexible elongated shape | Phi, Diameter / Radius | SPAN_B |
+| flexible elongated shape | Kappa2, FractionCSP3 | CORE10 |
+| flexible elongated shape | max(NumRotatableBonds - 6, 0), Kappa3 | SPAN_C |
+
+## 5. Alternatives
+
+| phenomenon | descriptors | `## Composing` subsection |
+|---|---|---|
+| protonated basic nitrogen | nCation74, nCationPartial74, `nCation74 * indicator(nCationPartial74)` | Relating two quantities / Presence |
+| protonated basic nitrogen | `min(nCation74, 1) + 0.5 * min(nCationPartial74, 1)` | Splitting a range at k |
+| anionic acid centre | `indicator(nAnion74) + indicator(nAnionPartial74)` | Presence |
+| anionic acid centre | `nAnion74 / (1 + nCation74)` | Relating two quantities |
+| lipophilic aromatic surface | `MolLogP`, `nAromAtom / HeavyAtomCount` (NumAromaticRings dropped, r 0.825) | raw / Relating two quantities |
+| lipophilic aromatic surface | `MolLogP_lipo / HeavyAtomCount` | Relating two quantities |
+| lipophilic aromatic surface | `SlogP_VSA6 + SlogP_VSA7` normalised: `(SlogP_VSA6 + SlogP_VSA7) / LabuteASA` | Surface area (VSA) |
+| polar desolvation burden | `TPSA / LabuteASA` | Surface fraction |
+| polar desolvation burden | `(SlogP_VSA1 - SlogP_VSA12) / (SlogP_VSA1 + SlogP_VSA12)` | Surface asymmetry |
+| polar desolvation burden | `TPSA_chain`, `TPSA_ring` (the pair, not the total) | raw |
+| molecular bulk | `ln1p(LabuteASA)` | Reshaping a range |
+| molecular bulk | `sqrt(VMcGowan)` | Reshaping a range |
+| cationic amphiphilicity | `ErG_pos_Ar_mid + ErG_pos_Ar_far` | Relating two quantities |
+| cationic amphiphilicity | `indicator(nCation74) * max(MolLogP - 1, 0)` | Splitting a range at k / Presence |
+| cationic amphiphilicity | `ErG_pos_Hf_mid`, `ErG_pos_Ar_mid` | raw |
+| flexible elongated shape | `NumRotatableBonds`, `FractionCSP3` | raw |
+| flexible elongated shape | `min(NumRotatableBonds, 8)` | Splitting a range at k |
+
+## 6. Candidates
+
+| phenomenon | pattern | source | `## Composing` subsection | candidate descriptors |
+|---|---|---|---|---|
+| halogen and polarisable apolar substitution | Halogen_any count_by_Y_bin [38,157], Alkyl_halide [5,31] | chemistry_prior fragments | raw / Presence / Surface fraction | `nX`, `indicator(Halogen_any)`, `SlogP_VSA12 / LabuteASA`, `nCl + nBr + nI` |
+| fused planar aromatic core | Bicyclic_ring_system [55,202], Benzene_ring [108,332] | chemistry_prior fragments, Endpoint (Phe656 stacking) | raw / Ring systems | `n10FaRing`, `NumAromaticCarbocycles`, `indicator(Bicyclic_ring_system)` |
+| aromatic-periphery substitution | Para-hydroxyphenyl [15,91], Aryl_methyl_group [24,84], Nitrile [4,36] | chemistry_prior fragments | Presence | `indicator(Para-hydroxyphenyl)`, `indicator(Aryl_methyl_group)`, `indicator(Nitrile)` |
+| skeletal complexity density | contribution sd of bulk (1.36) far exceeds shape (0.29): cavity reads per-atom variety not atom count | Endpoint, SIZE_ASA, CORE8 | Fingerprint density / cross-family | `FpDensityMorgan2`, `ln1p(BertzCT) / HeavyAtomCount` |
+| cation-to-hydrophobe pairing | ErG_pos_Ar_mid se 0.019 lowest in batch; Hf node untested | Endpoint, GEO_MID | raw | `ErG_pos_Hf_mid`, `ErG_Hf_Ar_mid` |
+| cationic amphiphilicity | ErG_pos_Ar_near beta 0.005 vs _mid 0.734 vs _far 0.345 | GEO_BANDS coefficient_profile | Relating two quantities | `ErG_pos_Ar_mid + ErG_pos_Ar_far` |
+| polar desolvation burden | TopoPSA/LabuteASA facing quartiles 0.418 vs 0.462 | session_descriptors, SPAN_B | Surface fraction | `TPSA / LabuteASA`, `TopoPSA / LabuteASA` |
+| molecular bulk | ln1p(LabuteASA) beta 1.36 at se 0.188, MolWt 0.838 at se 0.210 | SIZE_ASA, CORE8 | Reshaping a range | `ln1p(LabuteASA)` |
+| protonated basic nitrogen | nCationPartial74 beta 0.460 se 0.0698 in CAT_ION; Imidazole_ring [5,38] | CAT_ION, chemistry_prior | raw | `nCationPartial74` |
+
+## 7. Removals
+
+| descriptor | phenomenon | hypothesis_id | evidence |
+|---|---|---|---|
+| Carboxylic_acid | anionic acid centre | SPAN_A | r 0.92 with nAnion74; beta 0.0115 vs se 0.232; phenomenon sd falls 0.789 (CORE8) → 0.763 |
+| indicator(nCation74) | protonated basic nitrogen | SPAN_A | r 0.883 with nCation74; beta 0.094 vs se 0.250; phenomenon sd 0.248 < CORE8's 0.262 for one column |
+| NumHDonors | polar desolvation burden | SPAN_A | beta 0.0141 vs se 0.111; POL_DON phenomenon sd 0.093 against TPSA's 0.828 |
+| Kappa2 | flexible elongated shape | SPAN_A | r 0.852 with MolWt; beta 0.639 vs se 0.414; raises MolWt se 0.210→0.337 |
+| max(TPSA - 75, 0) | polar desolvation burden | SPAN_C, THR_TPSA | beta 0.0773 vs se 0.104 / 0.0792 vs 0.114; r 0.868 with TPSA |
+| max(MolLogP - 3, 0) | lipophilic aromatic surface | SPAN_C, THR_LIPO | beta -0.206 vs se 0.283 / -0.371 vs 0.230, sign opposed to MolLogP |
+| min(NumHDonors, 3) | polar desolvation burden | SPAN_C | beta -0.0225 vs se 0.0864 |
+| Kappa3 | flexible elongated shape | SPAN_C | beta 0.135 vs se 0.237; r 0.744 with max(NumRotatableBonds-6,0) |
+| Phi | flexible elongated shape | SPAN_B | beta 0.0743 vs se 0.212; r 0.819 with VMcGowan |
+| NHOHCount | polar desolvation burden | SPAN_B | beta 0.00746 vs se 0.0531 |
+| indicator(N-dealkylation_substrate_type_2) | protonated basic nitrogen | SPAN_B | beta -0.0185 vs se 0.0712, sign against its [24,111] prior |
+| VMcGowan | molecular bulk | CORE10 | beta -0.0948 vs se 0.272; r 0.895 with Kappa2; sd 0.095 vs 1.35 for ln1p(LabuteASA) |
+| ErG_pos_Ar_near | cationic amphiphilicity | GEO_BANDS | beta 0.00512 vs se 0.0617, 2/5 sign splits |
+| Aliphatic_carboxylic_acid | anionic acid centre | SPAN_C | beta 0.0655 vs se 0.209; r 0.693 with indicator(nAnion74) |
+| (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7 + SlogP_VSA12) / LabuteASA | lipophilic aromatic surface | SPAN_B, LIPO_SURF | beta -0.418 against mean_by_Y_bin ordering 0.428→0.517; LIPO_SURF 0.740, worst arm |
+
+## 8. Transfer
+
+| phenomenon | descriptors | transfer |
+|---|---|---|
+| protonated basic nitrogen | nCation74, nCationPartial74 | rule over ionisable groups, scaffold-independent; a novel scaffold's amine is typed the same way. CAT_ION 0.840 vs motif-bound CAT_FRAG 0.798 — motif encodings do not transfer |
+| protonated basic nitrogen | indicator(Piperidine_ring), indicator(Piperazine_ring) | train_val feature: named rings of this chemotype; a novel scaffold may be basic with no such ring. CAT_FRAG coefficient_profile |
+| anionic acid centre | nAnion74 | rule over acid groups; the repulsion is electrostatic, carried by any novel anion. Prior [38,7] |
+| lipophilic aromatic surface | MolLogP | atom-additive, defined on any structure; largest solo beta 1.20 (LIPO_LOGP) |
+| lipophilic aromatic surface | NumAromaticRings + nAromAtom/HeavyAtomCount together | train_val feature: r 0.825 makes the pair's split arbitrary, LIPO_AROM flips nAromAtom/HeavyAtomCount to -0.904. Carry one |
+| polar desolvation burden | TPSA / LabuteASA, TopoPSA / LabuteASA | size-free fraction, so a larger novel molecule is not scored by absolute polar area; facing quartiles nearly disjoint |
+| polar desolvation burden | TPSA | absolute area drifts with the size distribution of novel chemistry; CORE8 pairs it with MolWt (r 0.433) so the split is train_val-specific |
+| molecular bulk | ln1p(LabuteASA) | compressed scale keeps novel extreme sizes inside the fitted range; beta 1.36 stable 5/5 |
+| molecular bulk | MolWt | linear and unbounded (max 838): a heavier novel molecule extrapolates. CORE8/SPAN_A se 0.210/0.337 |
+| cationic amphiphilicity | ErG_pos_Ar_mid | topological pharmacophore separation, scaffold-free by construction; lowest se in batch |
+| cationic amphiphilicity | indicator(nCation74) * MolLogP | zero for every neutral molecule; a novel neutral blocker (Nitrile [4,36], Alkyl_halide [5,31]) is unrepresented unless MolLogP also carried |
+| halogen and polarisable apolar substitution | nX, indicator(Halogen_any) | element count, defined on any structure; prior [38,157] |
+| fused planar aromatic core | n10FaRing, NumAromaticCarbocycles | ring-system topology, not a named scaffold; novel fused cores counted the same |
+| aromatic-periphery substitution | indicator(Para-hydroxyphenyl), indicator(Nitrile) | SMARTS on the periphery, present-only; [15,91] and [4,36] are train_val prevalences and 10% prevalence transfers thinly |
+| skeletal complexity density | FpDensityMorgan2 | environments per heavy atom, size-free, defined on any graph |
+| cation-to-hydrophobe pairing | ErG_pos_Hf_mid | topological, scaffold-free; Hf node includes aliphatic rings so it fires where no aromatic arm exists |
+| flexible elongated shape | NumRotatableBonds, FractionCSP3 | counts on bonds/carbons, scaffold-free; small but 5/5 stable sign |
+| flexible elongated shape | Kappa2, Kappa3, Phi | mutually collinear (r 0.89, 0.82), signs flip between SHP_TOPO and SPAN_A — train_val feature |
+
+## 9. Plan
+
+| investigation | draws on | research question | hypotheses |
+|---|---|---|---|
+| core_shorten | CORE8, SIZE_ASA, SPAN_A | Does the seven-driver card shorten to the six columns with largest stable contribution sd without loss, and does the polar burden survive ablation at length 4? | CORE6, CORE4 |
+| size_polar_encoding | CORE8, SIZE_ASA, POL_SURF, SPAN_B | At CORE8's capacity, does bulk re-encoded as ln1p(LabuteASA) and polar burden re-encoded as a surface fraction beat MolWt+TPSA? | C8_ASA, C8_FRAC |
+| halogen | CORE6, LIPO_SURF, Halogen_any | Does an explicit halogen count add over MolLogP, which already sums halogen atom contributions? | HAL7 |
+| fused_core | CORE6, LIPO_AROM, Bicyclic_ring_system | Does fused-ring-system topology add over aromatic ring count and MolLogP? | FUSE7 |
+| complexity_density | CORE6, SIZE_ASA | Does per-atom environment variety add over total surface, i.e. is the cavity reading variety or size? | CPLX7 |
+| amphiphile_coupling | CORE6, INT_AMPH, CORE10 | Does the cation×lipophilicity product add over ErG_pos_Ar_mid plus separate nCation74 and MolLogP? | AMPH7 |
+| pharmacophore_arms | CORE6, GEO_MID, GEO_BANDS | Is the hydrophobe node (Hf) a separate arm from the aromatic centre, and does the far band add once near is removed? | GEO_HF9 |
+| periphery | CORE6, chemistry_prior | Do aromatic-periphery fragment flags add over bulk, lipophilicity and aromatic pharmacophore? | PERIPH9 |
+| lipo_reencode | CORE10, SPAN_B, LIPO_AROM | With NumAromaticRings dropped, does the lipo/polar atom-contribution pair plus aromatic density plus halogen surface beat single MolLogP at length 10? | LIPO_SPLIT10 |
+| build_up | CORE8, CORE6, all Candidates | Do the new phenomena accumulate — six-driver core plus halogen, fused core, complexity, coupling at 11, and at 14 with periphery and partial bases? | NEW11, BUILD14 |
+| span | all | Every phenomenon of the batch plus every phenomenon added, Removals excluded | SPAN_ASSEMBLE |
+
+## 10. Critique
+
+| step | critique | revision |
+|---|---|---|
+| Endpoint | Named exclusion, anchoring and access as separate processes but the trap-based block of large lipophiles is also a plain partition effect: ln1p(LabuteASA)'s beta 1.36 may simply be size, not cavity fit. Bulk must stay in every built-up card or the lipophilicity column absorbs size and inverts, as MolLogP did in CORE8 (0.0696). | no change |
+| Ranking | Ranks by mean only; CORE8 0.859±0.031 and SIZE_ASA 0.849±0.036 are within one sd on 5 splits and SIZE_ASA carries 3 fewer columns. Treating CORE8 as the sole base risks carrying NumRotatableBonds and NumAromaticRings on noise. The build-up cards therefore start from CORE6, not CORE8, and CORE8's two extra columns are re-tested explicitly. | C8_ASA, C8_FRAC: keep NumRotatableBonds and NumAromaticRings so the CORE6-vs-CORE8 difference is measurable |
+| Intake | Read MolLogP's collapse in CORE8 as collinearity, but MolLogP also correlates with ln1p(LabuteASA) at r 0.498; a card carrying MolLogP, ln1p(LabuteASA) and NumAromaticRings gives the lipophilic phenomenon three partly overlapping columns. NEW11 as planned carried NumAromaticRings on top of MolLogP with no aromatic-density alternative. | NEW11: remove NumAromaticRings, keep MolLogP and add n10FaRing so the aromatic aspect enters as ring topology not ring count |
+| Census | Lists nCation74 as the same encoding across a dozen cards, hiding that its beta ranges 0.26-0.86 purely by what it is carried with; the low CORE8 value is the ErG_pos_Ar_mid overlap (r 0.392), not weak basicity. Cards carrying both must not be read as demoting basicity. | no change |
+| Alternatives | Offered `nAnionPartial74` inside `indicator(nAnion74) + indicator(nAnionPartial74)`; nAnionPartial74 has no session_descriptors row, so its prevalence is unknown and it could be near-constant, adding a dead column. Not used in any authored card. | no change |
+| Candidates | `nCl + nBr + nI` duplicates `nX` minus fluorine; carrying both is one column repeated. `ln1p(BertzCT) / HeavyAtomCount` overlaps FpDensityMorgan2 as complexity-per-atom. Take one per phenomenon: `nX` for halogen, `FpDensityMorgan2` for complexity. `indicator(Aryl_methyl_group)` at [24,84] tracks Benzene_ring prevalence and adds little beyond aromatic content. | PERIPH9: keep indicator(Para-hydroxyphenyl) and indicator(Nitrile), drop indicator(Aryl_methyl_group), add indicator(Halogen_any) is **not** applied (belongs to the halogen phenomenon, tested in HAL7) — PERIPH9 stays at 8 descriptors |
+| Removals | Removing (SlogP_VSA5+6+7+12)/LabuteASA on a sign flip conflates encoding failure with collinearity — it flipped only beside TopoPSA/LabuteASA (r -0.639). But LIPO_SURF, where it stood nearly alone, scored 0.740, the batch minimum, so the removal holds. SlogP_VSA12 alone (Cl/Br/S) is a different column and survives as a halogen encoding. | LIPO_SPLIT10: `SlogP_VSA12 / LabuteASA` retained as the halogen encoding, not as the lipophilicity encoding |
+| Transfer | Rated ln1p(LabuteASA) as good transfer for compression, but ln1p is monotone — it does not bound extrapolation, it only flattens slope. Equally, TPSA/LabuteASA has max 2.31 with p90 0.791, so a few molecules dominate its z-score. Both stay, but a card carrying TPSA/LabuteASA should not also carry TopoPSA/LabuteASA (near-identical: means 0.718/0.345 vs 0.772/0.365). | no card carries both ratios |
+| Plan | Complexity, halogen, fused core and coupling each enter only one +1 card against CORE6 and then all four together in NEW11; if CORE6 itself is weaker than CORE8 every +1 comparison is against a moving baseline. CORE6 is therefore authored and is the explicit control for HAL7, FUSE7, CPLX7, AMPH7, GEO_HF9, PERIPH9. Also: FractionCSP3 (beta -0.137/-0.175, sign stable 5/5 in both cards carrying it) is never carried in the build-up. | BUILD14: add FractionCSP3 |
+| Authoring | Composed forms must hold across each operand's range: `TPSA / LabuteASA` — LabuteASA > 0 always, no NaN; `indicator(nCation74) * MolLogP` — defined for negative MolLogP, gives 0 for neutrals, so MolLogP must accompany it (AMPH7, NEW11, BUILD14, SPAN_ASSEMBLE all carry MolLogP); `ErG_pos_Hf_mid`, `n10FaRing`, `nX`, `FpDensityMorgan2` are raw registry keys, no composition. | no change |
+
+## 11-12. Authoring and Span
+
+Authored below: CORE4, CORE6, C8_ASA, C8_FRAC, HAL7, FUSE7, CPLX7, AMPH7, GEO_HF9, PERIPH9, LIPO_SPLIT10, NEW11, BUILD14, SPAN_ASSEMBLE.
+
+`SPAN_ASSEMBLE` carries: protonated basic nitrogen (nCation74, nCationPartial74), anionic acid centre (nAnion74), lipophilic aromatic surface (MolLogP, NumAromaticRings), polar desolvation burden (TPSA / LabuteASA), molecular bulk (ln1p(LabuteASA)), cationic amphiphilicity (ErG_pos_Ar_mid, indicator(nCation74) * MolLogP), flexible elongated shape (NumRotatableBonds, FractionCSP3), halogen and polarisable apolar substitution (nX), fused planar aromatic core (n10FaRing, NumAromaticCarbocycles), skeletal complexity density (FpDensityMorgan2), aromatic-periphery substitution (indicator(Para-hydroxyphenyl), indicator(Nitrile)), cation-to-hydrophobe pairing (ErG_pos_Hf_mid) — all Removals descriptors excluded.
+
+## Hypothesis config NDJSON
+
+**Filename:** `It2.ndjson`
+
+```ndjson
+{"hypothesis_id": "CORE4", "hypothesis_note": "core_shorten, minimum arm. Shortens SIZE_ASA by ablating polar desolvation burden, so that phenomenon's contribution separates at low capacity. Protonated basic nitrogen: nCation74. Anionic acid centre: nAnion74 (chemistry_prior Carboxylic_acid [38,7]). Lipophilic aromatic surface: MolLogP (solo beta_std 1.20, se 0.0606 in LIPO_LOGP). Molecular bulk: ln1p(LabuteASA), the strongest stable column of iteration 1 (beta_std 1.36, se 0.188). Axes: shorten from SIZE_ASA (5 -> 4), ablate polar desolvation burden.", "descriptors": ["MolLogP", "nCation74", "nAnion74", "ln1p(LabuteASA)"]}
+{"hypothesis_id": "CORE6", "hypothesis_note": "core_shorten, control arm and the baseline every +1 investigation of this batch is measured against. Six columns, one per phenomenon with the largest stable contribution sd in iteration 1. Protonated basic nitrogen: nCation74. Anionic acid centre: nAnion74. Lipophilic aromatic surface: MolLogP. Polar desolvation burden re-encoded size-free: TPSA / LabuteASA (mean_by_Y_bin 0.718 vs 0.345, facing quartiles 0.404 vs 0.448). Molecular bulk: ln1p(LabuteASA). Cationic amphiphilicity: ErG_pos_Ar_mid (lowest se in batch, 0.019-0.058). Axes: shorten from CORE8 (8 -> 6), ablate flexible elongated shape and aromatic ring count, re-encode TPSA as TPSA / LabuteASA and MolWt as ln1p(LabuteASA). Removals applied: no Carboxylic_acid, no indicator(nCation74), no NumHDonors, no Kappa2.", "descriptors": ["MolLogP", "nCation74", "nAnion74", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid"]}
+{"hypothesis_id": "C8_ASA", "hypothesis_note": "size_polar_encoding arm. CORE8 (0.859, best of iteration 1) with molecular bulk alone re-encoded: MolWt -> ln1p(LabuteASA), since MolWt beta_std 0.838 at se 0.210 is linear and unbounded to 838 while ln1p(LabuteASA) reached 1.36 at se 0.188 on five columns. Protonated basic nitrogen: nCation74. Anionic acid centre: nAnion74. Lipophilic aromatic surface: MolLogP, NumAromaticRings. Polar desolvation burden: TPSA. Cationic amphiphilicity: ErG_pos_Ar_mid. Flexible elongated shape: NumRotatableBonds. Axes: re-encode one phenomenon at fixed capacity 8. Critique of Ranking applied: NumRotatableBonds and NumAromaticRings retained so the CORE6-vs-CORE8 difference stays measurable.", "descriptors": ["nCation74", "nAnion74", "MolLogP", "TPSA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "NumRotatableBonds", "NumAromaticRings"]}
+{"hypothesis_id": "C8_FRAC", "hypothesis_note": "size_polar_encoding arm, both size-linked phenomena re-encoded size-free against C8_ASA and CORE8. Polar desolvation burden: TPSA / LabuteASA in place of TPSA, since absolute polar area is read against the train_val size distribution while the fraction is not, and TopoPSA / LabuteASA carried the largest stable |beta_std| of iteration 1 (-1.12, se 0.125). Molecular bulk: ln1p(LabuteASA). Protonated basic nitrogen: nCation74. Anionic acid centre: nAnion74. Lipophilic aromatic surface: MolLogP, NumAromaticRings. Cationic amphiphilicity: ErG_pos_Ar_mid. Flexible elongated shape: NumRotatableBonds. Axes: re-encode two phenomena at fixed capacity 8. Critique of Transfer applied: only one polar ratio carried, TopoPSA / LabuteASA omitted as near-identical.", "descriptors": ["nCation74", "nAnion74", "MolLogP", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "NumRotatableBonds", "NumAromaticRings"]}
+{"hypothesis_id": "HAL7", "hypothesis_note": "halogen investigation, isolating a phenomenon no hypothesis_card of iteration 1 carried. Halogen and polarisable apolar substitution: nX, the total halogen count; chemistry_prior puts Halogen_any at [38,157] and Alkyl_halide at [5,31], and chloro/bromo substituents are near-neutral in charge but lipophilic and polarisable, so MolLogP may under-weight them. All six CORE6 columns held fixed: nCation74, nAnion74, MolLogP, TPSA / LabuteASA, ln1p(LabuteASA), ErG_pos_Ar_mid. Axes: add one phenomenon, lengthen 6 -> 7. Critique of Candidates applied: nX only, nCl + nBr + nI dropped as a repeated column.", "descriptors": ["MolLogP", "nCation74", "nAnion74", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "nX"]}
+{"hypothesis_id": "FUSE7", "hypothesis_note": "fused_core investigation, isolating a phenomenon no hypothesis_card of iteration 1 carried. Fused planar aromatic core stacking on the Phe656 wall: n10FaRing, fused aromatic ring systems of ten atoms (naphthalene, quinoline, indole-type cores counted by system not by ring); chemistry_prior Bicyclic_ring_system [55,202]. Tests whether ring-system topology adds over MolLogP, which sums atom contributions and is blind to fusion. All six CORE6 columns held fixed. Axes: add one phenomenon, lengthen 6 -> 7. Encoded as ring topology rather than a named scaffold so it transfers to structurally novel fused cores.", "descriptors": ["MolLogP", "nCation74", "nAnion74", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "n10FaRing"]}
+{"hypothesis_id": "CPLX7", "hypothesis_note": "complexity_density investigation, isolating a phenomenon no hypothesis_card of iteration 1 carried. Skeletal complexity density: FpDensityMorgan2, distinct Morgan environments per heavy atom - low for repetitive symmetric skeletons, high for varied ones. Endpoint reading: the finite cavity reads per-atom variety of contacts, and iteration 1 gave molecular bulk a contribution sd of 1.36 against flexible elongated shape's 0.29, so the question is whether that column is atom count or contact variety. All six CORE6 columns held fixed. Axes: add one phenomenon, lengthen 6 -> 7. Critique of Candidates applied: FpDensityMorgan2 only, ln1p(BertzCT) / HeavyAtomCount dropped as an overlapping complexity-per-atom column.", "descriptors": ["MolLogP", "nCation74", "nAnion74", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "FpDensityMorgan2"]}
+{"hypothesis_id": "AMPH7", "hypothesis_note": "amphiphile_coupling investigation. Cationic amphiphilicity carried twice, as topological separation and as the coupled product: ErG_pos_Ar_mid plus indicator(nCation74) * MolLogP, the ammonium reaching Tyr652 only while apolar arms occupy the Phe656 wall. INT_AMPH showed the product alone reaches 0.781 with beta_std 1.33, and CORE10 fitted the two amphiphilicity columns to a joint contribution sd of 0.763; this arm asks whether the product still adds once nCation74 and MolLogP both enter separately. All six CORE6 columns held fixed. Axes: add a second encoding of one phenomenon, lengthen 6 -> 7. MolLogP retained so the product's zero for every neutral molecule does not leave non-basic lipophiles unranked (chemistry_prior Nitrile [4,36], Alkyl_halide [5,31]).", "descriptors": ["MolLogP", "nCation74", "nAnion74", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "indicator(nCation74) * MolLogP"]}
+{"hypothesis_id": "GEO_HF9", "hypothesis_note": "pharmacophore_arms investigation. Cation-to-hydrophobe pairing, untested in iteration 1: ErG_pos_Hf_mid places the hydrophobe node at branch carbons, thioether S, ketone C and each aliphatic ring, so it fires on saturated lipophilic arms where no aromatic centre exists; ErG_Hf_Ar_mid pairs that hydrophobe with an aromatic centre at the same separation. Cationic amphiphilicity re-encoded across the bands that earned coefficients: ErG_pos_Ar_mid (beta_std 0.734-0.778) and ErG_pos_Ar_far (0.345), with ErG_pos_Ar_near removed per Removals (beta_std 0.005 against se 0.062, 2/5 sign splits). Six CORE6 columns held fixed. Axes: add one phenomenon and re-encode another, lengthen 6 -> 9.", "descriptors": ["MolLogP", "nCation74", "nAnion74", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "ErG_pos_Ar_far", "ErG_pos_Hf_mid", "ErG_Hf_Ar_mid"]}
+{"hypothesis_id": "PERIPH9", "hypothesis_note": "periphery investigation, a phenomenon no hypothesis_card of iteration 1 carried. Aromatic-periphery substitution: indicator(Para-hydroxyphenyl), an open activated para position, chemistry_prior [15,91]; indicator(Nitrile), an electron-withdrawing aryl substituent, [4,36]. These are the two fragment classes whose count_by_Y_bin separates the Y-bins most sharply on the blocker side after the basic rings already encoded by ionisation rule. Six CORE6 columns held fixed. Axes: add one phenomenon, lengthen 6 -> 8. Critique of Candidates applied: indicator(Aryl_methyl_group) dropped, its [24,84] tracking Benzene_ring prevalence rather than a distinct aspect. Transfer caveat recorded: both flags are 10-26% prevalence in train_val and carry thinly to novel scaffolds.", "descriptors": ["MolLogP", "nCation74", "nAnion74", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "indicator(Para-hydroxyphenyl)", "indicator(Nitrile)"]}
+{"hypothesis_id": "LIPO_SPLIT10", "hypothesis_note": "lipo_reencode investigation at capacity 10. Lipophilic aromatic surface decomposed into the Wildman-Crippen pair plus aromatic density: MolLogP_lipo, MolLogP_polar (the pair, not the total) and nAromAtom / HeavyAtomCount, with NumAromaticRings dropped since r 0.825 between them flipped nAromAtom / HeavyAtomCount to -0.904 in LIPO_AROM. Halogen and polarisable apolar substitution: SlogP_VSA12 / LabuteASA, the Cl/Br/S surface fraction. Protonated basic nitrogen: nCation74. Anionic acid centre: nAnion74. Polar desolvation burden: TPSA / LabuteASA. Molecular bulk: ln1p(LabuteASA). Cationic amphiphilicity: ErG_pos_Ar_mid. Flexible elongated shape: NumRotatableBonds. Axes: decompose one phenomenon, add halogen, lengthen 6 -> 10. Critique of Removals applied: SlogP_VSA12 retained only as the halogen encoding, the pooled (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7 + SlogP_VSA12) / LabuteASA excluded after LIPO_SURF scored 0.740.", "descriptors": ["MolLogP_lipo", "MolLogP_polar", "nAromAtom / HeavyAtomCount", "SlogP_VSA12 / LabuteASA", "nCation74", "nAnion74", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "NumRotatableBonds"]}
+{"hypothesis_id": "NEW11", "hypothesis_note": "build_up investigation, all four newly added phenomena together on the CORE6 base. Halogen and polarisable apolar substitution: nX (Halogen_any [38,157]). Fused planar aromatic core: n10FaRing (Bicyclic_ring_system [55,202]). Skeletal complexity density: FpDensityMorgan2. Cationic amphiphilicity as separation and as coupling: ErG_pos_Ar_mid, indicator(nCation74) * MolLogP. Protonated basic nitrogen: nCation74. Anionic acid centre: nAnion74. Lipophilic aromatic surface: MolLogP. Polar desolvation burden: TPSA / LabuteASA. Molecular bulk: ln1p(LabuteASA). Read against HAL7, FUSE7, CPLX7 and AMPH7, which each carry one of these alone. Axes: add four phenomena, lengthen 6 -> 11. Critique of Intake applied: NumAromaticRings removed, the aromatic aspect entering as n10FaRing ring topology so MolLogP, ln1p(LabuteASA) and a ring count do not share three overlapping columns.", "descriptors": ["MolLogP", "nCation74", "nAnion74", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "indicator(nCation74) * MolLogP", "nX", "n10FaRing", "FpDensityMorgan2", "NumRotatableBonds"]}
+{"hypothesis_id": "BUILD14", "hypothesis_note": "build_up investigation at capacity 14, testing whether AUROC keeps rising past the 8-descriptor plateau of iteration 1 once the added columns carry new phenomena instead of duplicate encodings. Protonated basic nitrogen: nCation74 with nCationPartial74 (beta_std 0.460, se 0.0698 in CAT_ION; Imidazole_ring [5,38]). Anionic acid centre: nAnion74. Lipophilic aromatic surface: MolLogP. Polar desolvation burden: TPSA / LabuteASA. Molecular bulk: ln1p(LabuteASA). Cationic amphiphilicity: ErG_pos_Ar_mid, indicator(nCation74) * MolLogP. Flexible elongated shape: NumRotatableBonds, FractionCSP3. Halogen and polarisable apolar substitution: nX. Fused planar aromatic core: n10FaRing. Skeletal complexity density: FpDensityMorgan2. Aromatic-periphery substitution: indicator(Para-hydroxyphenyl). Axes: add five phenomena, lengthen 6 -> 14. Critique of Plan applied: FractionCSP3 added, its sign stable in 5/5 splits in both SHP_FLEX and CORE10 yet never carried in a built-up card. Removals all honoured: no MolWt, no Kappa keys, no Phi, no threshold columns, no fragment-motif basicity flags.", "descriptors": ["MolLogP", "nCation74", "nCationPartial74", "nAnion74", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "indicator(nCation74) * MolLogP", "NumRotatableBonds", "FractionCSP3", "nX", "n10FaRing", "FpDensityMorgan2", "indicator(Para-hydroxyphenyl)"]}
+{"hypothesis_id": "SPAN_ASSEMBLE", "hypothesis_note": "Span of the batch: every phenomenon the iteration-1 hypothesis_cards name, each at its best-scoring encoding, plus every phenomenon this batch adds, with the Removals descriptors excluded. Protonated basic nitrogen: nCation74, nCationPartial74. Anionic acid centre: nAnion74. Lipophilic aromatic surface: MolLogP, NumAromaticRings. Polar desolvation burden: TPSA / LabuteASA. Molecular bulk: ln1p(LabuteASA). Cationic amphiphilicity: ErG_pos_Ar_mid, indicator(nCation74) * MolLogP. Flexible elongated shape: NumRotatableBonds, FractionCSP3. Halogen and polarisable apolar substitution: nX. Fused planar aromatic core: n10FaRing, NumAromaticCarbocycles. Skeletal complexity density: FpDensityMorgan2. Aromatic-periphery substitution: indicator(Para-hydroxyphenyl), indicator(Nitrile). Cation-to-hydrophobe pairing: ErG_pos_Hf_mid. Excluded per Removals: Carboxylic_acid, indicator(nCation74), NumHDonors, Kappa2, Kappa3, Phi, NHOHCount, VMcGowan, ErG_pos_Ar_near, max(TPSA - 75, 0), max(MolLogP - 3, 0), min(NumHDonors, 3), Aliphatic_carboxylic_acid, indicator(N-dealkylation_substrate_type_2), the pooled SlogP apolar fraction - no phenomenon is lost by these, each being carried by another descriptor here. Capacity 18 follows the descriptors[]:AUROC relation of iteration 1, which was flat, not falling, from 8 to 15.", "descriptors": ["nCation74", "nCationPartial74", "nAnion74", "MolLogP", "NumAromaticRings", "TPSA / LabuteASA", "ln1p(LabuteASA)", "ErG_pos_Ar_mid", "indicator(nCation74) * MolLogP", "NumRotatableBonds", "FractionCSP3", "nX", "n10FaRing", "NumAromaticCarbocycles", "FpDensityMorgan2", "indicator(Para-hydroxyphenyl)", "indicator(Nitrile)", "ErG_pos_Hf_mid"]}
+```

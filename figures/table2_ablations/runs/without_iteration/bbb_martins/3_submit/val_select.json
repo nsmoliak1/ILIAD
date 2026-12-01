@@ -1,0 +1,44 @@
+{
+ "run_timestamp": "1001_1422",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "ionclass",
+ "ranked": [
+  {
+   "hypothesis_id": "ionclass",
+   "val_mean": 0.867,
+   "n_descriptors": 23,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "surface_interact",
+   "val_mean": 0.865,
+   "n_descriptors": 24,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "full_balance",
+   "val_mean": 0.864,
+   "n_descriptors": 29,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "surface",
+   "val_mean": 0.859,
+   "n_descriptors": 21,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "interact",
+   "val_mean": 0.857,
+   "n_descriptors": 18,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "core_scalar",
+   "val_mean": 0.854,
+   "n_descriptors": 12,
+   "card_order": 0
+  }
+ ]
+}

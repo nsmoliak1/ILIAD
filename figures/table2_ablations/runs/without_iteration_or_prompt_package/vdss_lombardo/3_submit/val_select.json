@@ -1,0 +1,104 @@
+{
+ "run_timestamp": "1001_1834",
+ "val_key": "val_Spearman",
+ "direction": "higher_is_better",
+ "chosen": "h14_erg_pharmacophore",
+ "ranked": [
+  {
+   "hypothesis_id": "h14_erg_pharmacophore",
+   "val_mean": 0.635,
+   "n_descriptors": 16,
+   "card_order": 13
+  },
+  {
+   "hypothesis_id": "h11_estate",
+   "val_mean": 0.608,
+   "n_descriptors": 22,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "h15_composite",
+   "val_mean": 0.605,
+   "n_descriptors": 27,
+   "card_order": 14
+  },
+  {
+   "hypothesis_id": "h08_logp_split",
+   "val_mean": 0.597,
+   "n_descriptors": 11,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "h07_acid_detail",
+   "val_mean": 0.596,
+   "n_descriptors": 15,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "h05_mech_plus_groups",
+   "val_mean": 0.595,
+   "n_descriptors": 16,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "h13_shape_size",
+   "val_mean": 0.592,
+   "n_descriptors": 14,
+   "card_order": 12
+  },
+  {
+   "hypothesis_id": "h03_charge74",
+   "val_mean": 0.589,
+   "n_descriptors": 8,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "h04_mech_core",
+   "val_mean": 0.584,
+   "n_descriptors": 10,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "h02_ionclass",
+   "val_mean": 0.579,
+   "n_descriptors": 5,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "h10_slogp_vsa",
+   "val_mean": 0.576,
+   "n_descriptors": 15,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "h09_peoe",
+   "val_mean": 0.572,
+   "n_descriptors": 16,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "h12_extremes",
+   "val_mean": 0.571,
+   "n_descriptors": 13,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "h16_logp_base_only",
+   "val_mean": 0.569,
+   "n_descriptors": 3,
+   "card_order": 15
+  },
+  {
+   "hypothesis_id": "h06_amine_detail",
+   "val_mean": 0.527,
+   "n_descriptors": 16,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "h01_minimal",
+   "val_mean": 0.436,
+   "n_descriptors": 3,
+   "card_order": 0
+  }
+ ]
+}

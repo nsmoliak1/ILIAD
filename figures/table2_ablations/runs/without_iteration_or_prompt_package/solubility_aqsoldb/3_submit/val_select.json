@@ -1,0 +1,80 @@
+{
+ "run_timestamp": "1001_1845",
+ "val_key": "val_MAE",
+ "direction": "lower_is_better",
+ "chosen": "kitchen_sink",
+ "ranked": [
+  {
+   "hypothesis_id": "kitchen_sink",
+   "val_mean": 0.888,
+   "n_descriptors": 194,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "curated_large",
+   "val_mean": 0.999,
+   "n_descriptors": 97,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "slogp_vsa",
+   "val_mean": 1.2,
+   "n_descriptors": 17,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "fg_hbond",
+   "val_mean": 1.2,
+   "n_descriptors": 51,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "ionization",
+   "val_mean": 1.21,
+   "n_descriptors": 29,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "crystal_packing",
+   "val_mean": 1.22,
+   "n_descriptors": 19,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "esol_polar",
+   "val_mean": 1.24,
+   "n_descriptors": 9,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "estate_block",
+   "val_mean": 1.24,
+   "n_descriptors": 29,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "logp_split",
+   "val_mean": 1.25,
+   "n_descriptors": 12,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "charge_polar_vsa",
+   "val_mean": 1.26,
+   "n_descriptors": 26,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "esol_delaney",
+   "val_mean": 1.28,
+   "n_descriptors": 5,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "gse_core",
+   "val_mean": 1.33,
+   "n_descriptors": 2,
+   "card_order": 0
+  }
+ ]
+}

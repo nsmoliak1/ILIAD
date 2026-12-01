@@ -1,0 +1,16 @@
+{
+  "endpoint": "bbb_martins",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 23,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.879,
+    "sd": 0.003
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.902,
+    "sd": 0.001
+  }
+}

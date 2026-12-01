@@ -1,0 +1,120 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "descriptors_with_nan": [],
+  "unknown_descriptors": [],
+  "val_AUROC": {
+   "mean": 0.95,
+   "sd": 0.0131,
+   "splits": [
+    0.958,
+    0.935,
+    0.95,
+    0.935,
+    0.969
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 0.272,
+  "descriptors": [
+   {
+    "descriptor": "ErG_Ac_Ac_mid",
+    "beta_std": -1.29,
+    "se": 0.159,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ac_Ar_far",
+    "beta_std": -0.606,
+    "se": 0.148,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_D_Ac_near",
+    "beta_std": -0.54,
+    "se": 0.0989,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "FpDensityMorgan3 - FpDensityMorgan1",
+    "beta_std": 0.483,
+    "se": 0.0316,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MaxEStateIndex",
+    "beta_std": 0.239,
+    "se": 0.0764,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.789,
+    "se": 0.19,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHAcceptors",
+    "beta_std": 0.936,
+    "se": 0.264,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "PEOE_VSA1 + PEOE_VSA2",
+    "beta_std": 0.694,
+    "se": 0.0687,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SlogP_VSA1",
+    "beta_std": -0.0738,
+    "se": 0.0547,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "VMcGowan",
+    "beta_std": 1.35,
+    "se": 0.249,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aryl_methyl_group)",
+    "beta_std": 0.553,
+    "se": 0.0645,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Beta-amino_alcohol)",
+    "beta_std": 0.386,
+    "se": 0.0659,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nCation74) * MolLogP",
+    "beta_std": 1.17,
+    "se": 0.216,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.609,
+    "se": 0.0502,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAromAtom",
+    "beta_std": 0.962,
+    "se": 0.162,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": -0.943,
+    "se": 0.186,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

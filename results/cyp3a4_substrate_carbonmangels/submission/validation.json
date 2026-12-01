@@ -1,0 +1,66 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "descriptors_with_nan": [],
+  "unknown_descriptors": [],
+  "val_AUROC": {
+   "mean": 0.705,
+   "sd": 0.026,
+   "splits": [
+    0.692,
+    0.66,
+    0.735,
+    0.719,
+    0.718
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 0.0955,
+  "descriptors": [
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.32,
+    "se": 0.0695,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": 0.465,
+    "se": 0.104,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Allylic_oxidation_site) + indicator(Aryl_methyl_group) + indicator(N-dealkylation_substrate_type_1) + indicator(Methoxy_group) + indicator(Para-hydroxyphenyl)",
+    "beta_std": 0.294,
+    "se": 0.0608,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.377,
+    "se": 0.0542,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnionPartial74",
+    "beta_std": -0.249,
+    "se": 0.0538,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": -0.377,
+    "se": 0.059,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCationPartial74",
+    "beta_std": -0.198,
+    "se": 0.0324,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

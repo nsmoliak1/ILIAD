@@ -1,0 +1,13 @@
+{
+  "model": "claude-opus-5",
+  "phase": "submit",
+  "attempt": 1,
+  "started": "2026-09-30T19:36:31+00:00",
+  "served_model": "claude-opus-5",
+  "seconds": 500.0,
+  "usage": {
+    "input": 302268,
+    "output": 51253
+  },
+  "stop_reason": "end_turn"
+}

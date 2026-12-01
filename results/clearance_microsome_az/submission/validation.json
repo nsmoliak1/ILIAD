@@ -1,0 +1,240 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "descriptors_with_nan": [],
+  "unknown_descriptors": [],
+  "val_Spearman": {
+   "mean": 0.569,
+   "sd": 0.0392,
+   "splits": [
+    0.587,
+    0.545,
+    0.505,
+    0.59,
+    0.616
+   ]
+  },
+  "error_by_target_quantile": {
+   "bin_edges": [
+    3.0,
+    3.0,
+    10.1,
+    24.6,
+    66.0,
+    150.0
+   ],
+   "mae": [
+    8.42,
+    9.1,
+    11.2,
+    21.1,
+    81.4
+   ],
+   "signed_residual": [
+    -8.38,
+    -8.15,
+    -4.96,
+    14.3,
+    79.5
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 1.19,
+  "descriptors": [
+   {
+    "descriptor": "Aromatic_amine",
+    "beta_std": 0.0316,
+    "se": 0.00922,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "C4SP3",
+    "beta_std": 0.0246,
+    "se": 0.0136,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "EState_VSA1 + EState_VSA2",
+    "beta_std": -0.0449,
+    "se": 0.00857,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "EState_VSA9",
+    "beta_std": -0.0687,
+    "se": 0.0243,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ac_pos_mid",
+    "beta_std": 0.0436,
+    "se": 0.0135,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ar_Ar_far / HeavyAtomCount",
+    "beta_std": 0.0508,
+    "se": 0.0136,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Hf_Ar_far",
+    "beta_std": 0.0387,
+    "se": 0.00797,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Ester",
+    "beta_std": 0.0964,
+    "se": 0.00967,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Methoxy_group",
+    "beta_std": 0.0526,
+    "se": 0.00617,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.0743,
+    "se": 0.0271,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAmideBonds",
+    "beta_std": 0.0595,
+    "se": 0.00255,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumBridgeheadAtoms",
+    "beta_std": 0.0376,
+    "se": 0.018,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": -0.0774,
+    "se": 0.0129,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": 0.143,
+    "se": 0.015,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "RingCount",
+    "beta_std": 0.00967,
+    "se": 0.0247,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "Sulfide",
+    "beta_std": 0.0201,
+    "se": 0.00618,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Sulfonamide",
+    "beta_std": 0.0184,
+    "se": 0.00441,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Sulfone",
+    "beta_std": -0.0343,
+    "se": 0.017,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA_chain",
+    "beta_std": -0.0376,
+    "se": 0.0155,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA_ring",
+    "beta_std": -0.0427,
+    "se": 0.0111,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ifelse(nAnion74 > 0, 0, MolLogP)",
+    "beta_std": 0.109,
+    "se": 0.0229,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aliphatic_carboxylic_acid)",
+    "beta_std": -0.0365,
+    "se": 0.0157,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aniline) * (1 - indicator(Aromatic_amine))",
+    "beta_std": 0.0643,
+    "se": 0.00297,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aromatic_hydroxyl_phenol)",
+    "beta_std": 0.0673,
+    "se": 0.013,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nAnion74) * nX",
+    "beta_std": 0.0549,
+    "se": 0.0114,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nCation74) * MolLogP",
+    "beta_std": -0.135,
+    "se": 0.0179,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(MolLogP - 3, 0)",
+    "beta_std": -0.051,
+    "se": 0.0212,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74 + nAnionPartial74",
+    "beta_std": -0.11,
+    "se": 0.0138,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": -0.0208,
+    "se": 0.0179,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCl + nBr + nI",
+    "beta_std": 0.03,
+    "se": 0.021,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nF",
+    "beta_std": -0.0413,
+    "se": 0.00985,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nX",
+    "beta_std": -0.0152,
+    "se": 0.00729,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "run_timestamp": "1001_1437",
+ "val_key": "val_AUPRC",
+ "direction": "higher_is_better",
+ "chosen": "full_both",
+ "ranked": [
+  {
+   "hypothesis_id": "full_both",
+   "val_mean": 0.711,
+   "n_descriptors": 40,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "gate_bulk",
+   "val_mean": 0.7,
+   "n_descriptors": 20,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "surface_gate",
+   "val_mean": 0.685,
+   "n_descriptors": 19,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "surf_frag",
+   "val_mean": 0.684,
+   "n_descriptors": 28,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "ion_lipo_core",
+   "val_mean": 0.682,
+   "n_descriptors": 12,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "frag_class_bioact",
+   "val_mean": 0.673,
+   "n_descriptors": 27,
+   "card_order": 3
+  }
+ ]
+}

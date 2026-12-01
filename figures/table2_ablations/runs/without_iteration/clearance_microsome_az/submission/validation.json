@@ -1,0 +1,142 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_Spearman": {
+   "mean": 0.52,
+   "sd": 0.0524,
+   "splits": [
+    0.571,
+    0.485,
+    0.434,
+    0.563,
+    0.547
+   ]
+  },
+  "error_by_target_quantile": {
+   "bin_edges": [
+    3.0,
+    3.0,
+    10.1,
+    24.6,
+    66.0,
+    150.0
+   ],
+   "mae": [
+    8.61,
+    9.61,
+    10.2,
+    19.4,
+    87.3
+   ],
+   "signed_residual": [
+    -8.59,
+    -8.83,
+    -4.59,
+    15.8,
+    86.9
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 1.19,
+  "descriptors": [
+   {
+    "descriptor": "Aliphatic_carboxylic_acid",
+    "beta_std": -0.0663,
+    "se": 0.0196,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aniline",
+    "beta_std": 0.0335,
+    "se": 0.0103,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Ester + Lactone",
+    "beta_std": 0.0671,
+    "se": 0.0102,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "FractionCSP3",
+    "beta_std": 0.0123,
+    "se": 0.0127,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "HeavyAtomCount",
+    "beta_std": 0.177,
+    "se": 0.0172,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Methoxy_group",
+    "beta_std": 0.0559,
+    "se": 0.00841,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP * (1 - indicator(nAnion74))",
+    "beta_std": 0.281,
+    "se": 0.0435,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "N-dealkylation_substrate_type_1",
+    "beta_std": -0.0411,
+    "se": 0.0136,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": 0.0495,
+    "se": 0.0102,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Sulfide",
+    "beta_std": 0.0342,
+    "se": 0.00669,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": -0.138,
+    "se": 0.0128,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Thiazole_ring + Thiophene_ring + Furan_ring",
+    "beta_std": 0.0478,
+    "se": 0.0074,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nAnion74)",
+    "beta_std": 0.0333,
+    "se": 0.0336,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "max(MolLogP - 3, 0) * (1 - indicator(nAnion74))",
+    "beta_std": -0.136,
+    "se": 0.0337,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": -0.0957,
+    "se": 0.00763,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nX",
+    "beta_std": -0.103,
+    "se": 0.0102,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

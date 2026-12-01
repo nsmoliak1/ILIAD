@@ -1,0 +1,108 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "descriptors_with_nan": [],
+  "unknown_descriptors": [],
+  "val_AUROC": {
+   "mean": 0.879,
+   "sd": 0.0401,
+   "splits": [
+    0.802,
+    0.877,
+    0.904,
+    0.902,
+    0.91
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 1.11,
+  "descriptors": [
+   {
+    "descriptor": "ErG_pos_Ar_mid",
+    "beta_std": 0.281,
+    "se": 0.0137,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "FractionCSP3",
+    "beta_std": 0.856,
+    "se": 0.143,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": -0.211,
+    "se": 0.13,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticCarbocycles",
+    "beta_std": 0.495,
+    "se": 0.164,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticRings",
+    "beta_std": 0.885,
+    "se": 0.154,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": 0.28,
+    "se": 0.0702,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA / LabuteASA",
+    "beta_std": -0.767,
+    "se": 0.199,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Nitrile)",
+    "beta_std": 0.335,
+    "se": 0.0724,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Para-hydroxyphenyl)",
+    "beta_std": 0.29,
+    "se": 0.0831,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nCation74) * MolLogP",
+    "beta_std": 0.324,
+    "se": 0.0989,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "n10FaRing",
+    "beta_std": 0.563,
+    "se": 0.111,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.743,
+    "se": 0.166,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCationPartial74",
+    "beta_std": 0.187,
+    "se": 0.0906,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nX",
+    "beta_std": 0.33,
+    "se": 0.0697,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

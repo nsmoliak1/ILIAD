@@ -1,0 +1,16 @@
+{
+  "endpoint": "half_life_obach",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 16,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.442,
+    "sd": 0.015
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.563,
+    "sd": 0.013
+  }
+}

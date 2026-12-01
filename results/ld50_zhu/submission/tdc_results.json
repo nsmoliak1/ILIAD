@@ -1,0 +1,16 @@
+{
+  "endpoint": "ld50_zhu",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 61,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.696,
+    "sd": 0.01
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.628,
+    "sd": 0.004
+  }
+}

@@ -1,0 +1,144 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "descriptors_with_nan": [],
+  "unknown_descriptors": [],
+  "val_Spearman": {
+   "mean": 0.562,
+   "sd": 0.0606,
+   "splits": [
+    0.489,
+    0.496,
+    0.647,
+    0.591,
+    0.586
+   ]
+  },
+  "error_by_target_quantile": {
+   "bin_edges": [
+    0.065,
+    1.5,
+    2.8,
+    6.2,
+    15.0,
+    1200.0
+   ],
+   "mae": [
+    2.49,
+    2.37,
+    5.4,
+    4.54,
+    70.0
+   ],
+   "signed_residual": [
+    -2.44,
+    -2.12,
+    -4.16,
+    1.88,
+    70.0
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 0.685,
+  "descriptors": [
+   {
+    "descriptor": "ErG_Ar_Hal_near + ErG_Ar_F_near",
+    "beta_std": 0.0519,
+    "se": 0.00964,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "HeavyAtomCount",
+    "beta_std": 0.627,
+    "se": 0.134,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Kappa2",
+    "beta_std": -0.228,
+    "se": 0.0597,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Lactam + Ester + Lactone",
+    "beta_std": -0.115,
+    "se": 0.0111,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP / (1 + nAnion74)",
+    "beta_std": 0.277,
+    "se": 0.0531,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP_lipo",
+    "beta_std": -0.295,
+    "se": 0.0971,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP_polar",
+    "beta_std": 0.101,
+    "se": 0.103,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NHOHCount",
+    "beta_std": 0.216,
+    "se": 0.0519,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TopoPSA / LabuteASA",
+    "beta_std": 0.0702,
+    "se": 0.0268,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aromatic_hydroxyl_phenol) + indicator(Primary_or_secondary_aliphatic_alcohol)",
+    "beta_std": -0.107,
+    "se": 0.00487,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Carboxylic_acid)",
+    "beta_std": -0.148,
+    "se": 0.0175,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Quaternary_nitrogen)",
+    "beta_std": -0.0771,
+    "se": 0.00412,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Sulfide) + indicator(Imidazole_ring) + indicator(Aromatic_amine) + indicator(Pyrrole-type_NH)",
+    "beta_std": -0.158,
+    "se": 0.00526,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nCation74) * MolLogP",
+    "beta_std": 0.056,
+    "se": 0.0196,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nBase",
+    "beta_std": -0.0799,
+    "se": 0.0296,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nFRing",
+    "beta_std": 0.0506,
+    "se": 0.00954,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

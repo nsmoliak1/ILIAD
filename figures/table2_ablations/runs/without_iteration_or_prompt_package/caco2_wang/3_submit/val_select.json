@@ -1,0 +1,98 @@
+{
+ "run_timestamp": "1001_1834",
+ "val_key": "val_MAE",
+ "direction": "lower_is_better",
+ "chosen": "h13_fraggroups",
+ "ranked": [
+  {
+   "hypothesis_id": "h13_fraggroups",
+   "val_mean": 0.396,
+   "n_descriptors": 21,
+   "card_order": 12
+  },
+  {
+   "hypothesis_id": "h14_combined30",
+   "val_mean": 0.409,
+   "n_descriptors": 34,
+   "card_order": 13
+  },
+  {
+   "hypothesis_id": "h03_ro5_plus",
+   "val_mean": 0.411,
+   "n_descriptors": 10,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "h05_ionisation",
+   "val_mean": 0.416,
+   "n_descriptors": 13,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "h06_logp_decomp",
+   "val_mean": 0.421,
+   "n_descriptors": 12,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "h02_lean5",
+   "val_mean": 0.423,
+   "n_descriptors": 5,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "h11_charge_extremes",
+   "val_mean": 0.432,
+   "n_descriptors": 14,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "h09_smr_vsa",
+   "val_mean": 0.434,
+   "n_descriptors": 13,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "h01_abs_core",
+   "val_mean": 0.448,
+   "n_descriptors": 7,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "h04_hbond_split",
+   "val_mean": 0.45,
+   "n_descriptors": 10,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "h07_slogp_vsa",
+   "val_mean": 0.452,
+   "n_descriptors": 14,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "h10_estate_profile",
+   "val_mean": 0.456,
+   "n_descriptors": 14,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "h12_shape_topo",
+   "val_mean": 0.462,
+   "n_descriptors": 13,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "h08_peoe_vsa",
+   "val_mean": 0.474,
+   "n_descriptors": 15,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "h15_counts_only",
+   "val_mean": 0.493,
+   "n_descriptors": 18,
+   "card_order": 14
+  }
+ ]
+}

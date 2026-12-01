@@ -1,0 +1,76 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.68,
+   "sd": 0.0442,
+   "splits": [
+    0.652,
+    0.612,
+    0.727,
+    0.684,
+    0.725
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 0.0855,
+  "descriptors": [
+   {
+    "descriptor": "(Tertiary_amine - Primary_amine) / (1 + Tertiary_amine + Primary_amine)",
+    "beta_std": 0.0496,
+    "se": 0.0996,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.526,
+    "se": 0.21,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP * VMcGowan",
+    "beta_std": -0.511,
+    "se": 0.189,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": -0.123,
+    "se": 0.0614,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": -0.0717,
+    "se": 0.0404,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "VMcGowan",
+    "beta_std": 0.934,
+    "se": 0.055,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Primary_amine)",
+    "beta_std": -0.111,
+    "se": 0.0601,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.359,
+    "se": 0.0458,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": -0.294,
+    "se": 0.0493,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

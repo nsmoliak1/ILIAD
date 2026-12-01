@@ -1,0 +1,16 @@
+{
+  "endpoint": "lipophilicity_astrazeneca",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 19,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.644,
+    "sd": 0.002
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.583,
+    "sd": 0.002
+  }
+}

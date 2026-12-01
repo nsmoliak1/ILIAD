@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ILIAD"
+type: software
+authors:
+  - family-names: Smoliak
+    given-names: Nicholas
+    affiliation: University of Glasgow
+    orcid: "https://orcid.org/0009-0005-3433-9269"
+license: MIT
+version: 1.1.0.dev0
+repository-code: "https://github.com/nsmoliak1/ILIAD"

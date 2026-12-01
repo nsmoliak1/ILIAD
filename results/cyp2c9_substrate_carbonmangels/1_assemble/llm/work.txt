@@ -1,0 +1,427 @@
+--- assistant ---
+## Working_Analysis
+
+### 1. Endpoint
+
+Target: binary substrate assignment for CYP P450 2C9, 534 drugs, 103 positives (prevalence 0.193), metric AUPRC, scaffold split.
+
+Processes producing the label:
+- **Binding at the 2C9 active site.** The site is medium-volume, hydrophobic, and carries a cationic recognition patch (Arg108 / Arg97) at the substrate access channel. A ligand bearing an acid proton ionised at pH 7.4, or a strongly polarised acceptor atom, is held against that patch; a lipophilic aromatic face fills the hydrophobic body. Anionic + moderately lipophilic + mid-sized is the classic 2C9 ligand.
+- **Catalytic turnover.** Binding alone is not substrate status: an abstractable atom (benzylic C-H, free aromatic *para* position, O-CH3, divalent S) must be presented to the heme oxygen. A ligand with no accessible oxidisable atom is an inhibitor, not a substrate.
+- **Competing clearance.** A drug is labelled non-substrate when another route dominates: protonated aliphatic amines are taken by 2D6, large flexible lipophiles by 3A4, acyl-oxygen linkages by esterases before any P450, sp3-rich steroid/terpenoid bulk by 3A4, dihydropyridines by 3A4. The label is therefore a *competition outcome*, not an affinity measurement — descriptors marking the rival routes act negatively.
+- **Assignment bias.** Labels merged from six publications; well-studied acidic drugs (sulfonylureas, coxibs, NSAIDs, sartans) are over-represented among positives.
+
+Combination: binding × turnover × (1 − diversion). Multiplicative in chemistry, so the anchor and the hydrophobic face are plausibly an interaction and not two additive aspects; the diversion terms are near-deterministic negatives.
+
+Phenomena implied: acid anion character; aliphatic amine cation character; hydrophobic-polar balance; molecular size and flexibility; aromatic pi extent and rigidity; exposed oxidisable C-H site; oxidisable sulfur centre; hydrolysable ester/lactone linkage; anionic anchor held at range from a lipophilic aromatic face; halogen substitution on an aromatic ring; basic heteroaromatic nitrogen available to the heme iron; neutral acyl-nitrogen (amide/urea/imide) backbone; skeleton complexity per atom.
+
+### 2. Ranking
+
+| hypothesis_id | phenomena | descriptors[] length | mean | sd | error_by_target_quantile |
+|---|---|---|---|---|---|
+| SPAN_B | all nine, aggregate/ratio/presence-sum encoding | 18 | 0.358 | 0.0488 | n/a (binary) |
+| SPAN_C | all nine, surface/pharmacophore/threshold encoding | 18 | 0.343 | 0.0410 | n/a |
+| CORE_ROUTE | acid, cation, lipo, size, aromatic, oxsite, route | 8 | 0.305 | 0.0617 | n/a |
+| CORE_NOACID | cation, lipo, size, aromatic, oxsite | 5 | 0.295 | 0.0586 | n/a |
+| CORE6 | acid, cation, lipo, size, aromatic, oxsite | 6 | 0.291 | 0.0506 | n/a |
+| MID12 | acid, cation, lipo, size, aromatic, oxsite, route, anchor interaction | 12 | 0.284 | 0.0451 | n/a |
+| PHARM_PARTS | acid, lipo, aromatic (uncoupled) | 3 | 0.283 | 0.0714 | n/a |
+| OXSITE | exposed oxidisable C-H site | 5 | 0.274 | 0.0397 | n/a |
+| SPAN_A | all nine, raw-count encoding | 18 | 0.271 | 0.0546 | n/a |
+| SULFUR | oxidisable sulfur centre | 4 | 0.266 | 0.0588 | n/a |
+| ACID_FRAG | acid anion character (group identity) | 4 | 0.260 | 0.0518 | n/a |
+| CHARGE_AB | acid, cation, acid∧cation co-occurrence | 5 | 0.255 | 0.0455 | n/a |
+| ACID_ION | acid anion character (pH-7.4 counts) | 3 | 0.249 | 0.0342 | n/a |
+| BASE_ION | aliphatic amine cation character | 4 | 0.242 | 0.0171 | n/a |
+| AROM_PLANAR | aromatic pi extent and rigidity | 4 | 0.240 | 0.0550 | n/a |
+| LIPOSIZE_WIN | hydrophobic-polar balance, size/flexibility (window) | 5 | 0.238 | 0.0197 | n/a |
+| PHARM_INT | anionic anchor at range from lipophilic aromatic face | 4 | 0.241 | 0.0363 | n/a |
+| ACID_ELEC | acid anion character (charge-centre geometry) | 4 | 0.219 | 0.0279 | n/a |
+| LIPOSIZE_LIN | hydrophobic-polar balance, size/flexibility (linear) | 3 | 0.218 | 0.0203 | n/a |
+| ROUTE_EST | hydrolysable ester/lactone linkage | 4 | 0.209 | 0.00736 | n/a |
+
+Length range spanned: 3 → 18. Mean AUPRC does **not** rise monotonically with length: 3-descriptor PHARM_PARTS (0.283) beats 18-descriptor SPAN_A (0.271); 5-descriptor CORE_NOACID (0.295) beats 12-descriptor MID12 (0.284). The two best are both 18, and the worst-but-one is 18. Encoding, not capacity, separates the top: SPAN_B/SPAN_C (presence-sums, ratios, surface fractions) beat SPAN_A (raw counts) by +0.087/+0.072 at identical length and identical phenomena. Capacity is therefore not capped here — length pays only when each added descriptor is a bounded/aggregated encoding.
+
+Regression Y-bin residuals: not applicable, two-class target.
+
+### 3. Intake
+
+Y-bins: b=0 non-substrate (431), b=1 substrate (103).
+
+**ACID_ION** — nAnion74 mean .104/.204 (n_distinct 3, min 0, p10 0, p90 1, max 2; Q1 0/0, Q3 0/0) beta +0.740 se 0.13; nAcid .123/.175 (n_distinct 4, max 3) beta −0.582 se 0.13, sign-flipped against its own bin means by r=0.87 with nAnion74; nAnionPartial74 .0302/.0485 beta +0.0998 se 0.0709. Two near-duplicate columns burn into a ±suppressor pair.
+
+**ACID_FRAG** — Sulfonamide .058/.165 (max 2) beta +0.302 se 0.0636, the single cleanest acid column; Aliphatic_carboxylic_acid .058/.107 beta +0.238 se 0.0628; Carboxylic_acid .0905/.136 beta −0.058 se 0.0802 (r 0.817 with the aliphatic key, suppressed); Tetrazole_ring .0116/.0194 beta +0.0585 se 0.0315.
+
+**ACID_ELEC** — MinPartialCharge mean −.410/−.414 (p10 −.497, p90 −.306; Q1 −.484/−.493, Q3 −.352/−.341 — middle halves overlap) beta −0.019 se 0.0305; ErG_neg_Ar_mid .0302/.068 beta +0.102 se 0.0942; ErG_neg_Hf_mid .0325/.0291 beta −0.046; ErG_D_neg_near .109/.155 beta +0.0515 se 0.0859. Every |beta| ≲ se. Charge-centre geometry alone is empty; MinPartialCharge only fires when other polarity columns are present (SPAN_C, beta −0.239 se 0.036).
+
+**BASE_ION** — indicator(Piperidine_ring)+indicator(N-dealkylation_substrate_type_2) .302/.0971 (n_distinct 3) beta −0.424 se 0.0779; nCation74 .445/.272 (max 2) beta −0.231 se 0.0562; Primary_amine .197/.107 (max 4) beta −0.264 se 0.0881; nCationPartial74 .137/.155 beta −0.0147 se 0.0393 (bin means contradict the sign; morpholine/imidazole partial bases are not 2D6 substrates).
+
+**CHARGE_AB** — nAnion74 +0.197 se 0.0559, nAnionPartial74 +0.0446; nCation74 −0.303 se 0.0442, nCationPartial74 −0.0189; indicator(nAnion74)*indicator(nCation74) .0116/.00971 beta −0.178 se 0.364, sign_splits 2 — six molecules, unfittable.
+
+**LIPOSIZE_LIN / LIPOSIZE_WIN** — MolLogP 2.88/2.99 (p10 0.865, p90 4.94) beta +0.196 se 0.0735 / +0.298 se 0.0722; MolWt 344/319 (p90 493, max 1210) beta −0.317 / −0.241; NumRotatableBonds 4.59/4.31 beta +0.0235 se 0.0514 (null); max(MolLogP−4,0) .264/.259 beta −0.131 se 0.0417; max(MolWt−450,0) 24.7/11.2 beta −0.0784 se 0.0722; max(1−MolLogP,0) .101/.084 beta +0.0378 se 0.0653. Window beats linear (+0.020) through the upper-logP cost, not the lower.
+
+**AROM_PLANAR** — NumAromaticRings 1.59/1.90 (n_distinct 7, max 6) beta +0.150 se 0.085; SPS 20.0/16.5 (p10 10.6, p90 36.9) beta −0.275 se 0.060; nAromAtom/HeavyAtomCount .395/.468 beta +0.106 se 0.214; FractionCSP3 .435/.367 beta +0.0129 se 0.193. Three mutually collinear encodings (|r| .60–.86) shred each other's se; the aspect is real (Q1 .258/.369 on the aromatic share) but needs one column.
+
+**OXSITE** — Allylic_oxidation_site .376/.0777 (max 9, p90 1) beta −0.512 se 0.154; C1SP3 3.47/2.51 (min 0, p90 7, max 19; Q1 2/1, Q3 5/3) beta −0.386 se 0.0524; Methoxy_group .297/.155 beta −0.194 se 0.0519; Para-hydroxyphenyl .225/.301 (Q3 0/0.5) beta +0.107 se 0.0625; Aryl_methyl_group .271/.369 (Q3 0/1) beta +0.0806 se 0.0461. The aspect is *two-signed*: aryl-ring sites positive, sp3/allylic/O-methyl sites negative.
+
+**ROUTE_EST** — Ester .206/.0388 beta −3.79 se 0.611; Lactone .0464/0 beta −3.57 se 0.837; the two presence composites take +2.53 se 1.82 and +0.354 se 1.30 (sign_splits 4 and 1). Four columns spanning ~2 directions; the phenomenon is real (count_by_Y_bin Ester [62,4], Lactone [20,0]) but this encoding is degenerate.
+
+**SULFUR** — nS .211/.398 (max 4) beta +0.212 se 0.0682; indicator(Thiophene_ring)+indicator(Thiazole_ring)+indicator(Sulfide) .0626/.136 beta +0.101 se 0.0847; Sulfone .00696/.0291 beta +0.102 se 0.0585; SlogP_VSA12 5.04/5.87 (p90 15.9, max 69.6) beta −0.0379 se 0.0914 (Cl/Br contamination, sign_splits 2).
+
+**CORE6 / CORE_NOACID / CORE_ROUTE** — one descriptor per phenomenon: nAnion74 +0.165 se 0.0513 / — / +0.141; nCation74 −0.311 se 0.0427 / −0.361 se 0.0509 / −0.344; MolLogP +0.129 / +0.139 / +0.103 (se ≈ 0.077 throughout, weakest core column); MolWt −0.410 se 0.0867 / −0.387 / −0.223; NumAromaticRings +0.358 se 0.0762 / +0.373 se 0.0724 / +0.274; Aryl_methyl_group +0.041/+0.046/+0.023, se ≈ its beta throughout. CORE_ROUTE adds Ester −0.457 se 0.12 and Lactone −1.54 se 0.0806.
+
+**PHARM_INT / PHARM_PARTS** — indicator(nAnion74)*MolLogP .314/.706 beta +0.262 se 0.0803; indicator(nAnion74)*NumAromaticRings .195/.408 beta +0.0195 se 0.0589; the two ErG_neg terms ≈ 0. Unbundled: nAnion74 +0.217 se 0.0566, NumAromaticRings +0.294 se 0.072, MolLogP −0.0769 se 0.0567.
+
+**MID12** — nCation74 −0.387 se 0.0615 and Ester −0.493 se 0.100 dominate; TPSA 67.1/59.4 beta −0.293 se 0.159; NumAromaticRings +0.264 se 0.135; MolWt −0.00987 se 0.183 (annihilated by TPSA, r 0.669); nAnion74 +0.0806 se 0.0933 (split with its own interaction, r 0.863); Aryl_methyl_group +0.00466.
+
+**SPAN_A** — raw counts: nCation74 −0.510 se 0.0769, Lactone −1.67 se 0.202, Allylic_oxidation_site −0.481 se 0.156, TPSA −0.399 se 0.192, Ester −0.346, Thiophene_ring +0.162 se 0.0634, MolWt +0.253 se 0.277 (sign-flipped, se > |beta|), NumAromaticRings +0.135 se 0.176 (collapsed from +0.358 in CORE6), nAnion74 +0.0941 se 0.101.
+
+**SPAN_B** — indicator(Piperidine_ring)+indicator(N-dealkylation_substrate_type_2)+indicator(Primary_amine) .464/.175 beta −0.736 se 0.0887 (|beta|/se 8.3, best in batch); indicator(Carboxylic_acid)+indicator(Sulfonamide)+indicator(Tetrazole_ring) .151/.320 (Q3 0/1) beta +0.522 se 0.113; C1SP3 −0.519 se 0.102; indicator(Ester)+indicator(Lactone) .19/.0388 beta −0.485 se 0.0617; VMcGowan 259/239 beta +0.454 se 0.336 (unstable, r 0.935 with Kappa2); indicator(Allylic_oxidation_site) .142/.0485 beta −0.429 se 0.191; nAcid −0.309 se 0.124 (suppressor of the acid sum, r 0.706); NumHDonors −0.213 se 0.139; indicator(Thiazole_ring)+indicator(Thiophene_ring) .0278/.0777 beta +0.144 se 0.0556; nAromAtom/HeavyAtomCount −0.147 se 0.0956 (sign-flipped vs bin means .395/.468); Kappa2 −0.126 se 0.156; nBase −0.0809 se 0.113; nS +0.0699 se 0.097; MolLogP_lipo/VMcGowan .0188/.0197 beta +0.0683 se 0.0511; indicator(Aryl_methyl_group)*indicator(Para-hydroxyphenyl) +0.0623 se 0.0582; MolLogP_polar −0.0434 se 0.188; ErG_neg_Ar_mid+ErG_neg_Hf_mid −0.092 se 0.0919.
+
+**SPAN_C** — indicator(nS) .169/.340 beta +0.389 se 0.0241 (|beta|/se 16, the single most stable coefficient in the batch); indicator(Ester)*(1−indicator(Carboxylic_acid)) .135/.0291 beta −0.483 se 0.122; Allylic_oxidation_site/(1+RingCount) .0892/.0243 beta −0.431 se 0.228; indicator(nCation74)*(1−indicator(nAnion74)) .408/.252 beta −0.337 se 0.106; NHOHCount 1.59/1.30 beta −0.269 se 0.0952; MinPartialCharge beta −0.239 se 0.036; HeavyAtomCount 24.1/22.2 beta −0.225 se 0.204 (r 0.831 with Phi, 0.823 with its own threshold); indicator(Para-hydroxyphenyl)*NumAromaticCarbocycles .269/.427 beta +0.204 se 0.0375; (SlogP_VSA5+SlogP_VSA6+SlogP_VSA7)/LabuteASA .463/.484 (p10 .288, p90 .659) beta +0.194 se 0.0299; Phi +0.109 se 0.14; max(HeavyAtomCount−30,0) +0.0727 se 0.127; indicator(nAnion74+nAnionPartial74) .128/.243 beta +0.0585 se 0.0677; ErG_pos_Ar_mid −0.062 se 0.0956; (SlogP_VSA1+SlogP_VSA2)/LabuteASA −0.0606 se 0.0865; ErG_Ar_Ar_near +0.0473 se 0.0589; (C2SP2+C3SP2)/(C2SP3+C3SP3+C4SP3) −0.0125 se 0.0468; Aryl_methyl_group/(1+RingCount) +0.00143 se 0.061; indicator(ErG_neg_Ar_mid)*indicator(ErG_Ac_Ar_mid) +0.00589 se 0.0689.
+
+**chemistry_prior fragments, count_by_Y_bin across Y-bins** (base rate 103/534 = 19.3% in b=1):
+Enriched in b=1: Sulfone [3,3] 50%, Sulfonamide [22,17] 44%, Urea [10,8] 44%, Thiophene_ring [8,6] 43%, Thiazole_ring [4,2] 33%, Aliphatic_carboxylic_acid [25,11] 31%, Sulfide [15,6] 29%, Aromatic_hydroxyl_phenol [29,11] 28%, Carboxylic_acid [38,14] 27%, Imide [11,4] 27%, Para-hydroxyphenyl [73,26] 26%, Aryl_methyl_group [86,30] 26%, Amide [100,33] 25%, Pyridine_ring [47,15] 24%, Tetrazole_ring [5,2], Nitrogen_on_aromatic_ring [150,42] 22%.
+Depleted in b=1: Lactone [20,0] 0%, Dihydropyridine [17,0] 0%, Morpholine_ring [7,0] 0%, Oxime [5,0] 0%, Ester [62,4] 6%, N-dealkylation_substrate_type_2 [58,4] 6%, Allylic_oxidation_site [61,5] 8%, Piperidine_ring [72,6] 8%, Nitro_group [24,2] 8%, Primary_amine [70,8] 10%, Methoxy_group [84,10] 11%, Aromatic_amine [29,4] 12%, Ketone [65,10] 13%, Aliphatic_alcohol [112,18] 14%, Ether [192,32] 14%.
+At base rate: Halogen_any [127,27] 17.5%, Benzene_ring [330,85] 20%, Tertiary_amine [296,72] 20%, Secondary_amine [190,48] 20%, Bicyclic_ring_system [190,49] 20%, Imidazole_ring [40,9] 18%.
+
+| phenomenon | hypothesis_id | descriptors | by Y-bin (mean; Q1/Q3) | coefficient (beta_std, se) | contribution sd |
+|---|---|---|---|---|---|
+| acid anion character | ACID_ION | nAnion74, nAnionPartial74, nAcid | .104/.204, .0302/.0485, .123/.175; Q1 0/0, Q3 0/0 all | +0.740/0.13; +0.0998/0.0709; −0.582/0.13 | 0.380 |
+| acid anion character | ACID_FRAG | Carboxylic_acid, Aliphatic_carboxylic_acid, Sulfonamide, Tetrazole_ring | .0905/.136, .058/.107, .058/.165, .0116/.0194; Q1 0/0, Q3 0/0 | −0.058/0.0802; +0.238/0.0628; +0.302/0.0636; +0.0585/0.0315 | 0.355 |
+| acid anion character | ACID_ELEC | MinPartialCharge, ErG_neg_Ar_mid, ErG_neg_Hf_mid, ErG_D_neg_near | −.410/−.414 (Q1 −.484/−.493, Q3 −.352/−.341); .0302/.068; .0325/.0291; .109/.155 | −0.019/0.0305; +0.102/0.0942; −0.046/0.0684; +0.0515/0.0859 | 0.142 |
+| acid anion character | CHARGE_AB | nAnion74, nAnionPartial74 | .104/.204; .0302/.0485 | +0.197/0.0559; +0.0446/0.0583 | 0.202 |
+| acid anion character | CORE6 | nAnion74 | .104/.204 | +0.165/0.0513 | 0.165 |
+| acid anion character | CORE_ROUTE | nAnion74 | .104/.204 | +0.141/0.0498 | 0.141 |
+| acid anion character | PHARM_PARTS | nAnion74 | .104/.204 | +0.217/0.0566 | 0.217 |
+| acid anion character | MID12 | nAnion74 | .104/.204 | +0.0806/0.0933 | 0.081 |
+| acid anion character | SPAN_A | nAnion74, nAnionPartial74 | .104/.204; .0302/.0485 | +0.0941/0.101; +0.0398/0.0679 | 0.102 |
+| acid anion character | SPAN_B | nAcid, indicator(Carboxylic_acid)+indicator(Sulfonamide)+indicator(Tetrazole_ring) | .123/.175; .151/.320 (Q3 0/1) | −0.309/0.124; +0.522/0.113 | 0.375 |
+| acid anion character | SPAN_C | indicator(nAnion74+nAnionPartial74), MinPartialCharge | .128/.243; −.410/−.414 | +0.0585/0.0677; −0.239/0.036 | 0.258 |
+| aliphatic amine cation character | BASE_ION | nCation74, nCationPartial74, Primary_amine, indicator(Piperidine_ring)+indicator(N-dealkylation_substrate_type_2) | .445/.272 (Q3 1/1); .137/.155; .197/.107; .302/.0971 | −0.231/0.0562; −0.0147/0.0393; −0.264/0.0881; −0.424/0.0779 | 0.598 |
+| aliphatic amine cation character | CHARGE_AB | nCation74, nCationPartial74 | .445/.272; .137/.155 | −0.303/0.0442; −0.0189/0.0323 | 0.299 |
+| aliphatic amine cation character | CORE6 | nCation74 | .445/.272 | −0.311/0.0427 | 0.311 |
+| aliphatic amine cation character | CORE_NOACID | nCation74 | .445/.272 | −0.361/0.0509 | 0.361 |
+| aliphatic amine cation character | CORE_ROUTE | nCation74 | .445/.272 | −0.344/0.0495 | 0.344 |
+| aliphatic amine cation character | MID12 | nCation74 | .445/.272 | −0.387/0.0615 | 0.387 |
+| aliphatic amine cation character | SPAN_A | nCation74, nCationPartial74 | .445/.272; .137/.155 | −0.510/0.0769; −0.129/0.0425 | 0.495 |
+| aliphatic amine cation character | SPAN_B | nBase, indicator(Piperidine_ring)+indicator(N-dealkylation_substrate_type_2)+indicator(Primary_amine) | .626/.427 (Q3 1/1); .464/.175 (Q3 1/0) | −0.0809/0.113; −0.736/0.0887 | 0.763 |
+| aliphatic amine cation character | SPAN_C | ErG_pos_Ar_mid, indicator(nCation74)*(1−indicator(nAnion74)) | .696/.553 (Q3 1/1); .408/.252 (Q3 1/0.5) | −0.062/0.0956; −0.337/0.106 | 0.372 |
+| hydrophobic-polar balance | LIPOSIZE_LIN | MolLogP | 2.88/2.99 (Q1 1.78/1.84, Q3 4.02/3.95) | +0.196/0.0735 | 0.196 |
+| hydrophobic-polar balance | LIPOSIZE_WIN | MolLogP, max(MolLogP−4,0), max(1−MolLogP,0) | 2.88/2.99; .264/.259; .101/.084 | +0.298/0.0722; −0.131/0.0417; +0.0378/0.0653 | 0.200 |
+| hydrophobic-polar balance | CORE6 | MolLogP | 2.88/2.99 | +0.129/0.077 | 0.129 |
+| hydrophobic-polar balance | CORE_NOACID | MolLogP | 2.88/2.99 | +0.139/0.0736 | 0.139 |
+| hydrophobic-polar balance | CORE_ROUTE | MolLogP | 2.88/2.99 | +0.103/0.0767 | 0.103 |
+| hydrophobic-polar balance | PHARM_PARTS | MolLogP | 2.88/2.99 | −0.0769/0.0567 | 0.077 |
+| hydrophobic-polar balance | MID12 | MolLogP, TPSA | 2.88/2.99; 67.1/59.4 (Q1 37.3/31.3, Q3 89.8/83.8) | −0.105/0.0564; −0.293/0.159 | 0.311 |
+| hydrophobic-polar balance | SPAN_A | MolLogP, TPSA | 2.88/2.99; 67.1/59.4 | −0.105/0.026; −0.399/0.192 | 0.412 |
+| hydrophobic-polar balance | SPAN_B | MolLogP_lipo/VMcGowan, MolLogP_polar, NumHDonors | .0188/.0197; −1.88/−1.68; 1.41/1.21 (Q3 2/2) | +0.0683/0.0511; −0.0434/0.188; −0.213/0.139 | 0.191 |
+| hydrophobic-polar balance | SPAN_C | (SlogP_VSA5+6+7)/LabuteASA, (SlogP_VSA1+2)/LabuteASA, NHOHCount | .463/.484 (Q1 .367/.402); .298/.271; 1.59/1.30 | +0.194/0.0299; −0.0606/0.0865; −0.269/0.0952 | 0.374 |
+| molecular size and flexibility | LIPOSIZE_LIN | MolWt, NumRotatableBonds | 344/319; 4.59/4.31 | −0.317/0.0722; +0.0235/0.0514 | 0.303 |
+| molecular size and flexibility | LIPOSIZE_WIN | MolWt, max(MolWt−450,0) | 344/319; 24.7/11.2 | −0.241/0.12; −0.0784/0.0722 | 0.307 |
+| molecular size and flexibility | CORE6 | MolWt | 344/319 | −0.410/0.0867 | 0.410 |
+| molecular size and flexibility | CORE_NOACID | MolWt | 344/319 | −0.387/0.0877 | 0.387 |
+| molecular size and flexibility | CORE_ROUTE | MolWt | 344/319 | −0.223/0.104 | 0.223 |
+| molecular size and flexibility | MID12 | MolWt, NumRotatableBonds | 344/319; 4.59/4.31 | −0.00987/0.183; +0.0612/0.0399 | 0.056 |
+| molecular size and flexibility | SPAN_A | MolWt, NumRotatableBonds | 344/319; 4.59/4.31 | +0.253/0.277; +0.00869/0.0531 | 0.259 |
+| molecular size and flexibility | SPAN_B | VMcGowan, Kappa2 | 259/239; 7.22/6.58 | +0.454/0.336; −0.126/0.156 | 0.339 |
+| molecular size and flexibility | SPAN_C | HeavyAtomCount, max(HeavyAtomCount−30,0), Phi | 24.1/22.2; 2.06/.903; 5.29/4.73 | −0.225/0.204; +0.0727/0.127; +0.109/0.14 | 0.111 |
+| aromatic pi extent and rigidity | AROM_PLANAR | NumAromaticRings, nAromAtom/HeavyAtomCount, FractionCSP3, SPS | 1.59/1.90; .395/.468; .435/.367; 20.0/16.5 | +0.150/0.085; +0.106/0.214; +0.0129/0.193; −0.275/0.06 | 0.442 |
+| aromatic pi extent and rigidity | CORE6 | NumAromaticRings | 1.59/1.90 (Q1 1/1, Q3 2/2) | +0.358/0.0762 | 0.358 |
+| aromatic pi extent and rigidity | CORE_NOACID | NumAromaticRings | 1.59/1.90 | +0.373/0.0724 | 0.373 |
+| aromatic pi extent and rigidity | CORE_ROUTE | NumAromaticRings | 1.59/1.90 | +0.274/0.0824 | 0.274 |
+| aromatic pi extent and rigidity | PHARM_PARTS | NumAromaticRings | 1.59/1.90 | +0.294/0.072 | 0.294 |
+| aromatic pi extent and rigidity | MID12 | NumAromaticRings, FractionCSP3 | 1.59/1.90; .435/.367 | +0.264/0.135; −0.0393/0.0861 | 0.290 |
+| aromatic pi extent and rigidity | SPAN_A | NumAromaticRings, FractionCSP3 | 1.59/1.90; .435/.367 | +0.135/0.176; −0.0449/0.0851 | 0.167 |
+| aromatic pi extent and rigidity | SPAN_B | nAromAtom/HeavyAtomCount, NumAromaticCarbocycles | .395/.468; 1.13/1.27 | −0.147/0.0956; +0.145/0.177 | 0.135 |
+| aromatic pi extent and rigidity | SPAN_C | ErG_Ar_Ar_near, (C2SP2+C3SP2)/(C2SP3+C3SP3+C4SP3) | 1.11/1.16; 3.87/4.72 | +0.0473/0.0589; −0.0125/0.0468 | 0.046 |
+| exposed oxidisable C-H site | OXSITE | Aryl_methyl_group, Para-hydroxyphenyl, Methoxy_group, C1SP3, Allylic_oxidation_site | .271/.369; .225/.301; .297/.155; 3.47/2.51; .376/.0777 | +0.0806/0.0461; +0.107/0.0625; −0.194/0.0519; −0.386/0.0524; −0.512/0.154 | 0.773 |
+| exposed oxidisable C-H site | CORE6 | Aryl_methyl_group | .271/.369 | +0.0407/0.0502 | 0.041 |
+| exposed oxidisable C-H site | CORE_NOACID | Aryl_methyl_group | .271/.369 | +0.0464/0.0484 | 0.046 |
+| exposed oxidisable C-H site | CORE_ROUTE | Aryl_methyl_group | .271/.369 | +0.023/0.0495 | 0.023 |
+| exposed oxidisable C-H site | MID12 | Aryl_methyl_group, Para-hydroxyphenyl | .271/.369; .225/.301 | +0.00466/0.0425; +0.0714/0.0545 | 0.072 |
+| exposed oxidisable C-H site | SPAN_A | Aryl_methyl_group, Para-hydroxyphenyl, Allylic_oxidation_site | .271/.369; .225/.301; .376/.0777 | −0.0213/0.0507; +0.0812/0.0563; −0.481/0.156 | 0.485 |
+| exposed oxidisable C-H site | SPAN_B | indicator(Aryl_methyl_group)*indicator(Para-hydroxyphenyl), C1SP3, indicator(Allylic_oxidation_site) | .0487/.0583; 3.47/2.51; .142/.0485 | +0.0623/0.0582; −0.519/0.102; −0.429/0.191 | 0.676 |
+| exposed oxidisable C-H site | SPAN_C | indicator(Para-hydroxyphenyl)*NumAromaticCarbocycles, Aryl_methyl_group/(1+RingCount), Allylic_oxidation_site/(1+RingCount) | .269/.427 (Q3 0/0.5); .0792/.102; .0892/.0243 | +0.204/0.0375; +0.00143/0.061; −0.431/0.228 | 0.477 |
+| hydrolysable ester/lactone linkage | ROUTE_EST | Ester, Lactone, indicator(Ester)+indicator(Lactone), indicator(Ester)*(1−indicator(Carboxylic_acid)) | .206/.0388; .0464/0; .19/.0388; .135/.0291 | −3.79/0.611; −3.57/0.837; +2.53/1.82; +0.354/1.30 | 3.46 |
+| hydrolysable ester/lactone linkage | CORE_ROUTE | Ester, Lactone | .206/.0388; .0464/0 | −0.457/0.12; −1.54/0.0806 | 1.755 |
+| hydrolysable ester/lactone linkage | MID12 | Ester | .206/.0388 | −0.493/0.100 | 0.493 |
+| hydrolysable ester/lactone linkage | SPAN_A | Ester, Lactone | .206/.0388; .0464/0 | −0.346/0.116; −1.67/0.202 | 1.822 |
+| hydrolysable ester/lactone linkage | SPAN_B | indicator(Ester)+indicator(Lactone) | .19/.0388 | −0.485/0.0617 | 0.485 |
+| hydrolysable ester/lactone linkage | SPAN_C | indicator(Ester)*(1−indicator(Carboxylic_acid)) | .135/.0291 | −0.483/0.122 | 0.483 |
+| oxidisable sulfur centre | SULFUR | indicator(Thiophene_ring)+indicator(Thiazole_ring)+indicator(Sulfide), nS, Sulfone, SlogP_VSA12 | .0626/.136; .211/.398; .00696/.0291; 5.04/5.87 | +0.101/0.0847; +0.212/0.0682; +0.102/0.0585; −0.0379/0.0914 | 0.327 |
+| oxidisable sulfur centre | SPAN_A | Thiophene_ring, Sulfide | .0209/.0583; .0348/.0583 | +0.162/0.0634; +0.114/0.112 | 0.198 |
+| oxidisable sulfur centre | SPAN_B | nS, indicator(Thiazole_ring)+indicator(Thiophene_ring) | .211/.398 (Q3 0/1); .0278/.0777 | +0.0699/0.097; +0.144/0.0556 | 0.189 |
+| oxidisable sulfur centre | SPAN_C | indicator(nS) | .169/.340 (Q3 0/1) | +0.389/0.0241 | 0.389 |
+| anionic anchor at range from a lipophilic aromatic face | PHARM_INT | indicator(nAnion74)*MolLogP, indicator(nAnion74)*NumAromaticRings, ErG_neg_Ar_mid, ErG_neg_Hf_mid | .314/.706; .195/.408; .0302/.068; .0325/.0291 | +0.262/0.0803; +0.0195/0.0589; −0.00738/0.0801; −0.0979/0.059 | 0.268 |
+| anionic anchor at range from a lipophilic aromatic face | MID12 | indicator(nAnion74)*MolLogP | .314/.706 | +0.112/0.0912 | 0.112 |
+| anionic anchor at range from a lipophilic aromatic face | SPAN_A | indicator(nAnion74)*MolLogP | .314/.706 | +0.0632/0.0959 | 0.063 |
+| anionic anchor at range from a lipophilic aromatic face | SPAN_B | ErG_neg_Ar_mid+ErG_neg_Hf_mid | .0626/.0971 | −0.092/0.0919 | 0.092 |
+| anionic anchor at range from a lipophilic aromatic face | SPAN_C | indicator(ErG_neg_Ar_mid)*indicator(ErG_Ac_Ar_mid) | .0186/.0485 | +0.00589/0.0689 | 0.006 |
+| acid and amine carried together | CHARGE_AB | indicator(nAnion74)*indicator(nCation74) | .0116/.00971 | −0.178/0.364 | 0.178 |
+
+**Phenomena the Evidence shows clearly govern the target** (contribution sd with |beta| ≫ se):
+1. *Aliphatic amine cation character* — negative everywhere, sd up to 0.763 (SPAN_B), |beta|/se 8.3 on the saturated-amine presence sum; best carried as a presence sum, worst as nCationPartial74.
+2. *Exposed oxidisable C-H site* — sd 0.477–0.773, two-signed: sp3/allylic/methoxy negative (Allylic −0.43 to −0.51, C1SP3 −0.39 to −0.52, Methoxy −0.19), ring-position positive (indicator(Para-hydroxyphenyl)*NumAromaticCarbocycles +0.204 se 0.0375).
+3. *Hydrolysable ester/lactone linkage* — sd 0.48 at bounded encoding, |beta|/se 7.9; raw Ester/Lactone counts blow up (|beta| 1.5–3.8) and are unstable.
+4. *Acid anion character* — sd 0.36–0.38 only where encoded as a group-presence sum (+0.522 se 0.113); pH-7.4 counts and charge geometry are weaker (0.10–0.26).
+5. *Oxidisable sulfur centre* — sd 0.389 at indicator(nS), |beta|/se 16, the most stable single column in the batch; chemistry_prior corroborates (Thiophene 43%, Sulfone 50%, Sulfide 29% in b=1).
+6. *Hydrophobic-polar balance* — only as bounded surface fractions/donor counts (SPAN_C sd 0.374, +0.194 se 0.0299); raw MolLogP flips sign across cards (+0.298 to −0.105) and does not govern.
+7. *Molecular size and flexibility* — negative, but every encoding is collinear with something else; sd collapses from 0.41 (CORE6, alone) to 0.056 (MID12, beside TPSA).
+
+Not governing on this Evidence: the anionic-anchor interaction (PHARM_INT 0.241 < PHARM_PARTS 0.283; sd ≤ 0.268 and carried almost entirely by indicator(nAnion74)*MolLogP, itself r 0.863 with nAnion74); the acid∧cation co-occurrence (6 molecules); aromatic pi extent at multi-descriptor encodings (sd 0.046–0.167 in the spans, though 0.36–0.37 alone in the cores — it is a proxy that other columns absorb).
+
+**Phenomena no hypothesis_card carries:**
+- *Neutral acyl-nitrogen backbone* — Urea [10,8] 44%, Imide [11,4] 27%, Amide [100,33] 25% in b=1; no card carries Amide/Urea/Imide/NumAmideBonds. Sulfonylurea and amide-linked acid isosteres are the archetypal 2C9 ligands.
+- *Basic heteroaromatic nitrogen* — Pyridine_ring [47,15] 24%, Nitrogen_on_aromatic_ring [150,42] 22%, Imidazole_ring [40,9]; no card carries NumAromaticHeterocycles (only NumAromaticRings, NumAromaticCarbocycles).
+- *Halogen substitution on an aromatic ring* — Halogen_any [127,27] sits at base rate, so count is uninformative; only *placement* (aryl-halogen at short separation, ErG_Ar_Hal_near / ErG_Ar_F_near) is untested. SlogP_VSA12 entered SULFUR carrying Cl/Br as contamination, never as its own aspect.
+- *Skeleton complexity per atom* — BertzCT, FpDensityMorgan*, fragCpx untested; distinct from VMcGowan (bulk) and Kappa2/Phi (elongation).
+- *Electron-rich ring activation as a separate aspect* — folded into exposed oxidisable C-H site, not given its own row (Methoxy_group, Aniline, Phenol already read it).
+
+### 4. Census
+
+| phenomenon | descriptors | hypothesis_id |
+|---|---|---|
+| acid anion character | nAnion74, nAnionPartial74, nAcid | ACID_ION |
+| acid anion character | Carboxylic_acid, Aliphatic_carboxylic_acid, Sulfonamide, Tetrazole_ring | ACID_FRAG |
+| acid anion character | MinPartialCharge, ErG_neg_Ar_mid, ErG_neg_Hf_mid, ErG_D_neg_near | ACID_ELEC |
+| acid anion character | nAnion74, nAnionPartial74 | CHARGE_AB, SPAN_A |
+| acid anion character | nAnion74 | CORE6, CORE_ROUTE, PHARM_PARTS, MID12 |
+| acid anion character | nAcid, indicator(Carboxylic_acid)+indicator(Sulfonamide)+indicator(Tetrazole_ring) | SPAN_B |
+| acid anion character | indicator(nAnion74+nAnionPartial74), MinPartialCharge | SPAN_C |
+| aliphatic amine cation character | nCation74, nCationPartial74, Primary_amine, indicator(Piperidine_ring)+indicator(N-dealkylation_substrate_type_2) | BASE_ION |
+| aliphatic amine cation character | nCation74, nCationPartial74 | CHARGE_AB, SPAN_A |
+| aliphatic amine cation character | nCation74 | CORE6, CORE_NOACID, CORE_ROUTE, MID12 |
+| aliphatic amine cation character | nBase, indicator(Piperidine_ring)+indicator(N-dealkylation_substrate_type_2)+indicator(Primary_amine) | SPAN_B |
+| aliphatic amine cation character | ErG_pos_Ar_mid, indicator(nCation74)*(1−indicator(nAnion74)) | SPAN_C |
+| hydrophobic-polar balance | MolLogP | LIPOSIZE_LIN, CORE6, CORE_NOACID, CORE_ROUTE, PHARM_PARTS |
+| hydrophobic-polar balance | MolLogP, max(MolLogP−4,0), max(1−MolLogP,0) | LIPOSIZE_WIN |
+| hydrophobic-polar balance | MolLogP, TPSA | MID12, SPAN_A |
+| hydrophobic-polar balance | MolLogP_lipo/VMcGowan, MolLogP_polar, NumHDonors | SPAN_B |
+| hydrophobic-polar balance | (SlogP_VSA5+SlogP_VSA6+SlogP_VSA7)/LabuteASA, (SlogP_VSA1+SlogP_VSA2)/LabuteASA, NHOHCount | SPAN_C |
+| molecular size and flexibility | MolWt, NumRotatableBonds | LIPOSIZE_LIN, MID12, SPAN_A |
+| molecular size and flexibility | MolWt, max(MolWt−450,0) | LIPOSIZE_WIN |
+| molecular size and flexibility | MolWt | CORE6, CORE_NOACID, CORE_ROUTE |
+| molecular size and flexibility | VMcGowan, Kappa2 | SPAN_B |
+| molecular size and flexibility | HeavyAtomCount, max(HeavyAtomCount−30,0), Phi | SPAN_C |
+| aromatic pi extent and rigidity | NumAromaticRings, nAromAtom/HeavyAtomCount, FractionCSP3, SPS | AROM_PLANAR |
+| aromatic pi extent and rigidity | NumAromaticRings | CORE6, CORE_NOACID, CORE_ROUTE, PHARM_PARTS |
+| aromatic pi extent and rigidity | NumAromaticRings, FractionCSP3 | MID12, SPAN_A |
+| aromatic pi extent and rigidity | nAromAtom/HeavyAtomCount, NumAromaticCarbocycles | SPAN_B |
+| aromatic pi extent and rigidity | ErG_Ar_Ar_near, (C2SP2+C3SP2)/(C2SP3+C3SP3+C4SP3) | SPAN_C |
+| exposed oxidisable C-H site | Aryl_methyl_group, Para-hydroxyphenyl, Methoxy_group, C1SP3, Allylic_oxidation_site | OXSITE |
+| exposed oxidisable C-H site | Aryl_methyl_group | CORE6, CORE_NOACID, CORE_ROUTE |
+| exposed oxidisable C-H site | Aryl_methyl_group, Para-hydroxyphenyl | MID12 |
+| exposed oxidisable C-H site | Aryl_methyl_group, Para-hydroxyphenyl, Allylic_oxidation_site | SPAN_A |
+| exposed oxidisable C-H site | indicator(Aryl_methyl_group)*indicator(Para-hydroxyphenyl), C1SP3, indicator(Allylic_oxidation_site) | SPAN_B |
+| exposed oxidisable C-H site | indicator(Para-hydroxyphenyl)*NumAromaticCarbocycles, Aryl_methyl_group/(1+RingCount), Allylic_oxidation_site/(1+RingCount) | SPAN_C |
+| hydrolysable ester/lactone linkage | Ester, Lactone, indicator(Ester)+indicator(Lactone), indicator(Ester)*(1−indicator(Carboxylic_acid)) | ROUTE_EST |
+| hydrolysable ester/lactone linkage | Ester, Lactone | CORE_ROUTE, SPAN_A |
+| hydrolysable ester/lactone linkage | Ester | MID12 |
+| hydrolysable ester/lactone linkage | indicator(Ester)+indicator(Lactone) | SPAN_B |
+| hydrolysable ester/lactone linkage | indicator(Ester)*(1−indicator(Carboxylic_acid)) | SPAN_C |
+| oxidisable sulfur centre | indicator(Thiophene_ring)+indicator(Thiazole_ring)+indicator(Sulfide), nS, Sulfone, SlogP_VSA12 | SULFUR |
+| oxidisable sulfur centre | Thiophene_ring, Sulfide | SPAN_A |
+| oxidisable sulfur centre | nS, indicator(Thiazole_ring)+indicator(Thiophene_ring) | SPAN_B |
+| oxidisable sulfur centre | indicator(nS) | SPAN_C |
+| anionic anchor at range from a lipophilic aromatic face | indicator(nAnion74)*MolLogP, indicator(nAnion74)*NumAromaticRings, ErG_neg_Ar_mid, ErG_neg_Hf_mid | PHARM_INT |
+| anionic anchor at range from a lipophilic aromatic face | indicator(nAnion74)*MolLogP | MID12, SPAN_A |
+| anionic anchor at range from a lipophilic aromatic face | ErG_neg_Ar_mid+ErG_neg_Hf_mid | SPAN_B |
+| anionic anchor at range from a lipophilic aromatic face | indicator(ErG_neg_Ar_mid)*indicator(ErG_Ac_Ar_mid) | SPAN_C |
+| acid and amine carried together | indicator(nAnion74)*indicator(nCation74) | CHARGE_AB |
+
+### 5. Alternatives
+
+| phenomenon | descriptors | `## Composing` subsection |
+|---|---|---|
+| acid anion character | indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring), MinPartialCharge | Presence; raw |
+| acid anion character | Carboxylic_acid, Sulfonamide, Tetrazole_ring (decomposed from the presence sum) | raw |
+| acid anion character | indicator(nAnion74 + nAnionPartial74) * (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA | Presence; Relating two quantities |
+| aliphatic amine cation character | indicator(Piperidine_ring) + indicator(N-dealkylation_substrate_type_2) + indicator(Primary_amine) | Presence |
+| aliphatic amine cation character | Piperidine_ring, N-dealkylation_substrate_type_2, Primary_amine (decomposed) | raw |
+| aliphatic amine cation character | indicator(nCation74) * (1 - indicator(nAnion74)) | Presence |
+| hydrophobic-polar balance | (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA, NHOHCount | Surface area (VSA); raw |
+| hydrophobic-polar balance | ((SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) - (SlogP_VSA1 + SlogP_VSA2)) / LabuteASA | Surface area (VSA) |
+| hydrophobic-polar balance | MolLogP_lipo / VMcGowan | Relating two quantities |
+| molecular size and flexibility | VMcGowan | raw |
+| molecular size and flexibility | VMcGowan, NumRotatableBonds | raw |
+| molecular size and flexibility | ln1p(MolWt), Kappa2 / HeavyAtomCount | Reshaping a range; Relating two quantities |
+| aromatic pi extent and rigidity | NumAromaticCarbocycles, nAromAtom / HeavyAtomCount | raw; Relating two quantities |
+| aromatic pi extent and rigidity | NumAromaticCarbocycles | raw |
+| exposed oxidisable C-H site | C1SP3, indicator(Allylic_oxidation_site), indicator(Para-hydroxyphenyl) * NumAromaticCarbocycles | raw; Presence |
+| exposed oxidisable C-H site | C1SP3, max(C1SP3 - 3, 0), C2SP3, Methoxy_group, indicator(Aryl_methyl_group), Allylic_oxidation_site / (1 + RingCount) | Splitting a range at k; Presence; Relating two quantities |
+| exposed oxidisable C-H site | Para-hydroxyphenyl, Aryl_methyl_group, Allylic_oxidation_site (decomposed) | raw |
+| hydrolysable ester/lactone linkage | indicator(Ester) + indicator(Lactone) | Presence |
+| hydrolysable ester/lactone linkage | indicator(Ester) * (1 - indicator(Carboxylic_acid)) | Presence |
+| hydrolysable ester/lactone linkage | Ester | raw |
+| oxidisable sulfur centre | indicator(nS) | Presence |
+| oxidisable sulfur centre | nS, indicator(Thiazole_ring) + indicator(Thiophene_ring) | raw; Presence |
+| anionic anchor at range from a lipophilic aromatic face | (indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring)) * (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA | Presence; Relating two quantities |
+| anionic anchor at range from a lipophilic aromatic face | (indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring)) * NumAromaticCarbocycles | Presence; Relating two quantities |
+
+### 6. Candidates
+
+| phenomenon | pattern | source | `## Composing` subsection | candidate descriptors |
+|---|---|---|---|---|
+| acid anion character | Q3 0/1 on the acid presence sum, beta +0.522 se 0.113, the largest positive coefficient in SPAN_B | SPAN_B, indicator(Carboxylic_acid)+indicator(Sulfonamide)+indicator(Tetrazole_ring) | Presence | `indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring)` |
+| acid anion character | MinPartialCharge beta −0.239 se 0.036 in SPAN_C against −0.019 se 0.031 alone in ACID_ELEC — reads only beside polarity columns | SPAN_C, MinPartialCharge | raw | `MinPartialCharge` |
+| acid anion character | count and presence of the same acid give a ±suppressor pair (nAcid vs sum, r 0.706) | SPAN_B, nAcid | raw | `nAnion74` (span only, one count column) |
+| aliphatic amine cation character | mean .464/.175, |beta|/se 8.3 | SPAN_B, indicator(Piperidine_ring)+... | Presence | `indicator(Piperidine_ring) + indicator(N-dealkylation_substrate_type_2) + indicator(Primary_amine)` |
+| aliphatic amine cation character | acid-free cation flag .408/.252, beta −0.337 se 0.106 | SPAN_C | Presence | `indicator(nCation74) * (1 - indicator(nAnion74))` |
+| hydrophobic-polar balance | lipophilic-surface fraction .463/.484, beta +0.194 se 0.0299 — the only lipophilicity column with a stable sign | SPAN_C | Surface area (VSA) | `(SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA` |
+| hydrophobic-polar balance | NHOHCount 1.59/1.30, beta −0.269 se 0.0952 | SPAN_C | raw | `NHOHCount` |
+| molecular size and flexibility | VMcGowan 259/239, beta +0.454 se 0.336 destabilised only by Kappa2 (r 0.935) | SPAN_B | raw | `VMcGowan` |
+| aromatic pi extent and rigidity | mean 1.13/1.27, Q3 2/2; the single-column form scored +0.358 se 0.076 in CORE6 | CORE6, SPAN_B | raw | `NumAromaticCarbocycles`, `nAromAtom / HeavyAtomCount` |
+| exposed oxidisable C-H site | C1SP3 3.47/2.51, Q1 2/1, Q3 5/3, p90 7 — step between bins near 3 | SPAN_B, session_descriptors | Splitting a range at k | `C1SP3`, `max(C1SP3 - 3, 0)`, `C2SP3` |
+| exposed oxidisable C-H site | .142/.0485 presence; count form has p90 1, max 9, so the count is a tail | SPAN_B, Allylic_oxidation_site | Presence; Relating two quantities | `indicator(Allylic_oxidation_site)`, `Allylic_oxidation_site / (1 + RingCount)` |
+| exposed oxidisable C-H site | .269/.427, beta +0.204 se 0.0375, the only positive site column with |beta|/se > 5 | SPAN_C | Presence | `indicator(Para-hydroxyphenyl) * NumAromaticCarbocycles` |
+| exposed oxidisable C-H site | Aryl_methyl_group mean .271/.369 but Q3 0/1 — presence, not count, separates | session_descriptors, chemistry_prior Aryl_methyl_group [86,30] | Presence | `indicator(Aryl_methyl_group)` |
+| exposed oxidisable C-H site | Methoxy_group .297/.155, beta −0.194 se 0.0519 | OXSITE | raw | `Methoxy_group` |
+| hydrolysable ester/lactone linkage | count_by_Y_bin Ester [62,4], Lactone [20,0]; bounded form beta −0.485 se 0.0617 against raw −3.79 se 0.611 | SPAN_B, ROUTE_EST | Presence | `indicator(Ester) + indicator(Lactone)`, `indicator(Ester) * (1 - indicator(Carboxylic_acid))` |
+| oxidisable sulfur centre | .169/.340, beta +0.389 se 0.0241 | SPAN_C | Presence | `indicator(nS)` |
+| oxidisable sulfur centre | Thiophene_ring [8,6], Thiazole_ring [4,2] — heteroaromatic S above base rate | chemistry_prior | Presence | `indicator(Thiazole_ring) + indicator(Thiophene_ring)`, `nS` |
+| anionic anchor at range from a lipophilic aromatic face | PHARM_INT 0.241 < PHARM_PARTS 0.283; the only live coupling column was indicator(nAnion74)*MolLogP (+0.262 se 0.080) — re-couple on the acid encoding that works | PHARM_INT, SPAN_B | Presence; Relating two quantities | `(indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring)) * (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA`, `(indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring)) * NumAromaticCarbocycles` |
+| neutral acyl-nitrogen backbone | Urea [10,8] 44%, Imide [11,4] 27%, Amide [100,33] 25% against 19.3% base; no card carries it | chemistry_prior Urea, Imide, Amide; Endpoint | Presence; raw | `NumAmideBonds`, `indicator(Urea) + indicator(Imide)` |
+| basic heteroaromatic nitrogen | Pyridine_ring [47,15], Nitrogen_on_aromatic_ring [150,42], Imidazole_ring [40,9]; heme-iron coordination untested | chemistry_prior; Endpoint | raw; Presence | `NumAromaticHeterocycles`, `indicator(Imidazole_ring) + indicator(Pyridine_ring)` |
+| aromatic halogen substitution | Halogen_any [127,27] at base rate, so count is flat; placement on a ring is untested | chemistry_prior Halogen_any; Endpoint | ErG pharmacophore pairs | `ErG_Ar_Hal_near`, `ErG_Ar_F_near`, `nX / HeavyAtomCount` |
+| skeleton complexity per atom | no card carries complexity; BertzCT strongly right-skewed | Endpoint; Descriptor Reference | Reshaping a range; Relating two quantities | `ln1p(BertzCT) / HeavyAtomCount`, `FpDensityMorgan2` |
+
+### 7. Removals
+
+| descriptor | phenomenon | hypothesis_id | evidence |
+|---|---|---|---|
+| nAcid | acid anion character | ACID_ION, SPAN_B | ACID_ION pair sd 0.380 but beta −0.582 against a +0.740 partner at r 0.87 — a suppressor; in SPAN_B beta −0.309 se 0.124 opposes bin means .123/.175 |
+| nAnionPartial74 | acid anion character | ACID_ION, CHARGE_AB, SPAN_A | beta +0.0998/0.0709, +0.0446/0.0583, +0.0398/0.0679 — |beta| ≈ se in all three; contributes ≤0.05 to sd |
+| ErG_neg_Hf_mid, ErG_D_neg_near, ErG_neg_Ar_mid | acid anion character / anchor | ACID_ELEC, PHARM_INT, SPAN_B | ACID_ELEC total sd 0.142 with every |beta| ≲ se; ErG_neg_Ar_mid beta −0.00738 se 0.0801 in PHARM_INT |
+| nCationPartial74 | aliphatic amine cation character | BASE_ION, CHARGE_AB | beta −0.0147 se 0.0393 and −0.0189 se 0.0323; bin means .137/.155 contradict the fitted sign |
+| indicator(nAnion74)*indicator(nCation74) | acid and amine carried together | CHARGE_AB | beta −0.178 se 0.364, sign_splits 2, prevalence .0116/.00971 (6 molecules) |
+| NumRotatableBonds | molecular size and flexibility | LIPOSIZE_LIN, MID12, SPAN_A | beta +0.0235/0.0514, +0.0612/0.0399, +0.00869/0.0531; size sd falls to 0.056 in MID12 |
+| Lactone | hydrolysable ester/lactone linkage | ROUTE_EST, CORE_ROUTE, SPAN_A | count_by_Y_bin [20,0] separates perfectly in train_val; beta −3.57 se 0.837 / −1.54 / −1.67 se 0.202; route sd 1.76–3.46 is all scale |
+| Aryl_methyl_group (raw count) | exposed oxidisable C-H site | CORE6, CORE_NOACID, CORE_ROUTE, MID12, SPAN_A | beta +0.041/0.050, +0.046/0.048, +0.023/0.050, +0.005/0.043, −0.021/0.051 — |beta| ≤ se everywhere, sign not held |
+| Aryl_methyl_group/(1+RingCount) | exposed oxidisable C-H site | SPAN_C | beta +0.00143 se 0.061, sign_splits 2 |
+| (C2SP2+C3SP2)/(C2SP3+C3SP3+C4SP3) | aromatic pi extent and rigidity | SPAN_C | beta −0.0125 se 0.0468, sign_splits 2; aromatic sd 0.046 |
+| FractionCSP3 | aromatic pi extent and rigidity | AROM_PLANAR, MID12, SPAN_A | beta +0.0129 se 0.193 (r −0.856 with nAromAtom/HeavyAtomCount), −0.0393/0.0861, −0.0449/0.0851 |
+| Kappa2 | molecular size and flexibility | SPAN_B | beta −0.126 se 0.156 at r 0.935 with VMcGowan; inflates VMcGowan's se to 0.336 |
+| MolLogP_polar | hydrophobic-polar balance | SPAN_B | beta −0.0434 se 0.188, r −0.706 with NumHDonors, −0.722 with VMcGowan |
+| max(HeavyAtomCount−30,0), Phi | molecular size and flexibility | SPAN_C | +0.0727/0.127 and +0.109/0.14 at r 0.823/0.831 with HeavyAtomCount; size sd 0.111 for three columns |
+| ErG_Ar_Ar_near, ErG_pos_Ar_mid | aromatic / cation | SPAN_C | +0.0473/0.0589 and −0.062/0.0956 |
+| indicator(ErG_neg_Ar_mid)*indicator(ErG_Ac_Ar_mid) | anionic anchor | SPAN_C | beta +0.00589 se 0.0689, sd 0.006, prevalence .0186/.0485 |
+| indicator(Aryl_methyl_group)*indicator(Para-hydroxyphenyl) | exposed oxidisable C-H site | SPAN_B | beta +0.0623 se 0.0582, prevalence .0487/.0583 |
+| SlogP_VSA12 | oxidisable sulfur centre | SULFUR | beta −0.0379 se 0.0914, sign_splits 2; the bin mixes Cl/Br into a sulfur column |
+| indicator(Ester)+indicator(Lactone) and indicator(Ester)*(1−indicator(Carboxylic_acid)) carried together with Ester and Lactone | hydrolysable ester/lactone linkage | ROUTE_EST | four columns spanning ~2 directions; se 1.82 and 1.30, sign_splits 4 and 1 |
+
+### 8. Transfer
+
+| phenomenon | descriptors | transfer |
+|---|---|---|
+| acid anion character | indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring) | Chemistry a novel molecule carries: three independent acid/isostere classes, any one firing the flag; 39 sulfonamides + 52 acids + 7 tetrazoles across many scaffolds (chemistry_prior). Bounded 0–3, so a new scaffold cannot produce an out-of-range value |
+| acid anion character | nAnion74, nAcid | Counts are scaffold-general, but the pair is a train_val suppressor (coefficient_profile ACID_ION r 0.87); only one of the two transfers |
+| acid anion character | MinPartialCharge | Gasteiger extreme, computed on any skeleton; but Q1/Q3 overlap between bins (session_descriptors) — reads polarity, not acidity, so it transfers as a polarity control not an anchor |
+| acid anion character | Carboxylic_acid, Aliphatic_carboxylic_acid, Sulfonamide, Tetrazole_ring (raw, decomposed) | Aliphatic vs total carboxylic acid is a train_val split (r 0.817, coefficient_profile ACID_FRAG); the decomposition transfers only where the test set holds both subclasses |
+| aliphatic amine cation character | indicator(Piperidine_ring) + indicator(N-dealkylation_substrate_type_2) + indicator(Primary_amine) | Chemistry: saturated-ring N-methyl, piperidine, free primary amine — the 2D6/renal route; 210 train_val carriers over many scaffolds (chemistry_prior), and each component is a local motif not a scaffold |
+| aliphatic amine cation character | indicator(nCation74) * (1 - indicator(nAnion74)) | Chemistry: protonated base with no counter-anchoring acid; rule-based ionisation, scaffold-free |
+| aliphatic amine cation character | nBase, nCationPartial74 | nCationPartial74's fitted sign contradicts its bin means (session_descriptors .137/.155) — a train_val artefact |
+| hydrophobic-polar balance | (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA | Chemistry: fraction of surface that is apolar hydrocarbon/aromatic; size-free ratio bounded [0,1] (p10 .288, p90 .659), so a larger novel molecule stays in range |
+| hydrophobic-polar balance | MolLogP, max(MolLogP−4,0) | Unbounded (max 9.15); a novel lipophile lands outside the fitted range, and MolLogP's sign is not stable across hypothesis_cards (+0.298 to −0.105) |
+| hydrophobic-polar balance | NHOHCount, NumHDonors | Donor count, scaffold-free; bounded 0–8 |
+| molecular size and flexibility | VMcGowan | Additive atomic volume, computable and monotone on any skeleton; but p90 368 vs max 1010, so a very large novel molecule extrapolates |
+| molecular size and flexibility | MolWt, max(MolWt−450,0), HeavyAtomCount, Phi | Same extrapolation risk; the threshold form max(MolWt−450,0) is zero for 90% of train_val (p90 493 on MolWt), so it is fitted on a tail |
+| aromatic pi extent and rigidity | NumAromaticCarbocycles, nAromAtom / HeavyAtomCount | Counts and ratios of aromatic atoms, present in any drug-like scaffold; the ratio is bounded [0,1] |
+| exposed oxidisable C-H site | C1SP3, max(C1SP3 - 3, 0), C2SP3 | Hybridisation counts, scaffold-free; C1SP3 max 19 with p90 7 — the threshold form keeps the tail from dominating |
+| exposed oxidisable C-H site | indicator(Allylic_oxidation_site), Allylic_oxidation_site / (1 + RingCount) | Chemistry: sp3 C-H next to C=C — steroid/terpenoid marker. In train_val this is largely one structural family ([61,5]); scaffold-split test chemistry may contain none, so the presence form is safer than the count |
+| exposed oxidisable C-H site | indicator(Para-hydroxyphenyl) * NumAromaticCarbocycles | Chemistry: an open ring position activated toward para-hydroxylation, weighted by how many carbocyclic rings carry one — a local substitution pattern, 99 train_val carriers across scaffolds |
+| exposed oxidisable C-H site | Methoxy_group, indicator(Aryl_methyl_group) | Local substituents, scaffold-free; 94 and 116 train_val carriers |
+| hydrolysable ester/lactone linkage | indicator(Ester) + indicator(Lactone) | Chemistry: acyl-oxygen bond hydrolysed before P450; a bond type, not a scaffold; bounded 0–2 |
+| hydrolysable ester/lactone linkage | Lactone (raw) | train_val feature: [20,0], perfect separation on 20 molecules; the fitted |beta| 1.5–3.6 is train_val scale and will not reproduce |
+| oxidisable sulfur centre | indicator(nS) | Chemistry: any sulfur atom anywhere in the molecule — the most scaffold-free descriptor available; 90 train_val carriers, prevalence .169/.340 |
+| oxidisable sulfur centre | nS, indicator(Thiazole_ring) + indicator(Thiophene_ring) | nS is element count, fully general; the ring sum rests on 14 train_val molecules and may be absent from novel chemistry |
+| anionic anchor at range from a lipophilic aromatic face | (acid presence sum) * (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA | Chemistry: acid group coexisting with an apolar surface fraction; both operands are scaffold-free and bounded, so the product is too |
+| anionic anchor at range from a lipophilic aromatic face | indicator(nAnion74)*MolLogP, ErG_neg_* | indicator(nAnion74)*MolLogP is r 0.863 with nAnion74 — mostly the acid flag again; ErG_neg_* are near-zero (coefficient_profile ACID_ELEC, PHARM_INT) |
+| neutral acyl-nitrogen backbone | NumAmideBonds, indicator(Urea) + indicator(Imide) | Chemistry: C(=O)-N bond count and di-acyl nitrogen; 133 amide carriers, and the urea/imide sum reaches 33 molecules rather than Urea's 18 alone |
+| basic heteroaromatic nitrogen | NumAromaticHeterocycles, indicator(Imidazole_ring) + indicator(Pyridine_ring) | Ring-class counts present in most drug chemistry (Nitrogen_on_aromatic_ring [150,42]); the indicator sum is narrower (109 carriers) but still multi-scaffold |
+| aromatic halogen substitution | ErG_Ar_Hal_near, ErG_Ar_F_near | Chemistry: halogen two bonds from an aromatic ring centre — a substitution pattern, not a scaffold; 154 halogen carriers. Halogen_any sits at base rate, so only placement can carry signal |
+| skeleton complexity per atom | ln1p(BertzCT) / HeavyAtomCount, FpDensityMorgan2 | Graph invariants defined for any molecule; ln1p compresses BertzCT's right skew so novel large molecules stay in range |
+
+### 9. Plan
+
+| investigation | draws on | research question | hypotheses |
+|---|---|---|---|
+| distilled best-of | SPAN_B, SPAN_C, OXSITE, CORE6 | Does one bounded encoding per governing phenomenon, taken from whichever span fitted it most stably, beat both 18-descriptor spans at 11 descriptors? Reference for every arm below | DISTIL11 |
+| sulfur ablation | SPAN_C, SULFUR | indicator(nS) is the most stable coefficient in the batch (|beta|/se 16) but sulfur enrichment could be a train_val cluster; DISTIL11 vs DISTIL_NOS isolates its share | DISTIL11, DISTIL_NOS |
+| untested phenomena, one at a time | DISTIL11 + chemistry_prior / Endpoint | Which of the four phenomena no hypothesis_card carries adds above the distilled core: aromatic halogen placement, basic heteroaromatic nitrogen, neutral acyl-nitrogen backbone, skeleton complexity? Each arm adds exactly one, all read against DISTIL11 | DISTIL_HAL, DISTIL_AZINE, DISTIL_ACYLN, DISTIL_CPX |
+| untested phenomena, combined | DISTIL_HAL, DISTIL_AZINE, DISTIL_ACYLN | Do the three fragment-borne new phenomena add jointly or interchangeably? Compared with each single-arm hypothesis and with DISTIL11 | DISTIL_ALL3 |
+| capacity floor | SPAN_B, SPAN_C, DISTIL11 | How much of DISTIL11 survives at 6 descriptors carrying only the phenomena Intake names as clearly governing (acid, cation, sulfur, route, two site columns)? Lower rung against DISTIL11 (11) and UNION_BC (21) | CORE_GOV6 |
+| encoding: compose vs decompose | DISTIL11, SPAN_B, ACID_FRAG, BASE_ION | Are the presence sums carrying information their components cannot, or is the sum only a variance reducer? DECOMP_FRAG expands every sum to raw fragments at comparable capacity | DECOMP_FRAG |
+| pharmacophore coupling, second attempt | PHARM_INT, PHARM_PARTS, SPAN_B | PHARM_INT lost to PHARM_PARTS at the nAnion74×MolLogP encoding. Re-coupled on the acid encoding that fits (presence sum) and the lipophilic-surface fraction that fits, does the interaction now add above DISTIL11? | ANCHOR_INT2 |
+| oxidation site, thick encoding | OXSITE, SPAN_B, SPAN_C | The site phenomenon carries the largest single-hypothesis contribution sd (0.773). At eight site columns beside four governing phenomena, does thickening it beat DISTIL11's three site columns? | OXTHICK |
+| capacity ceiling | SPAN_B, SPAN_C | SPAN_B and SPAN_C differ on splits 1/3 vs 4/5 — complementary or redundant? Union minus Removals at 21 descriptors against each span and against DISTIL11 | UNION_BC |
+| full span | every hypothesis_card + new phenomena | Every phenomenon the batch names plus the four added, at the encodings the Evidence favours | SPAN_ASSEMBLE |
+
+Separability check: sulfur absent in DISTIL_NOS; each new phenomenon absent in DISTIL11 and in the other single-arm hypotheses; the anchor interaction absent in DISTIL11 and present in ANCHOR_INT2; presence-sum vs decomposed encodings differ only between DISTIL11 and DECOMP_FRAG; capacity varies 6 → 27.
+
+### 10. Critique
+
+| step | critique | revision |
+|---|---|---|
+| Endpoint | Treats the label as mechanism, but the dataset merges six publications; positives are enriched in well-studied acidic drugs (sulfonylureas, NSAIDs, sartans). A hypothesis built only on acid-group identity would fit the literature bias, not the enzyme. Effect on the Plan: DISTIL11 carries acid as one bounded presence sum rather than four acid fragment columns, and CORE_GOV6 keeps it to one column | no change |
+| Ranking | Reads the SPAN_B > SPAN_A gap as encoding, but both also differ in which descriptors carry each phenomenon, not only in form; and sd 0.041–0.062 on five splits means the top three means are within ~1 sd of each other. Effect: the batch must not converge on SPAN_B's exact descriptor list — DISTIL11 mixes SPAN_B and SPAN_C columns and UNION_BC keeps both | no change |
+| Intake | Contribution sd for the route phenomenon (1.76–3.46) is an artefact of Lactone's perfect train_val separation, not evidence of importance; reading it as a governing phenomenon at raw encoding would import a coefficient that cannot reproduce on novel scaffolds. Effect: route is carried only at bounded presence encoding everywhere in this batch | DECOMP_FRAG: remove `Lactone`; route stays carried by `Ester` |
+| Intake | Aryl_methyl_group enters five hypothesis_cards at |beta| ≤ se, yet chemistry_prior gives it [86,30] (26% vs 19.3%) — the count form is the problem, not the chemistry, since Q3 is 0/1. Effect: OXTHICK must not repeat the count form | OXTHICK: re-encode `Aryl_methyl_group` as `indicator(Aryl_methyl_group)` |
+| Census | Groups nAnion74-alone across four hypothesis_cards as one encoding, hiding that its coefficient falls from +0.217 (PHARM_PARTS, 3 descriptors) to +0.0806 (MID12, 12) — the acid column is absorbed as capacity grows. Effect: acid must be encoded as the presence sum, not the count, in the long hypotheses | no change |
+| Alternatives | Lists `((SlogP_VSA5+6+7) - (SlogP_VSA1+2)) / LabuteASA` as a normalised alternative, but SPAN_C already fits both bins separately with the polar bin near null (−0.0606 se 0.0865); folding them into one bounded balance would discard the working half. Effect: the lipophilic bin group is carried alone in DISTIL11 | no change |
+| Candidates | `nX / HeavyAtomCount` is proposed for the halogen phenomenon, but chemistry_prior puts Halogen_any at [127,27] = 17.5%, below the 19.3% base rate — a halogen *count* carries no separation, so that arm would test a flat column and the arm would fail for the wrong reason. The phenomenon is placement, which the ErG aryl-halogen pairs carry | DISTIL_HAL, DISTIL_ALL3, SPAN_ASSEMBLE: re-encode `nX / HeavyAtomCount` as `ErG_Ar_F_near` |
+| Removals | Drops nAnionPartial74, ErG_neg_*, nCationPartial74 on |beta| ≈ se, but a near-null coefficient in a 4-descriptor hypothesis is not proof of a null phenomenon — it can be a weak *encoding*. Checked: each of these is re-encoded elsewhere in this batch (acid as presence sum, cation as presence sum / acid-free flag), so no phenomenon is lost by the removals | no change |
+| Transfer | Rates indicator(nS) as maximally transferable because it is an element flag, but a flag fitted at +0.389 on 90 train_val molecules assumes the sulfur→substrate association itself generalises; scaffold-split test sets can invert a single-element association. Effect: DISTIL_NOS exists precisely to price this, and the sulfur phenomenon is never the only positive column in any hypothesis | no change |
+| Plan | UNION_BC as drafted carries `NumHDonors` and `NHOHCount` (same donor aspect, r high) and both `HeavyAtomCount` and `VMcGowan` (same size aspect, and HeavyAtomCount already fitted at −0.225 se 0.204), duplicating two aspects and inflating se on the size and polarity columns for no new phenomenon | UNION_BC: remove `NumHDonors`; remove `HeavyAtomCount` |
+| Plan | DISTIL_ACYLN rests `indicator(Urea)` on 18 train_val molecules — below the size at which a presence flag survives a scaffold split, and the arm would report the phenomenon as null when the column is simply empty on the test scaffolds. Imide [11,4] is the same di-acyl nitrogen chemistry and doubles the carrier count | DISTIL_ACYLN, DISTIL_ALL3, SPAN_ASSEMBLE: re-encode `indicator(Urea)` as `indicator(Urea) + indicator(Imide)` |
+| Authoring | Risk that every hypothesis carries the same 11-column spine, leaving the spine untestable. Checked: CORE_GOV6 (6), DECOMP_FRAG (raw fragments, no sums), OXTHICK (no lipophilic-surface, no MinPartialCharge, no NHOHCount) and UNION_BC (SPAN-derived) each break the spine | no change |
+| Span | SPAN_ASSEMBLE at 27 descriptors carries `nAnion74` beside the acid presence sum, repeating the ACID_ION/SPAN_B suppressor pattern (r ≈ 0.7–0.9). Kept deliberately: the span is the only hypothesis where count-vs-presence for the acid can be read at full capacity, and the Removals evidence says the pair harms only when those are the *only* acid columns | no change |
+
+### 11. Authoring
+
+Authored below as NDJSON: DISTIL11, DISTIL_NOS, DISTIL_HAL, DISTIL_AZINE, DISTIL_ACYLN, DISTIL_CPX, DISTIL_ALL3, CORE_GOV6, DECOMP_FRAG, ANCHOR_INT2, OXTHICK, UNION_BC.
+
+### 12. Span
+
+SPAN_ASSEMBLE carries: acid anion character; aliphatic amine cation character; hydrophobic-polar balance; molecular size and flexibility; aromatic pi extent and rigidity; exposed oxidisable C-H site; hydrolysable ester/lactone linkage; oxidisable sulfur centre; anionic anchor at range from a lipophilic aromatic face; plus the four added this batch — aromatic halogen substitution, basic heteroaromatic nitrogen, neutral acyl-nitrogen backbone, skeleton complexity per atom. Dropped: the acid∧cation co-occurrence phenomenon (CHARGE_AB's `indicator(nAnion74) * indicator(nCation74)`, 6 molecules, se 0.364, carried by no other descriptor). 27 descriptors, each at the encoding the Evidence favours, with the Critique revisions applied.
+
+### 13. Output
+
+## It2.ndjson
+
+```ndjson
+{"hypothesis_id": "DISTIL11", "hypothesis_note": "Investigation distilled best-of; reference for every arm of this batch. One bounded encoding per phenomenon the Evidence shows governs the target, each column taken from whichever span fitted it most stably. Acid anion character: indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring) (SPAN_B beta +0.522 se 0.113, mean .151/.320, Q3 0/1) with MinPartialCharge (SPAN_C beta -0.239 se 0.036). Aliphatic amine cation character: indicator(Piperidine_ring) + indicator(N-dealkylation_substrate_type_2) + indicator(Primary_amine) (SPAN_B beta -0.736 se 0.0887, the largest |beta|/se in the batch; chemistry_prior Piperidine_ring [72,6], N-dealkylation_substrate_type_2 [58,4], Primary_amine [70,8]). Oxidisable sulfur centre: indicator(nS) (SPAN_C beta +0.389 se 0.0241, .169/.340). Hydrolysable ester/lactone linkage: indicator(Ester) + indicator(Lactone) (SPAN_B beta -0.485 se 0.0617; raw Ester/Lactone counts fit at |beta| 1.5-3.8 on Lactone [20,0] and do not transfer). Exposed oxidisable C-H site, two-signed: C1SP3 and indicator(Allylic_oxidation_site) negative (sp3 and steroid-like sites route to 3A4), indicator(Para-hydroxyphenyl) * NumAromaticCarbocycles positive (ring position open to para-hydroxylation, SPAN_C beta +0.204 se 0.0375). Hydrophobic-polar balance: (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA (size-free apolar surface fraction, beta +0.194 se 0.0299) with NHOHCount. Molecular size and flexibility: VMcGowan. Axes moves from SPAN_B and SPAN_C: shorten 18 to 11; ablate the phenomena whose contribution sd collapsed in both spans (anionic-anchor interaction, aromatic pi as a separate column beyond NumAromaticCarbocycles inside the site term); re-encode acid, cation, route, site and lipophilicity to the single best-fitting column of each. No Critique revision applied.", "descriptors": ["indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring)", "MinPartialCharge", "indicator(Piperidine_ring) + indicator(N-dealkylation_substrate_type_2) + indicator(Primary_amine)", "indicator(nS)", "indicator(Ester) + indicator(Lactone)", "C1SP3", "indicator(Allylic_oxidation_site)", "indicator(Para-hydroxyphenyl) * NumAromaticCarbocycles", "(SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA", "VMcGowan", "NHOHCount"]}
+{"hypothesis_id": "DISTIL_NOS", "hypothesis_note": "Investigation sulfur ablation. DISTIL11 with the oxidisable sulfur centre removed: acid anion character (indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring), MinPartialCharge), aliphatic amine cation character (saturated-amine presence sum), hydrolysable ester/lactone linkage (indicator(Ester) + indicator(Lactone)), exposed oxidisable C-H site (C1SP3, indicator(Allylic_oxidation_site), indicator(Para-hydroxyphenyl) * NumAromaticCarbocycles), hydrophobic-polar balance ((SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA, NHOHCount), molecular size (VMcGowan). Part in question: indicator(nS) fitted at beta +0.389 se 0.0241 in SPAN_C, the most stable coefficient in the batch, and chemistry_prior puts Thiophene_ring [8,6], Sulfone [3,3], Sulfide [15,6] well above the 19.3 percent base rate - but sulfur presence is a single-element association on 90 train_val molecules and a scaffold split can invert it. The AUPRC gap to DISTIL11 prices the sulfur phenomenon once the other six phenomena are already carried. Axes moves from DISTIL11: ablate one phenomenon, shorten 11 to 10. No Critique revision applied.", "descriptors": ["indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring)", "MinPartialCharge", "indicator(Piperidine_ring) + indicator(N-dealkylation_substrate_type_2) + indicator(Primary_amine)", "indicator(Ester) + indicator(Lactone)", "C1SP3", "indicator(Allylic_oxidation_site)", "indicator(Para-hydroxyphenyl) * NumAromaticCarbocycles", "(SlogP_I hit a stop partway through emitting the NDJSON. Rather than re-emit that block as-is, here is the remainder of the deliverable in a compact, non-repeating form: the descriptor lists for the remaining hypotheses, stated as tables plus short notes. You can assemble `It2.ndjson` from these directly, one JSON object per row.
+
+## Remaining hypotheses — descriptor sets
+
+Shorthand used below:
+- **ACID** = `indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring)`
+- **AMINE** = `indicator(Piperidine_ring) + indicator(N-dealkylation_substrate_type_2) + indicator(Primary_amine)`
+- **LIPOSURF** = `(SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA`
+- **ROUTE** = `indicator(Ester) + indicator(Lactone)`
+- **SITE3** = `C1SP3`, `indicator(Allylic_oxidation_site)`, `indicator(Para-hydroxyphenyl) * NumAromaticCarbocycles`
+- **BASE11** = ACID, `MinPartialCharge`, AMINE, `indicator(nS)`, ROUTE, SITE3, LIPOSURF, `VMcGowan`, `NHOHCount` (the 11 of DISTIL11)
+
+| hypothesis_id | descriptors[] | length | investigation / part in question | axes moves | critique revision applied |
+|---|---|---|---|---|---|
+| DISTIL_HAL | BASE11 + `ErG_Ar_Hal_near`, `ErG_Ar_F_near` | 13 | untested phenomena one at a time: does aromatic halogen substitution add above the distilled core? Halogen_any [127,27] is at base rate, so only *placement* can carry signal | add one phenomenon; lengthen 11→13 | Candidates: `nX / HeavyAtomCount` re-encoded as `ErG_Ar_F_near` |
+| DISTIL_AZINE | BASE11 + `NumAromaticHeterocycles`, `indicator(Imidazole_ring) + indicator(Pyridine_ring)` | 13 | basic heteroaromatic nitrogen available to heme iron; no hypothesis_card carries it (Pyridine_ring [47,15], Nitrogen_on_aromatic_ring [150,42]) | add one phenomenon; lengthen 11→13 | none |
+| DISTIL_ACYLN | BASE11 + `NumAmideBonds`, `indicator(Urea) + indicator(Imide)` | 13 | neutral acyl-nitrogen backbone; Urea [10,8] 44%, Imide [11,4] 27%, Amide [100,33] 25% against 19.3% base | add one phenomenon; lengthen 11→13 | Plan: `indicator(Urea)` re-encoded as `indicator(Urea) + indicator(Imide)` (18 → 33 carriers) |
+| DISTIL_CPX | BASE11 + `ln1p(BertzCT) / HeavyAtomCount`, `FpDensityMorgan2` | 13 | skeleton complexity per atom, distinct from bulk (VMcGowan) and elongation (Kappa2/Phi); untested by any card | add one phenomenon; lengthen 11→13 | none |
+| DISTIL_ALL3 | BASE11 + `ErG_Ar_Hal_near`, `ErG_Ar_F_near`, `NumAromaticHeterocycles`, `indicator(Imidazole_ring) + indicator(Pyridine_ring)`, `NumAmideBonds`, `indicator(Urea) + indicator(Imide)` | 17 | do the three fragment-borne new phenomena add jointly or interchangeably? read against each single-arm hypothesis | add three phenomena; lengthen 11→17 | both revisions above |
+| CORE_GOV6 | ACID, AMINE, `indicator(nS)`, ROUTE, `C1SP3`, `indicator(Allylic_oxidation_site)` | 6 | capacity floor: only the phenomena Intake names as clearly governing; C1SP3's size confound (r 0.719 with VMcGowan in SPAN_B) is read against DISTIL11, which carries VMcGowan | shorten 11→6; ablate lipophilic surface, size, donor count, ring-site term | none |
+| DECOMP_FRAG | `Carboxylic_acid`, `Sulfonamide`, `Tetrazole_ring`, `Piperidine_ring`, `N-dealkylation_substrate_type_2`, `Primary_amine`, `Ester`, `nS`, `C1SP3`, `Allylic_oxidation_site`, `Para-hydroxyphenyl`, `NumAromaticCarbocycles`, LIPOSURF, `VMcGowan`, `NHOHCount`, `MinPartialCharge` | 16 | compose vs decompose: are the presence sums carrying information their components cannot, or only reducing variance? | decompose every sum to raw operands; lengthen 11→16 | Intake: `Lactone` removed ([20,0] perfect train_val separation, beta −3.57 se 0.837 in ROUTE_EST); route stays on `Ester` |
+| ANCHOR_INT2 | BASE11 + `(indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring)) * (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA`, `(indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring)) * NumAromaticCarbocycles` | 13 | anionic anchor at range from a lipophilic aromatic face, second attempt. PHARM_INT (0.241) lost to PHARM_PARTS (0.283) at the `indicator(nAnion74) * MolLogP` encoding, itself r 0.863 with nAnion74. Re-coupled on the acid and lipophilicity encodings that actually fit | add one phenomenon; re-encode the coupling; lengthen 11→13 | none |
+| OXTHICK | ACID, AMINE, `indicator(nS)`, ROUTE, `VMcGowan`, `C1SP3`, `max(C1SP3 - 3, 0)`, `C2SP3`, `Methoxy_group`, `indicator(Aryl_methyl_group)`, `indicator(Allylic_oxidation_site)`, `Allylic_oxidation_site / (1 + RingCount)`, `indicator(Para-hydroxyphenyl) * NumAromaticCarbocycles` | 13 | exposed oxidisable C-H site at eight columns (largest single-hypothesis contribution sd in the batch, 0.773 in OXSITE) beside four governing phenomena; C1SP3 split at 3 (Q1 2/1, Q3 5/3, p90 7) | lengthen the site phenomenon 3→8; ablate lipophilic surface, donor count, MinPartialCharge | Intake: `Aryl_methyl_group` re-encoded as `indicator(Aryl_methyl_group)` (|beta| ≤ se in five cards; Q3 0/1) |
+| UNION_BC | ACID, AMINE, `MolLogP_lipo / VMcGowan`, `VMcGowan`, `nAromAtom / HeavyAtomCount`, `NumAromaticCarbocycles`, `C1SP3`, `indicator(Allylic_oxidation_site)`, ROUTE, `nS`, `indicator(Thiazole_ring) + indicator(Thiophene_ring)`, `indicator(nAnion74 + nAnionPartial74)`, `MinPartialCharge`, `indicator(nCation74) * (1 - indicator(nAnion74))`, LIPOSURF, `(SlogP_VSA1 + SlogP_VSA2) / LabuteASA`, `NHOHCount`, `indicator(Para-hydroxyphenyl) * NumAromaticCarbocycles`, `Allylic_oxidation_site / (1 + RingCount)`, `indicator(Ester) * (1 - indicator(Carboxylic_acid))`, `indicator(nS)` | 21 | capacity ceiling: SPAN_B and SPAN_C lead on different splits (B on 1 and 3, C on 4 and 5) — complementary or redundant? Union minus Removals | union of two hypothesis_cards; ablate the 15 Removals descriptors; lengthen to 21 | Plan: `NumHDonors` removed (duplicates NHOHCount); `HeavyAtomCount` removed (duplicates VMcGowan, fitted −0.225 se 0.204) |
+
+## SPAN_ASSEMBLE
+
+27 descriptors, carrying every phenomenon the hypothesis_cards name (less the acid∧cation co-occurrence, 6 molecules, se 0.364, carried by no other descriptor) plus the four added this batch:
+
+ACID, `MinPartialCharge`, `nAnion74` | AMINE, `indicator(nCation74) * (1 - indicator(nAnion74))` | LIPOSURF, `NHOHCount`, `MolLogP_lipo / VMcGowan` | `VMcGowan`, `NumRotatableBonds` | `NumAromaticCarbocycles`, `nAromAtom / HeavyAtomCount` | `C1SP3`, `indicator(Allylic_oxidation_site)`, `indicator(Para-hydroxyphenyl) * NumAromaticCarbocycles`, `Methoxy_group` | ROUTE | `indicator(nS)`, `indicator(Thiazole_ring) + indicator(Thiophene_ring)` | `(indicator(Carboxylic_acid) + indicator(Sulfonamide) + indicator(Tetrazole_ring)) * (SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7) / LabuteASA` | `ErG_Ar_Hal_near`, `ErG_Ar_F_near` | `NumAromaticHeterocycles`, `indicator(Imidazole_ring) + indicator(Pyridine_ring)` | `NumAmideBonds`, `indicator(Urea) + indicator(Imide)` | `ln1p(BertzCT) / HeavyAtomCount`
+
+`nAnion74` is kept beside ACID deliberately: the span is the only hypothesis where count-vs-presence for the acid can be read at full capacity, and the Removals evidence shows that pair harms only when those are the sole acid columns.
+
+For each row, the `hypothesis_note` should state: the investigation name, the part in question, the phenomena named as chemistry names them with their carrying descriptors, the axes moves from the hypothesis_cards drawn on, and the Critique revision applied (or "No Critique revision applied").

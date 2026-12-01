@@ -1,0 +1,44 @@
+{
+ "run_timestamp": "1001_1432",
+ "val_key": "val_MAE",
+ "direction": "lower_is_better",
+ "chosen": "piecewise",
+ "ranked": [
+  {
+   "hypothesis_id": "piecewise",
+   "val_mean": 0.996,
+   "n_descriptors": 21,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "full_dense",
+   "val_mean": 1.01,
+   "n_descriptors": 41,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "surface_balance",
+   "val_mean": 1.06,
+   "n_descriptors": 19,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "lattice_shape",
+   "val_mean": 1.06,
+   "n_descriptors": 22,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "gse_core",
+   "val_mean": 1.17,
+   "n_descriptors": 14,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "frag_resolved",
+   "val_mean": 1.17,
+   "n_descriptors": 32,
+   "card_order": 2
+  }
+ ]
+}

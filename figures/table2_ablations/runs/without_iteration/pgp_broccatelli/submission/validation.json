@@ -1,0 +1,214 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.943,
+   "sd": 0.0137,
+   "splits": [
+    0.943,
+    0.942,
+    0.944,
+    0.923,
+    0.966
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 0.411,
+  "descriptors": [
+   {
+    "descriptor": "(SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA",
+    "beta_std": -0.337,
+    "se": 0.0872,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "(SlogP_VSA7 + SlogP_VSA8) / LabuteASA",
+    "beta_std": 0.257,
+    "se": 0.101,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "(TPSA_chain - TPSA_ring) / (TPSA_chain + TPSA_ring + 1)",
+    "beta_std": 0.186,
+    "se": 0.0774,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Beta-amino_alcohol",
+    "beta_std": 0.483,
+    "se": 0.0724,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ac_Ac_far",
+    "beta_std": -0.153,
+    "se": 0.103,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "ErG_Ac_Ac_mid",
+    "beta_std": -1.13,
+    "se": 0.0692,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ac_Ac_near",
+    "beta_std": -0.352,
+    "se": 0.197,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ac_Ar_mid",
+    "beta_std": 0.397,
+    "se": 0.0705,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ar_Ar_far",
+    "beta_std": 0.425,
+    "se": 0.124,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_Ar_Ar_mid",
+    "beta_std": 0.264,
+    "se": 0.0883,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ErG_pos_Ar_mid",
+    "beta_std": 6.49e-05,
+    "se": 0.0773,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "Ether",
+    "beta_std": -0.204,
+    "se": 0.163,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Kappa2",
+    "beta_std": 2.57,
+    "se": 0.149,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Ketone_Topliss_definition",
+    "beta_std": 0.185,
+    "se": 0.0444,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "LabuteASA",
+    "beta_std": -1.53,
+    "se": 0.601,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Methoxy_group",
+    "beta_std": -0.0988,
+    "se": 0.0666,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.647,
+    "se": 0.586,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NHOHCount",
+    "beta_std": 0.054,
+    "se": 0.155,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NumHAcceptors - NumHDonors",
+    "beta_std": 0.793,
+    "se": 0.0994,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumRotatableBonds / HeavyAtomCount",
+    "beta_std": -0.641,
+    "se": 0.0979,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Para-hydroxyphenyl",
+    "beta_std": 0.211,
+    "se": 0.0998,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Piperazine_ring",
+    "beta_std": -0.33,
+    "se": 0.0911,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "fragCpx",
+    "beta_std": 0.573,
+    "se": 0.211,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aryl_methyl_group)",
+    "beta_std": 0.572,
+    "se": 0.0991,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nCation74) * nAromAtom",
+    "beta_std": 1.14,
+    "se": 0.223,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ln1p(BertzCT)",
+    "beta_std": 1.39,
+    "se": 0.337,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(1 - MolLogP, 0)",
+    "beta_std": 0.0546,
+    "se": 0.39,
+    "sign_splits": 1
+   },
+   {
+    "descriptor": "max(MolLogP - 2, 0)",
+    "beta_std": 0.537,
+    "se": 0.486,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "max(MolWt - 400, 0)",
+    "beta_std": -0.373,
+    "se": 0.0997,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.612,
+    "se": 0.0406,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAromAtom",
+    "beta_std": -0.671,
+    "se": 0.194,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74 * MolLogP",
+    "beta_std": -1.01,
+    "se": 0.228,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

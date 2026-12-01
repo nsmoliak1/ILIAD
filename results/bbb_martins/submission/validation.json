@@ -1,0 +1,96 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "descriptors_with_nan": [],
+  "unknown_descriptors": [],
+  "val_AUROC": {
+   "mean": 0.868,
+   "sd": 0.009,
+   "splits": [
+    0.858,
+    0.86,
+    0.883,
+    0.87,
+    0.872
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 1.35,
+  "descriptors": [
+   {
+    "descriptor": "HeavyAtomCount",
+    "beta_std": 0.377,
+    "se": 0.193,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Kappa2",
+    "beta_std": -0.837,
+    "se": 0.217,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Kappa2 / HeavyAtomCount",
+    "beta_std": 0.141,
+    "se": 0.073,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.114,
+    "se": 0.0335,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": -1.09,
+    "se": 0.127,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": -0.164,
+    "se": 0.112,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Lactam)",
+    "beta_std": -0.573,
+    "se": 0.0555,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nCation74) * MolLogP",
+    "beta_std": 0.304,
+    "se": 0.112,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.312,
+    "se": 0.0554,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAromAtom / HeavyAtomCount",
+    "beta_std": -0.272,
+    "se": 0.0287,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": 0.0794,
+    "se": 0.102,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "nX",
+    "beta_std": 0.187,
+    "se": 0.033,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

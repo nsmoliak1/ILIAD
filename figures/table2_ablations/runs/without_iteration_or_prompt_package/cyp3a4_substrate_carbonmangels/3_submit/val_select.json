@@ -1,0 +1,98 @@
+{
+ "run_timestamp": "1001_1828",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "H08_peoe_vsa",
+ "ranked": [
+  {
+   "hypothesis_id": "H08_peoe_vsa",
+   "val_mean": 0.681,
+   "n_descriptors": 14,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "H10_ionisation",
+   "val_mean": 0.668,
+   "n_descriptors": 16,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "H13_compact_expert",
+   "val_mean": 0.66,
+   "n_descriptors": 12,
+   "card_order": 12
+  },
+  {
+   "hypothesis_id": "H02_minimal",
+   "val_mean": 0.657,
+   "n_descriptors": 2,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "H01_size_lipo",
+   "val_mean": 0.653,
+   "n_descriptors": 8,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "H14_kitchen_sink",
+   "val_mean": 0.649,
+   "n_descriptors": 35,
+   "card_order": 13
+  },
+  {
+   "hypothesis_id": "H09_estate",
+   "val_mean": 0.647,
+   "n_descriptors": 21,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "H15_polarity_split",
+   "val_mean": 0.64,
+   "n_descriptors": 12,
+   "card_order": 14
+  },
+  {
+   "hypothesis_id": "H06_size_plus_softspots",
+   "val_mean": 0.64,
+   "n_descriptors": 18,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "H04_shape_topology",
+   "val_mean": 0.637,
+   "n_descriptors": 12,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "H03_size_only",
+   "val_mean": 0.636,
+   "n_descriptors": 5,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "H12_erg_pharmacophore",
+   "val_mean": 0.635,
+   "n_descriptors": 15,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "H07_crippen_vsa",
+   "val_mean": 0.634,
+   "n_descriptors": 12,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "H11_atomcounts_rings",
+   "val_mean": 0.632,
+   "n_descriptors": 20,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "H05_softspots",
+   "val_mean": 0.603,
+   "n_descriptors": 17,
+   "card_order": 4
+  }
+ ]
+}

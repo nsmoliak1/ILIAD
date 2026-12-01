@@ -1,0 +1,202 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_Spearman": {
+   "mean": 0.485,
+   "sd": 0.0697,
+   "splits": [
+    0.587,
+    0.444,
+    0.38,
+    0.511,
+    0.504
+   ]
+  },
+  "error_by_target_quantile": {
+   "bin_edges": [
+    3.0,
+    3.0,
+    10.1,
+    24.6,
+    66.0,
+    150.0
+   ],
+   "mae": [
+    8.89,
+    8.47,
+    11.4,
+    21.5,
+    88.3
+   ],
+   "signed_residual": [
+    -8.86,
+    -8.02,
+    -5.79,
+    15.7,
+    88.3
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 1.19,
+  "descriptors": [
+   {
+    "descriptor": "Allylic_oxidation_site",
+    "beta_std": 0.0251,
+    "se": 0.00572,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Amide",
+    "beta_std": 0.0839,
+    "se": 0.0078,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aromatic_hydroxyl_phenol",
+    "beta_std": 0.0577,
+    "se": 0.00885,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aryl_methyl_group",
+    "beta_std": 0.00812,
+    "se": 0.00525,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "FractionCSP3",
+    "beta_std": -0.119,
+    "se": 0.0377,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "HallKierAlpha",
+    "beta_std": 0.037,
+    "se": 0.0213,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MaxAbsEStateIndex",
+    "beta_std": -0.00534,
+    "se": 0.00795,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "Methoxy_group",
+    "beta_std": 0.061,
+    "se": 0.00868,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP_lipo",
+    "beta_std": 0.0895,
+    "se": 0.016,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP_polar",
+    "beta_std": 0.0844,
+    "se": 0.0242,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": -0.067,
+    "se": 0.0347,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "N-dealkylation_substrate_type_1",
+    "beta_std": -0.0199,
+    "se": 0.0133,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NumAliphaticRings",
+    "beta_std": 0.138,
+    "se": 0.0165,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticRings",
+    "beta_std": 0.0101,
+    "se": 0.0285,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "NumHAcceptors",
+    "beta_std": 0.136,
+    "se": 0.0204,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": -0.00837,
+    "se": 0.0221,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": 0.187,
+    "se": 0.0108,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "SPS",
+    "beta_std": 0.0371,
+    "se": 0.031,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "Sulfonamide",
+    "beta_std": -0.0137,
+    "se": 0.000775,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA_chain",
+    "beta_std": -0.134,
+    "se": 0.0337,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA_ring",
+    "beta_std": -0.0646,
+    "se": 0.0402,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAcid",
+    "beta_std": -0.12,
+    "se": 0.00555,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nBase",
+    "beta_std": -0.0613,
+    "se": 0.0134,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCl",
+    "beta_std": -0.098,
+    "se": 0.0116,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nF",
+    "beta_std": -0.0328,
+    "se": 0.00541,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nS",
+    "beta_std": -0.014,
+    "se": 0.012,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

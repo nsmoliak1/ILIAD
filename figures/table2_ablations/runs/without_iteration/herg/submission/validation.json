@@ -1,0 +1,148 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.859,
+   "sd": 0.0379,
+   "splits": [
+    0.789,
+    0.85,
+    0.882,
+    0.882,
+    0.892
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 1.1,
+  "descriptors": [
+   {
+    "descriptor": "Carboxylic_acid",
+    "beta_std": 0.0547,
+    "se": 0.275,
+    "sign_splits": 2
+   },
+   {
+    "descriptor": "ErG_Ar_Ar_mid",
+    "beta_std": -0.0714,
+    "se": 0.0941,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "ErG_pos_Ar_far",
+    "beta_std": -0.017,
+    "se": 0.0605,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "ErG_pos_Ar_mid",
+    "beta_std": 0.399,
+    "se": 0.032,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "FractionCSP3",
+    "beta_std": 1.08,
+    "se": 0.199,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Halogen_any",
+    "beta_std": -0.0228,
+    "se": 0.121,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "HeavyAtomCount",
+    "beta_std": 2.32,
+    "se": 0.661,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Kappa2",
+    "beta_std": 1.35,
+    "se": 0.376,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.0862,
+    "se": 0.221,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "MolLogP * indicator(nCation74)",
+    "beta_std": 0.301,
+    "se": 0.166,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Nitrile",
+    "beta_std": 0.166,
+    "se": 0.0776,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticRings",
+    "beta_std": 1.23,
+    "se": 0.28,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHAcceptors",
+    "beta_std": -0.311,
+    "se": 0.24,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": 0.0706,
+    "se": 0.232,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": -0.21,
+    "se": 0.24,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "Piperidine_ring",
+    "beta_std": -0.0129,
+    "se": 0.0727,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": -0.544,
+    "se": 0.42,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "VMcGowan",
+    "beta_std": -2.75,
+    "se": 0.756,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.894,
+    "se": 0.117,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAromAtom / HeavyAtomCount",
+    "beta_std": 0.27,
+    "se": 0.182,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": 0.116,
+    "se": 0.116,
+    "sign_splits": 4
+   }
+  ]
+ }
+}

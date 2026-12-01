@@ -1,0 +1,92 @@
+{
+ "run_timestamp": "1001_1840",
+ "val_key": "val_Spearman",
+ "direction": "higher_is_better",
+ "chosen": "h10_combined",
+ "ranked": [
+  {
+   "hypothesis_id": "h10_combined",
+   "val_mean": 0.447,
+   "n_descriptors": 28,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "h14_kitchen_sink",
+   "val_mean": 0.435,
+   "n_descriptors": 39,
+   "card_order": 13
+  },
+  {
+   "hypothesis_id": "h06_peoe_smr",
+   "val_mean": 0.371,
+   "n_descriptors": 20,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "h04_softspots",
+   "val_mean": 0.37,
+   "n_descriptors": 20,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "h09_lipo_arch",
+   "val_mean": 0.355,
+   "n_descriptors": 16,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "h13_erg_pharmacophore",
+   "val_mean": 0.348,
+   "n_descriptors": 17,
+   "card_order": 12
+  },
+  {
+   "hypothesis_id": "h08_topology",
+   "val_mean": 0.345,
+   "n_descriptors": 19,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "h12_charge_density",
+   "val_mean": 0.344,
+   "n_descriptors": 15,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "h05_slogp_vsa",
+   "val_mean": 0.334,
+   "n_descriptors": 14,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "h02_lipo_size_arom",
+   "val_mean": 0.319,
+   "n_descriptors": 9,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "h03_lipo_ionisation",
+   "val_mean": 0.318,
+   "n_descriptors": 10,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "h07_estate",
+   "val_mean": 0.313,
+   "n_descriptors": 17,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "h01_lipo_min",
+   "val_mean": 0.224,
+   "n_descriptors": 5,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "h11_lean3",
+   "val_mean": 0.146,
+   "n_descriptors": 3,
+   "card_order": 10
+  }
+ ]
+}

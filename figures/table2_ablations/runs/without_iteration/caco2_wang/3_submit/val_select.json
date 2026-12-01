@@ -1,0 +1,44 @@
+{
+ "run_timestamp": "1001_1419",
+ "val_key": "val_MAE",
+ "direction": "lower_is_better",
+ "chosen": "full20",
+ "ranked": [
+  {
+   "hypothesis_id": "full20",
+   "val_mean": 0.406,
+   "n_descriptors": 20,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "core9",
+   "val_mean": 0.416,
+   "n_descriptors": 9,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "fragclass14",
+   "val_mean": 0.421,
+   "n_descriptors": 14,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "surface13",
+   "val_mean": 0.428,
+   "n_descriptors": 14,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "coupled12",
+   "val_mean": 0.433,
+   "n_descriptors": 13,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "fragsurf16",
+   "val_mean": 0.433,
+   "n_descriptors": 17,
+   "card_order": 5
+  }
+ ]
+}

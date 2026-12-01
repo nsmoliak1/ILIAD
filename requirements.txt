@@ -1,0 +1,18 @@
+# Exact versions of the environment the code was verified in (Python 3.11).
+# PyTDC is installed separately with --no-deps: its declared pins (pandas<3, rdkit<2024.3.1, and heavy
+# optional stacks) conflict with these, and the ADMET benchmark group needs only the packages below.
+numpy==1.26.4
+pandas==3.0.1
+scipy==1.17.1
+scikit-learn==1.8.0
+rdkit==2025.3.3
+mordred==1.2.0
+networkx==2.8.8
+catboost==1.2.7
+anthropic==0.102.0
+# Runtime needs of PyTDC's ADMET benchmark group:
+tqdm==4.67.3
+fuzzywuzzy==0.18.0
+requests==2.32.5
+huggingface_hub==1.7.2
+setuptools==65.5.0

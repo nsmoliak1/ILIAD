@@ -1,0 +1,148 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.761,
+   "sd": 0.0232,
+   "splits": [
+    0.742,
+    0.804,
+    0.756,
+    0.741,
+    0.761
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 1.58,
+  "descriptors": [
+   {
+    "descriptor": "Allylic_oxidation_site",
+    "beta_std": -0.307,
+    "se": 0.0781,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aryl_methyl_group",
+    "beta_std": 0.303,
+    "se": 0.123,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Ester + Lactone",
+    "beta_std": -0.131,
+    "se": 0.0277,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Methoxy_group",
+    "beta_std": 0.322,
+    "se": 0.188,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 1.09,
+    "se": 0.231,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": -1.34,
+    "se": 0.204,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "N-dealkylation_substrate_type_2",
+    "beta_std": -0.267,
+    "se": 0.125,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Nitrogen_on_aromatic_ring",
+    "beta_std": 0.374,
+    "se": 0.102,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAliphaticRings",
+    "beta_std": 0.0402,
+    "se": 0.13,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NumAromaticHeterocycles",
+    "beta_std": -0.832,
+    "se": 0.0971,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": -0.514,
+    "se": 0.256,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Phenol",
+    "beta_std": -0.344,
+    "se": 0.0885,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Primary_or_secondary_aliphatic_alcohol",
+    "beta_std": -0.768,
+    "se": 0.318,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA_chain",
+    "beta_std": 1.22,
+    "se": 0.147,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA_ring",
+    "beta_std": 1.1,
+    "se": 0.174,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aniline)",
+    "beta_std": 0.144,
+    "se": 0.0512,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Quaternary_nitrogen)",
+    "beta_std": -0.529,
+    "se": 0.255,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(Aliphatic_alcohol - 2, 0)",
+    "beta_std": 0.677,
+    "se": 0.206,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.246,
+    "se": 0.0404,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": -0.174,
+    "se": 0.121,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nX",
+    "beta_std": 0.392,
+    "se": 0.0863,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "endpoint": "cyp2d6_substrate_carbonmangels",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 17,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.658,
+    "sd": 0.015
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.733,
+    "sd": 0.005
+  }
+}

@@ -1,0 +1,58 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUPRC": {
+   "mean": 0.597,
+   "sd": 0.114,
+   "splits": [
+    0.547,
+    0.601,
+    0.696,
+    0.411,
+    0.732
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": -1.28,
+  "descriptors": [
+   {
+    "descriptor": "MolLogP",
+    "beta_std": -0.558,
+    "se": 0.109,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": 0.574,
+    "se": 0.118,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticRings",
+    "beta_std": 0.127,
+    "se": 0.0577,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": -1.48,
+    "se": 0.178,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nBase",
+    "beta_std": 0.354,
+    "se": 0.12,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": 0.437,
+    "se": 0.0932,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

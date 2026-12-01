@@ -1,0 +1,172 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_MAE": {
+   "mean": 0.396,
+   "sd": 0.0171,
+   "splits": [
+    0.4,
+    0.385,
+    0.409,
+    0.417,
+    0.369
+   ]
+  },
+  "error_by_target_quantile": {
+   "bin_edges": [
+    -7.76,
+    -5.87,
+    -5.3,
+    -4.87,
+    -4.52,
+    -3.51
+   ],
+   "mae": [
+    0.535,
+    0.391,
+    0.317,
+    0.283,
+    0.451
+   ],
+   "signed_residual": [
+    -0.384,
+    -0.239,
+    0.000321,
+    0.167,
+    0.441
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": -5.22,
+  "descriptors": [
+   {
+    "descriptor": "Aliphatic_alcohol",
+    "beta_std": -0.3,
+    "se": 0.0252,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aliphatic_carboxylic_acid",
+    "beta_std": -0.135,
+    "se": 0.00517,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Amide",
+    "beta_std": 0.113,
+    "se": 0.02,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Amidine",
+    "beta_std": -0.161,
+    "se": 0.0116,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aromatic_carboxylic_acid",
+    "beta_std": -0.0133,
+    "se": 0.00287,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Carboxylic_acid",
+    "beta_std": -0.133,
+    "se": 0.00619,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Ester",
+    "beta_std": 0.011,
+    "se": 0.0106,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "Ether",
+    "beta_std": -0.0338,
+    "se": 0.0152,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Guanidine",
+    "beta_std": 0.0262,
+    "se": 0.0107,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Halogen_any",
+    "beta_std": 0.0467,
+    "se": 0.00966,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.133,
+    "se": 0.0277,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": -0.163,
+    "se": 0.0369,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Nitrile",
+    "beta_std": -0.0185,
+    "se": 0.00472,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": -0.0188,
+    "se": 0.00998,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Phenol",
+    "beta_std": -0.221,
+    "se": 0.0107,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Primary_amine",
+    "beta_std": -0.202,
+    "se": 0.0224,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Quaternary_nitrogen",
+    "beta_std": -0.0722,
+    "se": 0.0187,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Secondary_amine",
+    "beta_std": -0.405,
+    "se": 0.0144,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Sulfonamide",
+    "beta_std": -0.0719,
+    "se": 0.0121,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": 0.0959,
+    "se": 0.0189,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Tertiary_amine",
+    "beta_std": -0.128,
+    "se": 0.0213,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

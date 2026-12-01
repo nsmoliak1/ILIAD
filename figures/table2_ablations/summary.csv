@@ -1,0 +1,7 @@
+row,arm,median_descriptors,mean_rank,rank_of_18,p_raw,wilcoxon_method,p_holm_five
+ILIAD-linear,iliad,30,8.1905,7,,,
+Without iteration,one_shot,21,10.0476,10,0.027660614058214662,approx,0.082981842174644
+Without iteration or prompt package,bare_one_shot,28,11.3333,11,1.811981201171875e-05,exact,9.059906005859375e-05
+Basic-linear,basic_linear,31,12.6667,12,6.67572021484375e-05,exact,0.00026702880859375
+"Lasso regression, validation-tuned",lasso_val,129,10.2381,10,0.07598018646240234,exact,0.08415985107421875
+"Lasso regression, test-tuned",lasso_test,54,6.8095,6,0.042079925537109375,exact,0.08415985107421875

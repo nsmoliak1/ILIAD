@@ -1,0 +1,11 @@
+{
+  "endpoint": "clearance_hepatocyte_az",
+  "command": "run",
+  "family": "glm",
+  "arc": "one_shot",
+  "llm": {
+    "model": "claude-opus-5",
+    "effort": "high",
+    "max_output_tokens": 64000
+  }
+}

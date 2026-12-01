@@ -1,0 +1,130 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_Spearman": {
+   "mean": 0.51,
+   "sd": 0.0591,
+   "splits": [
+    0.486,
+    0.464,
+    0.609,
+    0.446,
+    0.542
+   ]
+  },
+  "error_by_target_quantile": {
+   "bin_edges": [
+    0.065,
+    1.5,
+    2.8,
+    6.2,
+    15.0,
+    1200.0
+   ],
+   "mae": [
+    2.93,
+    2.62,
+    2.5,
+    4.92,
+    68.7
+   ],
+   "signed_residual": [
+    -2.92,
+    -2.4,
+    -1.26,
+    2.1,
+    68.2
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 0.685,
+  "descriptors": [
+   {
+    "descriptor": "Aliphatic_carboxylic_acid",
+    "beta_std": -0.137,
+    "se": 0.0266,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aromatic_amine",
+    "beta_std": -0.0194,
+    "se": 0.00524,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aromatic_carboxylic_acid",
+    "beta_std": -0.0737,
+    "se": 0.00937,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "FormalChargeAbs / HeavyAtomCount",
+    "beta_std": -0.0309,
+    "se": 0.00509,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Imidazole_ring",
+    "beta_std": -0.0668,
+    "se": 0.00767,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.113,
+    "se": 0.0128,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticRings",
+    "beta_std": 0.133,
+    "se": 0.0119,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Pyrrole-type_NH",
+    "beta_std": -0.0856,
+    "se": 0.00785,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "VMcGowan",
+    "beta_std": 0.0613,
+    "se": 0.00924,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Lactam)",
+    "beta_std": -0.124,
+    "se": 0.0115,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Quaternary_nitrogen)",
+    "beta_std": -0.0793,
+    "se": 0.00778,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nAnion74) * MolLogP",
+    "beta_std": -0.131,
+    "se": 0.0162,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": 0.159,
+    "se": 0.0256,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": 0.0399,
+    "se": 0.0156,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

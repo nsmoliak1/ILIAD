@@ -1,0 +1,38 @@
+{
+ "run_timestamp": "1001_1440",
+ "val_key": "val_MAE",
+ "direction": "lower_is_better",
+ "chosen": "mech_frag",
+ "ranked": [
+  {
+   "hypothesis_id": "mech_frag",
+   "val_mean": 0.564,
+   "n_descriptors": 28,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "op_dense",
+   "val_mean": 0.564,
+   "n_descriptors": 35,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "pharmacophore",
+   "val_mean": 0.571,
+   "n_descriptors": 32,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "window_amine",
+   "val_mean": 0.579,
+   "n_descriptors": 29,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "lean_phys",
+   "val_mean": 0.583,
+   "n_descriptors": 20,
+   "card_order": 0
+  }
+ ]
+}

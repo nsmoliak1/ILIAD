@@ -1,0 +1,44 @@
+{
+ "run_timestamp": "1001_1412",
+ "val_key": "val_AUPRC",
+ "direction": "higher_is_better",
+ "chosen": "geom_led",
+ "ranked": [
+  {
+   "hypothesis_id": "geom_led",
+   "val_mean": 0.621,
+   "n_descriptors": 17,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "frag_led",
+   "val_mean": 0.602,
+   "n_descriptors": 18,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "broad_thin",
+   "val_mean": 0.602,
+   "n_descriptors": 25,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "coupled",
+   "val_mean": 0.598,
+   "n_descriptors": 15,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "window_split",
+   "val_mean": 0.578,
+   "n_descriptors": 14,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "gate_core",
+   "val_mean": 0.552,
+   "n_descriptors": 12,
+   "card_order": 0
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUPRC": {
+   "mean": 0.348,
+   "sd": 0.0648,
+   "splits": [
+    0.409,
+    0.244,
+    0.326,
+    0.425,
+    0.337
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": -1.53,
+  "descriptors": [
+   {
+    "descriptor": "Aliphatic_carboxylic_acid",
+    "beta_std": -0.227,
+    "se": 0.207,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Aromatic_carboxylic_acid",
+    "beta_std": -0.319,
+    "se": 0.132,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Carboxylic_acid",
+    "beta_std": -0.373,
+    "se": 0.252,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.0365,
+    "se": 0.0349,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": -0.375,
+    "se": 0.0928,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAcid",
+    "beta_std": -0.818,
+    "se": 0.744,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": 1.64,
+    "se": 1.2,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnionPartial74",
+    "beta_std": 0.13,
+    "se": 0.0823,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nBase",
+    "beta_std": 0.0712,
+    "se": 0.0975,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": -0.413,
+    "se": 0.0843,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

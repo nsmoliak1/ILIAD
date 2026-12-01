@@ -1,0 +1,400 @@
+--- assistant ---
+# Working_Analysis
+
+## 1. Endpoint
+
+Target: binary oral bioavailability class (1 = bioavailable) on 512 drugs, scaffold-split test. Processes producing the label, in series - the label is the *conjunction* of all of them surviving:
+
+1. **Dissolution in gut fluid.** Requires solvation of the crystal; defeated by high lipophilicity on a flat, rigid, high-melting aromatic skeleton and by very large size.
+2. **Passive transcellular permeation.** Partition of the *neutral* species into the enterocyte membrane: driven by lipophilicity balance, opposed by hydrogen-bond desolvation burden (donors cost more than acceptors), by molecular size/surface, and by conformational flexibility (entropic cost of the folded permeating conformer).
+3. **Ionisation at intestinal/plasma pH.** Only the uncharged fraction partitions; a permanent cation (quaternary N) cannot cross at all; an anion at pH 7.4 is both desolvation-costly and efflux-recognised.
+4. **Efflux and uptake transporters.** P-gp/BCRP recognition: spaced hydrogen-bond acceptors on a large lipophilic scaffold; peptide-like amide backbones.
+5. **Gut-wall and hepatic first-pass loss.** Ester/lactone hydrolysis, benzylic and allylic oxidation, O-demethylation, N-dealkylation, phenol conjugation - each a *site*, not a bulk property.
+6. **Formulation reality.** Many oral drugs are dosed as salts / multi-component solids; that mark is in the SMILES.
+
+How they combine: multiplicatively (a product of survival probabilities), so single-aspect descriptors saturate and the phenomena that matter are those that *fail* a molecule - excess polarity/donors, permanent charge, polyol chemistry, a hydrolysable ester, oversize. Interactions implied: lipophilicity × ionisation (only neutral species partitions), lipophilicity × aromatic planarity (dissolution limit), size × acceptor spacing (efflux).
+
+Phenomena implied: lipophilicity balance; hydrogen-bond desolvation burden; molecular size; conformational flexibility; ionisation state at pH 7.4; membrane partitioning of the neutral species (interaction); polyhydroxylated aliphatic character; first-pass metabolic lability at reaction sites; aromatic π content against sp3 saturation; solubility-limited dissolution of planar lipophiles (interaction); halogen substitution; molecular complexity / natural-product character; aza-heteroaromatic ring nitrogen; aryl-bound sp3 nitrogen; saturated amine scaffold; efflux-transporter recognition; salt / multi-component solid form; sulfur-based polar functionality.
+
+## 2. Ranking
+
+| hypothesis_id | phenomena | descriptors[] length | mean | sd | error_by_target_quantile |
+|---|---|---|---|---|---|
+| SPAN_A | all 11 of batch, raw encoding | 23 | 0.729 | 0.0465 | n/a (Binary) |
+| PERM_METAB | lipophilicity, H-bond burden, size, flexibility, metabolic lability | 10 | 0.718 | 0.0447 | n/a |
+| MID_DRUGLIKE | all 11 thinly | 16 | 0.709 | 0.0315 | n/a |
+| FRAG_ONLY | quaternary cation, polyol, halogen, benzylic/allylic sites, aryl-N, piperidine scaffold | 7 | 0.708 | 0.0685 | n/a |
+| SPAN_B | all 11, decomposed/normalised | 27 | 0.687 | 0.0429 | n/a |
+| PERM_ION | lipophilicity, H-bond burden, size, flexibility, ionisation | 9 | 0.683 | 0.0384 | n/a |
+| SPAN_C | all 11, surface/topological/ErG | 25 | 0.677 | 0.0413 | n/a |
+| PERM_POLYOL | backbone + polyol | 8 | 0.661 | 0.0392 | n/a |
+| PERM_SPLIT | backbone, piecewise re-encoding | 9 | 0.659 | 0.0316 | n/a |
+| AROM_HALO | aromatic/sp3 + halogen | 8 | 0.659 | 0.0299 | n/a |
+| SIZE_VOL | lipophilicity, H-bond burden, size (volume) | 3 | 0.655 | 0.0434 | n/a |
+| METAB_ONLY | metabolic lability alone | 6 | 0.651 | 0.0723 | n/a |
+| PERM_RO5 | lipophilicity, H-bond burden, size, flexibility | 5 | 0.650 | 0.0400 | n/a |
+| NEUT_PART | neutral-species partition + backbone | 6 | 0.650 | 0.0522 | n/a |
+| PERM_CPLX | backbone + complexity | 10 | 0.650 | 0.0479 | n/a |
+| AROM_ONLY | aromatic π vs sp3 saturation | 5 | 0.640 | 0.0362 | n/a |
+| POLYOL_ONLY | polyol alone | 4 | 0.636 | 0.0641 | n/a |
+| HBOND_DECOMP | H-bond burden alone, decomposed | 5 | 0.633 | 0.0246 | n/a |
+| SIZE_MW | lipophilicity, H-bond burden, size (mass) | 3 | 0.627 | 0.0613 | n/a |
+| CPLX_ONLY | complexity alone | 5 | 0.625 | 0.0394 | n/a |
+| SIZE_ASA | lipophilicity, H-bond burden, size (surface) | 3 | 0.624 | 0.0399 | n/a |
+| ION_ONLY | ionisation alone | 5 | 0.613 | 0.0734 | n/a |
+| PERM_SURF | backbone, surface re-encoding | 5 | 0.586 | 0.0190 | n/a |
+| HALO_ONLY | halogen alone | 3 | 0.574 | 0.0191 | n/a |
+| PERM_MIN | lipophilicity, H-bond burden | 2 | 0.553 | 0.0523 | n/a |
+| ANCHOR_LOGP | lipophilicity | 1 | 0.551 | 0.0967 | n/a |
+
+Length range spanned: 1 → 27. Mean AUROC rises steeply from 1-2 descriptors (0.551-0.553) to 3 (0.62-0.66), then by *phenomenon added* rather than by length: 5 → 0.650 (PERM_RO5), 10 → 0.718 (PERM_METAB), 23 → 0.729 (SPAN_A). Beyond 23 it falls (25 → 0.677, 27 → 0.687), and 7 fragment flags alone reach 0.708. So AUROC tracks *which phenomena* are present, with a plateau/decline once decomposed-and-normalised encodings inflate length without adding chemistry; capacity 10-23 is the productive band. Regression-only Y-bin residual statement: not applicable (Binary).
+
+## 3. Intake
+
+Y-axis: bin 0 = not bioavailable (117 molecules), bin 1 = bioavailable (395).
+
+Per-hypothesis reading (`session_descriptors` distributions, then `coefficient_profile`):
+
+- **ANCHOR_LOGP / PERM_MIN / SIZE_\*** - `MolLogP` n_distinct 508, min −8.86, p10 −0.394, p90 4.55, max 9.91; mean_by_Y_bin [1.47, 2.28], Q1/Q3 [0.094,3.48] vs [1.12,3.52] - middle halves overlap heavily; alone β 0.34/0.065. `TPSA` n_distinct 394, min 0, p10 23.5, p90 141, max 347; mean [102, 75.2], Q1/Q3 [44.8,127] vs [45.6,99.6]. Alone beside `MolLogP` (r −0.611) `TPSA` β −0.376/0.049 while `MolLogP` collapses to 0.097/0.091. Adding any size column flips `TPSA` positive (+0.69 to +1.4) and gives size β ≈ −0.94: the fitted direction is *apolar bulk* (size minus polar surface), not TPSA itself. All three size encodings are equivalent in rank (0.624-0.655), volume marginally best.
+- **PERM_RO5** - `NumHDonors` n_distinct 14, p10 0, p90 4, max 14; mean [3.05, 1.75], Q1/Q3 [1,4] vs [1,2]; β −0.903/0.082. `MolWt` mean [386, 328]; β −0.989/0.086. `NumRotatableBonds` mean [5.45, 4.66], Q1/Q3 [3,7] vs [2,7] - classes almost identical; β −0.032/0.037, sign_splits 4. Flexibility is inert.
+- **PERM_SPLIT** - hinges add nothing separable: `max(MolLogP - 3, 0)` β 0.090/0.146 (3/5 splits), `max(TPSA - 140, 0)` 0.185/0.120, `max(NumRotatableBonds - 10, 0)` −0.104/0.092; only `max(1 - MolLogP, 0)` (mean [1.05, 0.282]) is stable at −0.785/0.223 - the *low*-logP limb, not the high one.
+- **PERM_SURF** - every surface-normalised column weak: `(SlogP_VSA4+5+6)/LabuteASA` β 0.068/0.112, `TopoPSA / LabuteASA` −0.064/0.041, `Kappa2` −0.073/0.093; only `ErG_D_Ac_near` (mean [7.07, 3.57], p90 9, max 48) holds at −0.338/0.077. Intensive encodings of the backbone lose rank (0.586).
+- **HBOND_DECOMP** - `TPSA_ring` mean [30.7, 31.1] (no separation), `TPSA_chain` mean [70.9, 44.1] (strong); yet fitted β are +0.383/0.075 and +0.310/0.066 with `NumHDonors` −0.936/0.077 carrying the sign. Donors, not located polar area, are the burden.
+- **ION_ONLY / PERM_ION** - `nCation74` mean [0.718, 0.415], β −0.494/0.078 alone, −0.247/0.110 beside backbone. `nAnion74` mean [0.239, 0.233] (no marginal separation) yet β −0.204/0.024 stable. `indicator(Quaternary_nitrogen)` mean [0.0684, 0.00253] - 8 molecules at b=0, 1 at b=1; β −0.49 to −0.58 with se 0.26-0.34. `nCationPartial74` mean [0.162, 0.170], β 0.025/0.036 - inert. Zwitterion flag 0.076-0.125 with se ≈ its size.
+- **NEUT_PART** - the two neutral-partition columns oppose each other at r 0.835 (β +0.859/0.322 and −0.372/0.187), net contribution sd 0.585 but no AUROC gain over PERM_RO5 (both 0.650); the additive form PERM_ION (0.683) beats it.
+- **POLYOL_ONLY / PERM_POLYOL** - `Primary_or_secondary_aliphatic_alcohol` n_distinct 11, p90 2, max 13, mean [1.30, 0.362], Q3 [1, 0]; β −0.728/0.167 alone, −0.676/0.249 beside backbone. `max(Aliphatic_alcohol - 2, 0)` mean [0.658, 0.122] but fits *positive* (+0.616, +0.714) against the negative count - the pair encodes "one or two OH bad, further OH already priced". `indicator(Aliphatic_alcohol) * FractionCSP3` β 0.0039/0.097, sign_splits 2 - inert.
+- **METAB_ONLY / PERM_METAB** - every site column keeps its sign in 5/5 splits with |β|/se 2.6-5.9: `Allylic_oxidation_site` (mean [0.342,0.124]) −0.267/0.059; `N-dealkylation_substrate_type_2` (mean [0.197,0.0861]) −0.292/0.084; `Ester + Lactone` (mean [0.265,0.132]) −0.186/0.023; `Phenol` (mean [0.222,0.0911]) −0.254/0.051 (METAB_ONLY); and the two positive ones `Aryl_methyl_group` (mean [0.128,0.286]) +0.216/0.069 and `Methoxy_group` (mean [0.120,0.243]) +0.356/0.136. Mutual |r| ≤ 0.24 - six near-orthogonal columns, the largest single increment in the batch (+0.068 over PERM_RO5).
+- **AROM_ONLY / HALO_ONLY / AROM_HALO** - `nAromAtom / HeavyAtomCount` mean [0.298, 0.407], Q1 [0, 0.286], β +0.577/0.130; `NumAromaticRings` (mean [1.39,1.64]) fits *negative* −0.359/0.073; `NumAromaticCarbocycles` −0.0025/0.117 inert; `FractionCSP3` (mean [0.527,0.413]) only −0.164/0.085. `nX` mean [0.171,0.461], β +0.596/0.183 → +0.652/0.180; `indicator(Halogen_any)` −0.05/0.12 and `SlogP_VSA12` −0.104/0.094 inert beside it; halogen alone is the weakest phenomenon-alone arm (0.574) but survives in mixtures.
+- **CPLX_ONLY / PERM_CPLX** - `NumAtomStereoCenters / HeavyAtomCount` (mean [0.119,0.0584], p90 0.21) β −0.551/0.136 alone but +0.040/0.101 beside the backbone; `SPS` (mean [24.6,18.5], r 0.88 with stereo density) 0.065/0.144 → −0.226/0.149; `ln1p(BertzCT)/HeavyAtomCount` (mean [0.279,0.310]) +0.136/0.033 → −0.071/0.081 (r −0.857 with MolWt); `FpDensityMorgan2` and `NumBridgeheadAtoms` ≈ 0. Complexity is a re-statement of size/polyol once those are present (increment 0.000).
+- **FRAG_ONLY** - all seven flags stable in 5/5 splits: `Primary_or_secondary_aliphatic_alcohol` −0.592/0.037, `indicator(Quaternary_nitrogen)` −0.568/0.306, `indicator(Piperidine_ring)` (mean [0.171,0.0785]) −0.259/0.100, `indicator(Halogen_any)` (mean [0.137,0.278]) +0.261/0.039, `Aryl_methyl_group` +0.205/0.065, `Allylic_oxidation_site` −0.170/0.068, `indicator(Aniline)` (mean [0.188,0.322]) +0.150/0.040. Max |r| 0.233 - seven orthogonal columns, 0.708 at length 7.
+- **MID_DRUGLIKE** - backbone β stable and large (`TPSA` +1.57/0.125, `MolLogP` +1.13/0.204, `MolWt` −1.00/0.225), ionisation triple all −0.38 to −0.54, `nX` +0.432/0.101, soft-spot count −0.330/0.074, `max(MolLogP - 5, 0)` −0.175/0.108 (4/5).
+- **SPAN_A** - the acceptor/donor/TPSA trio becomes near-degenerate (`NumHAcceptors` +0.958/0.277, `TPSA` +0.865/0.283, `NumHDonors` −0.104/0.301 with sign_splits 3); the alcohol pair explodes to −1.68/0.492 and +0.899/0.405 at r 0.973; `MolWt` −1.65/0.442 with `ln1p(BertzCT)` −0.046/0.119 (r 0.764). Highest mean (0.729) but the largest coefficients are the least stable.
+- **SPAN_B** - `HeavyAtomCount` −2.51/1.63 against `VMcGowan` +1.02/1.64 (r 0.982); `MolLogP_polar` +2.15/0.442 against `NOCount` +1.87/0.848 (r −0.934); `nAnionPartial74` β +1.47/0.139 on 11 molecules all at b=1 - a perfect-separation artifact, not chemistry. Decomposition costs 0.042 against SPAN_A.
+- **SPAN_C** - `ErG_D_Ac_near` +0.713/0.110 against `ErG_D_D_near` −0.581/0.132 (r 0.877); `sqrt(LabuteASA)` −1.51/0.637 against `NumValenceElectrons` +1.09/0.523 (r 0.974); `FormalChargeAbs / HeavyAtomCount` −0.747/0.480 (p90 = 0, i.e. <10% of molecules non-zero); `Diameter / Radius` −0.0015/0.067.
+
+`chemistry_prior` fragments, `count_by_Y_bin` as prevalence (b0 of 117 / b1 of 395) - fragments separating the two bins: Aliphatic_alcohol 53.0/25.6; Primary_or_secondary_aliphatic_alcohol 46.2/21.3; Quaternary_nitrogen 6.8/0.25; Piperidine_ring 17.1/7.8; N-dealkylation_substrate_type_2 17.9/8.6; Allylic_oxidation_site 12.0/5.1; Ester 14.5/8.4; Phenol 12.0/7.6; Lactam 7.7/3.8; Thiophene_ring 3.4/0.5; Dihydropyridine 1.7/0.25; Aldehyde 1.7/0.25; Ether 50.4/39.7 - all enriched at b=0. Enriched at b=1: Aryl_methyl_group 9.4/22.8; Halogen_any 13.7/27.8; Aniline 18.8/32.2; Methoxy_group 7.7/13.9; Benzene_ring 58.1/74.9; **Nitrogen_on_aromatic_ring 30.8/40.3; Pyridine_ring 6.8/11.6; Imidazole_ring 6.8/8.6; Sulfonamide 4.3/8.1; Aromatic_carboxylic_acid 0.85/4.3; Alkyl_halide 2.6/5.8; Hydrazine 0/1.8; Imide 0.85/2.8; Nitrile 0.85/2.3; Nitro_group 0.85/2.5; Furan_ring 0/1.5; Amidine 0.85/2.5**; Secondary_amine 41.9/51.9. Flat: Amide 29.9/31.9, Carbonyl_group 56.4/54.7, Carboxylic_acid 16.2/19.7, Tertiary_amine 63.2/70.4, Bicyclic_ring_system 52.1/47.6, Sulfide 7.7/8.1.
+
+| phenomenon | hypothesis_id | descriptors | by Y-bin (mean; Q1/Q3) | coefficient (β/se) | contribution sd |
+|---|---|---|---|---|---|
+| lipophilicity balance | ANCHOR_LOGP | MolLogP | [1.47,2.28]; Q1 [0.09,1.12] Q3 [3.48,3.52] | 0.34/0.065 | 0.34 |
+| lipophilicity balance | PERM_MIN | MolLogP | as above | 0.097/0.091 | 0.097 |
+| lipophilicity balance | SIZE_MW / SIZE_VOL / SIZE_ASA | MolLogP | as above | 0.919/0.152; 0.995/0.155; 0.933/0.099 | 0.92; 1.00; 0.93 |
+| lipophilicity balance | PERM_RO5 / PERM_ION / PERM_POLYOL / PERM_METAB / PERM_CPLX | MolLogP | as above | 0.798/0.176; 0.655/0.223; 0.775/0.184; 0.813/0.184; 0.624/0.224 | 0.80; 0.66; 0.78; 0.81; 0.62 |
+| lipophilicity balance | PERM_SPLIT | MolLogP, max(MolLogP - 3, 0), max(1 - MolLogP, 0) | [1.47,2.28]; [0.466,0.416]; [1.05,0.282] | 0.27/0.414; 0.090/0.146; −0.785/0.223 | 1.03 |
+| lipophilicity balance | PERM_SURF | (SlogP_VSA4+VSA5+VSA6)/LabuteASA | [0.409,0.456]; Q3 [0.572,0.562] | 0.068/0.112 | 0.068 |
+| lipophilicity balance | MID_DRUGLIKE | MolLogP, max(MolLogP - 5, 0) | [1.47,2.28]; [0.0965,0.0509] | 1.13/0.204; −0.175/0.108 | 1.08 |
+| lipophilicity balance | SPAN_A | MolLogP | as above | 1.47/0.188 | 1.47 |
+| lipophilicity balance | SPAN_B | MolLogP_lipo, MolLogP_polar | [4.46,4.35]; [−2.99,−2.06] | 1.31/0.251; 2.15/0.442 | ≈1.9 (r not listed → 0) |
+| lipophilicity balance | SPAN_C | (SlogP_VSA4+5+6+7−VSA1−VSA2−VSA3)/LabuteASA, (PEOE_VSA6+VSA7)/LabuteASA | [−0.077,0.050]; [0.365,0.409] | 0.119/0.256; −0.140/0.214 | 0.086 |
+| H-bond desolvation burden | PERM_MIN | TPSA | [102,75.2]; Q1 [44.8,45.6] Q3 [127,99.6] | −0.376/0.049 | 0.376 |
+| H-bond desolvation burden | SIZE_MW / SIZE_VOL / SIZE_ASA | TPSA | as above | 0.688/0.128; 0.644/0.116; 0.574/0.063 | 0.69; 0.64; 0.57 |
+| H-bond desolvation burden | PERM_RO5 | TPSA, NumHDonors | [102,75.2]; [3.05,1.75] Q3 [4,2] | 1.40/0.102; −0.903/0.082 | 0.80 |
+| H-bond desolvation burden | PERM_SPLIT | TPSA, max(TPSA - 140, 0), NumHDonors | +[17.9,2.83] | 1.34/0.155; 0.185/0.120; −0.828/0.095 | 0.88 |
+| H-bond desolvation burden | PERM_SURF | TopoPSA/LabuteASA, ErG_D_Ac_near | [0.728,0.637]; [7.07,3.57] | −0.064/0.041; −0.338/0.077 | 0.376 |
+| H-bond desolvation burden | HBOND_DECOMP | TPSA_ring, TPSA_chain, NumHDonors, NumHAcceptors, ErG_D_Ac_near | [30.7,31.1]; [70.9,44.1]; [3.05,1.75]; [5.89,4.64]; [7.07,3.57] | 0.383/0.075; 0.310/0.066; −0.936/0.077; −0.352/0.087; 0.247/0.112 | 0.638 |
+| H-bond desolvation burden | PERM_ION / NEUT_PART / PERM_POLYOL / PERM_METAB / PERM_CPLX | TPSA, NumHDonors | as above | 1.17/−0.892; 1.19/−0.944; 1.32/−0.840; 1.22/−0.820; 1.18/−0.834 | 0.63; 0.64; 0.76; 0.68; 0.65 |
+| H-bond desolvation burden | MID_DRUGLIKE | TPSA, NumHDonors | as above | 1.57/0.125; −0.55/0.112 | 1.14 |
+| H-bond desolvation burden | SPAN_A | TPSA, NumHDonors, NumHAcceptors | as above | 0.865/0.283; −0.104/0.301; 0.958/0.277 | 1.72 |
+| H-bond desolvation burden | SPAN_B | TPSA_ring, TPSA_chain, NHOHCount, NOCount | [30.7,31.1]; [70.9,44.1]; [3.46,2.06]; [6.88,5.44] | 0.586/0.376; 0.407/0.592; −0.106/0.418; 1.87/0.848 | ≈2.48 |
+| H-bond desolvation burden | SPAN_C | TopoPSA/LabuteASA, (EState_VSA9+VSA10)/LabuteASA, ErG_D_Ac_near | [0.728,0.637]; [0.167,0.151]; [7.07,3.57] | −0.157/0.179; −0.228/0.180; 0.713/0.110 | 0.797 |
+| molecular size | SIZE_MW / SIZE_VOL / SIZE_ASA | MolWt / VMcGowan / sqrt(LabuteASA) | [386,328]; [288,244]; [12.4,11.5] | −0.937/0.087; −0.958/0.082; −0.911/0.043 | 0.94; 0.96; 0.91 |
+| molecular size | PERM_RO5 / PERM_SPLIT / PERM_ION / NEUT_PART / PERM_POLYOL / PERM_METAB / PERM_CPLX / MID_DRUGLIKE / SPAN_A | MolWt | [386,328] | −0.989; −1.04; −0.839; −0.836; −1.07; −0.793; −0.763; −1.00; −1.65 | 0.99; 1.04; 0.84; 0.84; 1.07; 0.79; 0.76; 1.00; 1.65 |
+| molecular size | PERM_SURF | sqrt(LabuteASA) | [12.4,11.5] | −0.232/0.083 | 0.232 |
+| molecular size | SPAN_B | VMcGowan, HeavyAtomCount | [288,244]; [27,23] | 1.02/1.64; −2.51/1.63 | 1.52 |
+| molecular size | SPAN_C | sqrt(LabuteASA), NumValenceElectrons | [12.4,11.5]; [147,123] | −1.51/0.637; 1.09/0.523 | 0.512 |
+| conformational flexibility | PERM_RO5 / PERM_ION / NEUT_PART / PERM_POLYOL / PERM_METAB / PERM_CPLX / MID_DRUGLIKE / SPAN_A | NumRotatableBonds | [5.45,4.66]; Q1 [3,2] Q3 [7,7] | −0.032; 0.018; −0.017; 0.080; −0.126; −0.155; −0.024; 0.085 (se 0.028-0.133) | ≤0.16 |
+| conformational flexibility | PERM_SPLIT | NumRotatableBonds, max(NumRotatableBonds - 10, 0) | +[0.248,0.0911] | 0.062/0.078; −0.104/0.092 | 0.088 |
+| conformational flexibility | PERM_SURF | Kappa2 | [8.21,6.82] | −0.073/0.093 | 0.073 |
+| conformational flexibility | SPAN_B | Kappa2, Kappa3 | [8.21,6.82]; [4.44,3.71] | −0.697/0.246; 0.149/0.211 | 0.58 |
+| conformational flexibility | SPAN_C | Diameter/Radius, NumRotatableBonds/HeavyAtomCount | [1.90,1.89]; [0.205,0.200] | −0.0015/0.067; 0.086/0.143 | 0.086 |
+| ionisation at pH 7.4 | ION_ONLY | nAnion74, nCation74, indicator(Quaternary_nitrogen), nCationPartial74, indicator(nAnion74)*indicator(nCation74) | [0.239,0.233]; [0.718,0.415]; [0.068,0.0025]; [0.162,0.170]; [0.051,0.038] | −0.204/0.024; −0.494/0.078; −0.491/0.255; 0.025/0.036; 0.125/0.068 | 0.726 |
+| ionisation at pH 7.4 | PERM_ION | nAnion74, nCation74, indicator(Quaternary_nitrogen), zwitterion flag | as above | −0.176/0.031; −0.247/0.110; −0.575/0.316; 0.076/0.069 | 0.660 |
+| ionisation at pH 7.4 | MID_DRUGLIKE | nAnion74, nCation74, indicator(Quaternary_nitrogen) | as above | −0.403/0.058; −0.379/0.102; −0.540/0.339 | 0.770 |
+| ionisation at pH 7.4 | SPAN_A | nAnion74, nCation74, indicator(Quaternary_nitrogen) | as above | −0.330/0.062; −0.429/0.143; −0.513/0.370 | 0.750 |
+| ionisation at pH 7.4 | SPAN_B | nCation74 − nAnion74, zwitterion flag, nCationPartial74, nAnionPartial74 | [0.479,0.182]; [0.051,0.038]; [0.162,0.170]; [0,0.0278] | 0.074/0.081; 0.028/0.027; 0.516/0.028; 1.47/0.139 | ≈1.56 (artifact-dominated) |
+| ionisation at pH 7.4 | SPAN_C | nAcid, nBase, FormalChargeAbs/HeavyAtomCount | [0.291,0.243]; [1.02,0.628]; [0.0041,0.0002] | −0.180/0.067; −0.283/0.099; −0.747/0.480 | 0.82 |
+| neutral-species membrane partition | NEUT_PART | ifelse(nAnion74 + nCation74 == 0, MolLogP, 0), MolLogP/(1 + nAnion74 + nCation74) | [0.324,0.755]; [0.964,1.50] | −0.372/0.187; 0.859/0.322 | 0.585 |
+| neutral-species membrane partition | MID_DRUGLIKE / SPAN_A | ifelse(nAnion74 + nCation74 == 0, MolLogP, 0) | [0.324,0.755] | −0.236/0.049; −0.259/0.037 | 0.24; 0.26 |
+| neutral-species membrane partition | SPAN_B | MolLogP/(1 + nAnion74 + nCation74) | [0.964,1.50] | −0.162/0.043 | 0.162 |
+| neutral-species membrane partition | SPAN_C | max(MolLogP,0)*(1−indicator(nAnion74))*(1−indicator(nCation74)) | [0.592,0.837] | −0.032/0.041 | 0.032 |
+| polyhydroxylated aliphatic character | POLYOL_ONLY | Primary_or_secondary_aliphatic_alcohol, Aliphatic_alcohol, max(Aliphatic_alcohol - 2, 0), ErG_D_D_near | [1.30,0.362]; [1.45,0.466]; [0.658,0.122]; [1.78,0.547] | −0.728/0.167; −0.224/0.208; 0.616/0.169; −0.285/0.072 | 0.663 |
+| polyhydroxylated aliphatic character | PERM_POLYOL | Primary_or_secondary_aliphatic_alcohol, max(Aliphatic_alcohol - 2, 0), indicator(Aliphatic_alcohol)*FractionCSP3 | as above; [0.335,0.144] | −0.676/0.249; 0.714/0.192; 0.004/0.097 | 0.297 |
+| polyhydroxylated aliphatic character | FRAG_ONLY / MID_DRUGLIKE | Primary_or_secondary_aliphatic_alcohol | [1.30,0.362] | −0.592/0.037; −0.436/0.127 | 0.59; 0.44 |
+| polyhydroxylated aliphatic character | SPAN_A | Primary_or_secondary_aliphatic_alcohol, Aliphatic_alcohol | [1.30,0.362]; [1.45,0.466] | −1.68/0.492; 0.899/0.405 | 0.832 |
+| polyhydroxylated aliphatic character | SPAN_B | max(Aliphatic_alcohol - 1, 0), indicator(Aliphatic_alcohol)*FractionCSP3 | [0.923,0.210]; [0.335,0.144] | 0.420/0.137; 0.014/0.120 | 0.43 |
+| polyhydroxylated aliphatic character | SPAN_C | ErG_D_D_near, sqrt(Aliphatic_alcohol*FractionCSP3) | [1.78,0.547]; [0.655,0.248] | −0.581/0.132; −0.528/0.167 | 1.009 |
+| first-pass metabolic lability | METAB_ONLY | Ester + Lactone, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2, Phenol | [0.265,0.132]; [0.342,0.124]; [0.128,0.286]; [0.120,0.243]; [0.197,0.086]; [0.222,0.091] | −0.238/0.028; −0.178/0.047; 0.388/0.082; 0.350/0.088; −0.269/0.080; −0.254/0.051 | 0.702 |
+| first-pass metabolic lability | PERM_METAB | Ester + Lactone, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2 | as above | −0.186/0.023; −0.267/0.059; 0.216/0.069; 0.356/0.136; −0.292/0.084 | 0.577 |
+| first-pass metabolic lability | FRAG_ONLY | Aryl_methyl_group, Allylic_oxidation_site | [0.128,0.286]; [0.342,0.124] | 0.205/0.065; −0.170/0.068 | 0.275 |
+| first-pass metabolic lability | MID_DRUGLIKE | indicator(Ester)+indicator(Allylic_oxidation_site)+indicator(Phenol) | [0.385,0.210] | −0.330/0.074 | 0.330 |
+| first-pass metabolic lability | SPAN_A | Ester, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2, Phenol | [0.214,0.099] + above | −0.281/0.014; −0.333/0.097; 0.293/0.116; 0.193/0.155; −0.223/0.114; −0.315/0.119 | 0.662 |
+| first-pass metabolic lability | SPAN_B | indicator(Ester)+indicator(Lactone)+indicator(Allylic…)+indicator(Phenol)+indicator(N-dealk_1), Aromatic_hydroxyl_phenol | [0.632,0.387]; [0.222,0.099] | −0.090/0.081; −0.179/0.102 | 0.22 |
+| first-pass metabolic lability | SPAN_C | indicator(Ester)+indicator(Lactone), Aryl_methyl_group+Allylic_oxidation_site, indicator(Phenol) | [0.197,0.116]; [0.470,0.410]; [0.120,0.076] | 0.103/0.046; −0.025/0.076; −0.097/0.054 | 0.15 |
+| aromatic π vs sp3 saturation | AROM_ONLY | NumAromaticRings, NumAromaticCarbocycles, nAromAtom/HeavyAtomCount, NumAliphaticRings, FractionCSP3 | [1.39,1.64]; [0.949,1.10]; [0.298,0.407]; [1.70,1.03]; [0.527,0.413] | −0.359/0.073; −0.003/0.117; 0.577/0.130; −0.197/0.066; −0.164/0.085 | 0.629 |
+| aromatic π vs sp3 saturation | AROM_HALO | same five | same | −0.409; −0.031; 0.566; −0.204; −0.158 | 0.601 |
+| aromatic π vs sp3 saturation | MID_DRUGLIKE | NumAromaticRings, FractionCSP3 | as above | −0.366/0.180; −0.096/0.119 | 0.317 |
+| aromatic π vs sp3 saturation | SPAN_A | NumAromaticRings, FractionCSP3 | as above | −0.300/0.266; −0.137/0.122 | 0.242 |
+| aromatic π vs sp3 saturation | SPAN_B | nAromAtom/HeavyAtomCount, (C2SP2+C3SP2)/(1+C2SP3+C3SP3+C4SP3) | [0.298,0.407]; [2.05,3.35] | 0.207/0.055; 0.185/0.099 | 0.35 |
+| aromatic π vs sp3 saturation | SPAN_C | n6aRing, (SMR_VSA7+SMR_VSA9)/LabuteASA | [1.13,1.37]; [0.261,0.335] | −0.132/0.199; 0.180/0.046 | 0.14 |
+| halogen substitution | HALO_ONLY | nX, indicator(Halogen_any), ErG_Ar_Hal_near | [0.171,0.461]; [0.137,0.278]; [0.137,0.294] | 0.596/0.183; −0.051/0.120; 0.041/0.062 | 0.578 |
+| halogen substitution | AROM_HALO | nX, indicator(Halogen_any), SlogP_VSA12 | as above; [4.31,5.02] | 0.652/0.180; −0.102/0.141; −0.104/0.094 | 0.541 |
+| halogen substitution | FRAG_ONLY | indicator(Halogen_any) | [0.137,0.278] | 0.261/0.039 | 0.261 |
+| halogen substitution | MID_DRUGLIKE / SPAN_A | nX | [0.171,0.461] | 0.432/0.101; 0.464/0.121 | 0.43; 0.46 |
+| halogen substitution | SPAN_B | indicator(Halogen_any), nF, nCl | [0.137,0.278]; [0.086,0.210]; [0.077,0.238] | −0.266/0.040; 0.418/0.128; 0.457/0.106 | 0.55 |
+| halogen substitution | SPAN_C | nX/HeavyAtomCount, ErG_Ar_Hal_near | [0.0066,0.0211]; [0.137,0.294] | 0.629/0.217; 0.086/0.138 | 0.69 |
+| molecular complexity / natural-product character | CPLX_ONLY | ln1p(BertzCT)/HeavyAtomCount, NumAtomStereoCenters/HeavyAtomCount, SPS, FpDensityMorgan2, NumBridgeheadAtoms | [0.279,0.310]; [0.119,0.058]; [24.6,18.5]; [1.81,1.86]; [0.171,0.066] | 0.136/0.033; −0.551/0.136; 0.065/0.144; 0.079/0.041; −0.074/0.042 | 0.581 |
+| molecular complexity / natural-product character | PERM_CPLX | same five | same | −0.071/0.081; 0.040/0.101; −0.226/0.149; −0.019/0.040; −0.068/0.052 | 0.241 |
+| molecular complexity / natural-product character | MID_DRUGLIKE | ln1p(BertzCT)/HeavyAtomCount | [0.279,0.310] | −0.185/0.052 | 0.185 |
+| molecular complexity / natural-product character | SPAN_A | ln1p(BertzCT), NumAtomStereoCenters | [6.50,6.40]; [3.78,1.57] | −0.046/0.119; 0.384/0.245 | 0.387 |
+| molecular complexity / natural-product character | SPAN_B | ln1p(BertzCT)/HeavyAtomCount, NumAtomStereoCenters/HeavyAtomCount, NumBridgeheadAtoms | as above | −0.147/0.057; 0.038/0.145; 0.047/0.044 | 0.15 |
+| molecular complexity / natural-product character | SPAN_C | SPS, FpDensityMorgan2, NumSpiroAtoms | [24.6,18.5]; [1.81,1.86]; [0.043,0.030] | −0.095/0.169; −0.172/0.054; 0.114/0.020 | 0.22 |
+| aryl-bound sp3 nitrogen | FRAG_ONLY | indicator(Aniline) | [0.188,0.322] | 0.150/0.040 | 0.150 |
+| saturated amine scaffold | FRAG_ONLY | indicator(Piperidine_ring) | [0.171,0.0785] | −0.259/0.100 | 0.259 |
+
+**Phenomena the Evidence shows clearly govern the target** (contribution sd with |β|/se ≥ 3 on at least one descriptor, stable sign across 5/5 splits):
+- **Hydrogen-bond desolvation burden** - largest and most stable everywhere (sd 0.38-1.72; `NumHDonors` |β|/se 8-12, `TPSA` 9-13).
+- **Molecular size** (sd 0.76-1.65; `MolWt` |β|/se 6-11) - and jointly with the above it is *apolar bulk*: size negative, polar surface positive.
+- **Lipophilicity balance** (sd 0.62-1.47 once size is present; `MolLogP` |β|/se 4-8). Marginally weak alone (0.551) - it acts only relative to size/polarity.
+- **First-pass metabolic lability at reaction sites** (sd 0.58-0.70; six near-orthogonal site columns each |β|/se 2.6-8.2; single largest AUROC increment, +0.068).
+- **Ionisation state at pH 7.4** (sd 0.66-0.77; `nAnion74` |β|/se 5.7-7.0, `nCation74` 2.2-6.3, quaternary flag 1.6-1.9 on 9 molecules; increment +0.033).
+- **Polyhydroxylated aliphatic character** (sd 0.30-1.01; `Primary_or_secondary_aliphatic_alcohol` |β|/se 3.4-16).
+- **Halogen substitution** (sd 0.26-0.69; `nX` |β|/se 3.3-4.3) - weak alone, robust in mixtures.
+- **Aromatic π against sp3 saturation** (sd 0.14-0.63; `nAromAtom / HeavyAtomCount` |β|/se 4.4).
+- **Aryl-bound sp3 nitrogen** and **saturated amine scaffold** (FRAG_ONLY, |β|/se 3.8 and 2.6).
+
+Not governing: **conformational flexibility** (|β| ≤ 0.16 in eight hypotheses, sign_splits 3-5, sd ≤ 0.16); **molecular complexity** beside the backbone (increment 0.000, sd 0.24); the **neutral-partition interaction** as currently encoded (no gain over the additive PERM_ION).
+
+**Phenomena no `hypothesis_card` carries:**
+- From **Endpoint**: efflux-transporter recognition (spaced acceptors on a large lipophilic scaffold; amide/peptide backbone) - no card carries `ErG_*_far` or `NumAmideBonds`; solubility-limited dissolution of planar lipophiles as an interaction (no card carries a lipophilicity × aromatic product); salt / multi-component solid form (`IsMultiComponent`, `LargestFragmentCharge` unused).
+- From `chemistry_prior` fragments separating the bins: **aza-heteroaromatic ring nitrogen** - `Nitrogen_on_aromatic_ring` 30.8/40.3, `Pyridine_ring` 6.8/11.6, `Imidazole_ring` 6.8/8.6, and no card carries `NumAromaticHeterocycles`, `Pyridine_ring` or `n6aHRing` (AROM_* carried total and carbocyclic aromatic rings only). **Sulfur-based polar functionality** - `Sulfonamide` 4.3/8.1, `nS` unused. **Aryl-sited acid** - `Aromatic_carboxylic_acid` 0.85/4.3 against flat total `Carboxylic_acid` 16.2/19.7.
+
+## 4. Census
+
+| phenomenon | descriptors | hypothesis_id |
+|---|---|---|
+| lipophilicity balance | MolLogP | ANCHOR_LOGP, PERM_MIN, SIZE_MW, SIZE_VOL, SIZE_ASA, PERM_RO5, PERM_ION, PERM_POLYOL, PERM_METAB, PERM_CPLX, SPAN_A |
+| lipophilicity balance | MolLogP, max(MolLogP - 3, 0), max(1 - MolLogP, 0) | PERM_SPLIT |
+| lipophilicity balance | MolLogP, max(MolLogP - 5, 0) | MID_DRUGLIKE |
+| lipophilicity balance | (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6) / LabuteASA | PERM_SURF |
+| lipophilicity balance | MolLogP_lipo, MolLogP_polar | SPAN_B |
+| lipophilicity balance | (SlogP_VSA4 + SlogP_VSA5 + SlogP_VSA6 + SlogP_VSA7 - SlogP_VSA1 - SlogP_VSA2 - SlogP_VSA3) / LabuteASA, (PEOE_VSA6 + PEOE_VSA7) / LabuteASA | SPAN_C |
+| H-bond desolvation burden | TPSA | PERM_MIN, SIZE_MW, SIZE_VOL, SIZE_ASA |
+| H-bond desolvation burden | TPSA, NumHDonors | PERM_RO5, PERM_ION, NEUT_PART, PERM_POLYOL, PERM_METAB, PERM_CPLX, MID_DRUGLIKE |
+| H-bond desolvation burden | TPSA, max(TPSA - 140, 0), NumHDonors | PERM_SPLIT |
+| H-bond desolvation burden | TopoPSA / LabuteASA, ErG_D_Ac_near | PERM_SURF |
+| H-bond desolvation burden | TPSA_ring, TPSA_chain, NumHDonors, NumHAcceptors, ErG_D_Ac_near | HBOND_DECOMP |
+| H-bond desolvation burden | TPSA, NumHDonors, NumHAcceptors | SPAN_A |
+| H-bond desolvation burden | TPSA_ring, TPSA_chain, NHOHCount, NOCount | SPAN_B |
+| H-bond desolvation burden | TopoPSA / LabuteASA, (EState_VSA9 + EState_VSA10) / LabuteASA, ErG_D_Ac_near | SPAN_C |
+| molecular size | MolWt | SIZE_MW, PERM_RO5, PERM_SPLIT, PERM_ION, NEUT_PART, PERM_POLYOL, PERM_METAB, PERM_CPLX, MID_DRUGLIKE, SPAN_A |
+| molecular size | VMcGowan | SIZE_VOL |
+| molecular size | sqrt(LabuteASA) | SIZE_ASA, PERM_SURF |
+| molecular size | VMcGowan, HeavyAtomCount | SPAN_B |
+| molecular size | sqrt(LabuteASA), NumValenceElectrons | SPAN_C |
+| conformational flexibility | NumRotatableBonds | PERM_RO5, PERM_ION, NEUT_PART, PERM_POLYOL, PERM_METAB, PERM_CPLX, MID_DRUGLIKE, SPAN_A |
+| conformational flexibility | NumRotatableBonds, max(NumRotatableBonds - 10, 0) | PERM_SPLIT |
+| conformational flexibility | Kappa2 | PERM_SURF |
+| conformational flexibility | Kappa2, Kappa3 | SPAN_B |
+| conformational flexibility | Diameter / Radius, NumRotatableBonds / HeavyAtomCount | SPAN_C |
+| ionisation at pH 7.4 | nAnion74, nCation74, indicator(Quaternary_nitrogen), nCationPartial74, indicator(nAnion74) * indicator(nCation74) | ION_ONLY |
+| ionisation at pH 7.4 | nAnion74, nCation74, indicator(Quaternary_nitrogen), indicator(nAnion74) * indicator(nCation74) | PERM_ION |
+| ionisation at pH 7.4 | nAnion74, nCation74, indicator(Quaternary_nitrogen) | MID_DRUGLIKE, SPAN_A |
+| ionisation at pH 7.4 | nCation74 - nAnion74, indicator(nAnion74) * indicator(nCation74), nCationPartial74, nAnionPartial74 | SPAN_B |
+| ionisation at pH 7.4 | nAcid, nBase, FormalChargeAbs / HeavyAtomCount | SPAN_C |
+| neutral-species membrane partition | ifelse(nAnion74 + nCation74 == 0, MolLogP, 0), MolLogP / (1 + nAnion74 + nCation74) | NEUT_PART |
+| neutral-species membrane partition | ifelse(nAnion74 + nCation74 == 0, MolLogP, 0) | MID_DRUGLIKE, SPAN_A |
+| neutral-species membrane partition | MolLogP / (1 + nAnion74 + nCation74) | SPAN_B |
+| neutral-species membrane partition | max(MolLogP, 0) * (1 - indicator(nAnion74)) * (1 - indicator(nCation74)) | SPAN_C |
+| polyhydroxylated aliphatic character | Primary_or_secondary_aliphatic_alcohol, Aliphatic_alcohol, max(Aliphatic_alcohol - 2, 0), ErG_D_D_near | POLYOL_ONLY |
+| polyhydroxylated aliphatic character | Primary_or_secondary_aliphatic_alcohol, max(Aliphatic_alcohol - 2, 0), indicator(Aliphatic_alcohol) * FractionCSP3 | PERM_POLYOL |
+| polyhydroxylated aliphatic character | Primary_or_secondary_aliphatic_alcohol | FRAG_ONLY, MID_DRUGLIKE |
+| polyhydroxylated aliphatic character | Primary_or_secondary_aliphatic_alcohol, Aliphatic_alcohol | SPAN_A |
+| polyhydroxylated aliphatic character | max(Aliphatic_alcohol - 1, 0), indicator(Aliphatic_alcohol) * FractionCSP3 | SPAN_B |
+| polyhydroxylated aliphatic character | ErG_D_D_near, sqrt(Aliphatic_alcohol * FractionCSP3) | SPAN_C |
+| first-pass metabolic lability | Ester + Lactone, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2, Phenol | METAB_ONLY |
+| first-pass metabolic lability | Ester + Lactone, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2 | PERM_METAB |
+| first-pass metabolic lability | Aryl_methyl_group, Allylic_oxidation_site | FRAG_ONLY |
+| first-pass metabolic lability | indicator(Ester) + indicator(Allylic_oxidation_site) + indicator(Phenol) | MID_DRUGLIKE |
+| first-pass metabolic lability | Ester, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2, Phenol | SPAN_A |
+| first-pass metabolic lability | indicator(Ester) + indicator(Lactone) + indicator(Allylic_oxidation_site) + indicator(Phenol) + indicator(N-dealkylation_substrate_type_1), Aromatic_hydroxyl_phenol | SPAN_B |
+| first-pass metabolic lability | indicator(Ester) + indicator(Lactone), Aryl_methyl_group + Allylic_oxidation_site, indicator(Phenol) | SPAN_C |
+| aromatic π vs sp3 saturation | NumAromaticRings, NumAromaticCarbocycles, nAromAtom / HeavyAtomCount, NumAliphaticRings, FractionCSP3 | AROM_ONLY, AROM_HALO |
+| aromatic π vs sp3 saturation | NumAromaticRings, FractionCSP3 | MID_DRUGLIKE, SPAN_A |
+| aromatic π vs sp3 saturation | nAromAtom / HeavyAtomCount, (C2SP2 + C3SP2) / (1 + C2SP3 + C3SP3 + C4SP3) | SPAN_B |
+| aromatic π vs sp3 saturation | n6aRing, (SMR_VSA7 + SMR_VSA9) / LabuteASA | SPAN_C |
+| halogen substitution | nX, indicator(Halogen_any), ErG_Ar_Hal_near | HALO_ONLY |
+| halogen substitution | nX, indicator(Halogen_any), SlogP_VSA12 | AROM_HALO |
+| halogen substitution | indicator(Halogen_any) | FRAG_ONLY |
+| halogen substitution | nX | MID_DRUGLIKE, SPAN_A |
+| halogen substitution | indicator(Halogen_any), nF, nCl | SPAN_B |
+| halogen substitution | nX / HeavyAtomCount, ErG_Ar_Hal_near | SPAN_C |
+| molecular complexity / natural-product character | ln1p(BertzCT) / HeavyAtomCount, NumAtomStereoCenters / HeavyAtomCount, SPS, FpDensityMorgan2, NumBridgeheadAtoms | CPLX_ONLY, PERM_CPLX |
+| molecular complexity / natural-product character | ln1p(BertzCT) / HeavyAtomCount | MID_DRUGLIKE |
+| molecular complexity / natural-product character | ln1p(BertzCT), NumAtomStereoCenters | SPAN_A |
+| molecular complexity / natural-product character | ln1p(BertzCT) / HeavyAtomCount, NumAtomStereoCenters / HeavyAtomCount, NumBridgeheadAtoms | SPAN_B |
+| molecular complexity / natural-product character | SPS, FpDensityMorgan2, NumSpiroAtoms | SPAN_C |
+| aryl-bound sp3 nitrogen | indicator(Aniline) | FRAG_ONLY |
+| saturated amine scaffold | indicator(Piperidine_ring) | FRAG_ONLY |
+
+## 5. Alternatives
+
+| phenomenon | descriptors | `## Composing` subsection |
+|---|---|---|
+| lipophilicity balance | MolLogP_lipo, MolLogP_polar | raw (decompose of MolLogP) |
+| lipophilicity balance | MolMR, MolLogP | raw |
+| H-bond desolvation burden | NHOHCount, NOCount | raw (re-encode of donors/acceptors) |
+| H-bond desolvation burden | TPSA / MolWt, NHOHCount | Relating two quantities |
+| H-bond desolvation burden | TPSA, ErG_D_D_near, ErG_D_Ac_mid | Presence / raw |
+| molecular size | HeavyAtomCount | raw |
+| molecular size | VMcGowan | raw |
+| molecular size | ln1p(MolWt) | Reshaping a range |
+| conformational flexibility | Phi | raw |
+| conformational flexibility | NumRotatableBonds / HeavyAtomCount | Relating two quantities |
+| conformational flexibility | Kappa2, NumRotatableBonds | raw |
+| ionisation at pH 7.4 | nCation74 - nAnion74, indicator(Quaternary_nitrogen) | Relating two quantities |
+| ionisation at pH 7.4 | nBase, nAcid, indicator(Quaternary_nitrogen) | raw |
+| ionisation at pH 7.4 | indicator(nAnion74), indicator(nCation74), indicator(Quaternary_nitrogen) | Presence |
+| neutral-species membrane partition | max(MolLogP, 0) * (1 - indicator(nAnion74)) * (1 - indicator(nCation74)) | Presence / Splitting a range at k |
+| neutral-species membrane partition | MolLogP / (1 + nAnion74 + nCation74) | Relating two quantities |
+| polyhydroxylated aliphatic character | max(Aliphatic_alcohol - 1, 0), Primary_or_secondary_aliphatic_alcohol | Splitting a range at k |
+| polyhydroxylated aliphatic character | sqrt(Aliphatic_alcohol * FractionCSP3), ErG_D_D_near | Reshaping a range |
+| polyhydroxylated aliphatic character | indicator(Aliphatic_alcohol > 2) | Splitting a range at k |
+| first-pass metabolic lability | indicator(Ester) + indicator(Lactone) + indicator(Allylic_oxidation_site) + indicator(N-dealkylation_substrate_type_2) + indicator(Phenol), Aryl_methyl_group + Methoxy_group | Presence |
+| first-pass metabolic lability | Ester + Lactone, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2, Phenol, Aliphatic_alcohol | raw |
+| aromatic π vs sp3 saturation | nAromAtom / HeavyAtomCount, FractionCSP3 | Relating two quantities |
+| aromatic π vs sp3 saturation | n6aRing, NumAliphaticRings | raw |
+| halogen substitution | nX, nCl, nF | raw |
+| halogen substitution | nX / HeavyAtomCount | Relating two quantities |
+| molecular complexity / natural-product character | NumAtomStereoCenters / HeavyAtomCount, SPS | Relating two quantities |
+| molecular complexity / natural-product character | NumAtomStereoCenters, NumBridgeheadAtoms | raw |
+| aryl-bound sp3 nitrogen | Aniline, Aromatic_amine | raw |
+| aryl-bound sp3 nitrogen | indicator(Aniline) * (1 - indicator(Nitro_group)) | Presence |
+| saturated amine scaffold | indicator(Piperidine_ring) + indicator(Piperazine_ring) + indicator(Morpholine_ring) | Presence |
+| saturated amine scaffold | NumSaturatedHeterocycles | raw |
+
+## 6. Candidates
+
+| phenomenon | pattern | source | `## Composing` subsection | candidate descriptors |
+|---|---|---|---|---|
+| H-bond desolvation burden × molecular size (apolar bulk) | `TPSA` β flips from −0.376 alone to +0.69…+1.57 whenever a size column is present; the fit builds size-minus-polar-surface | coefficient_profile PERM_MIN vs SIZE_MW/MID_DRUGLIKE, `TPSA`, `MolWt` | Relating two quantities | `TPSA / MolWt`, `MolWt - 3 * TPSA`, `TopoPSA / VMcGowan` |
+| H-bond desolvation burden | donors carry the sign, located polar area does not (`TPSA_ring` mean [30.7,31.1]) | coefficient_profile HBOND_DECOMP, `NumHDonors`, `TPSA_ring` | raw | `NHOHCount`, `NumHDonors`, `NOCount` |
+| first-pass metabolic lability | six site columns, |r| ≤ 0.24, each stable; largest AUROC increment | coefficient_profile PERM_METAB / METAB_ONLY | raw | `Ester + Lactone`, `Allylic_oxidation_site`, `Aryl_methyl_group`, `Methoxy_group`, `N-dealkylation_substrate_type_2`, `Phenol`, `N-dealkylation_substrate_type_1` |
+| ionisation at pH 7.4 | `indicator(Quaternary_nitrogen)` mean [0.0684, 0.00253]; `nCation74` [0.718, 0.415] | session_descriptors, chemistry_prior fragment Quaternary_nitrogen | Presence | `indicator(Quaternary_nitrogen)`, `nCation74`, `nAnion74` |
+| polyhydroxylated aliphatic character | count negative, excess-past-2 positive - saturating cost | coefficient_profile PERM_POLYOL, `Primary_or_secondary_aliphatic_alcohol`, `max(Aliphatic_alcohol - 2, 0)` | Splitting a range at k | `Primary_or_secondary_aliphatic_alcohol`, `max(Aliphatic_alcohol - 2, 0)`, `indicator(Aliphatic_alcohol > 2)` |
+| aza-heteroaromatic ring nitrogen | `Nitrogen_on_aromatic_ring` 30.8/40.3, `Pyridine_ring` 6.8/11.6, `Imidazole_ring` 6.8/8.6; no card encodes it | chemistry_prior fragments Nitrogen_on_aromatic_ring, Pyridine_ring | raw / Presence | `NumAromaticHeterocycles`, `Nitrogen_on_aromatic_ring`, `Pyridine_ring`, `n6aHRing` |
+| efflux-transporter recognition | processes combining: spaced acceptors on a large lipophilic scaffold; no card carries any `ErG_*_far` or amide-bond count | Endpoint | raw / Relating two quantities | `ErG_Ac_Ac_far`, `ErG_Ac_Ar_far`, `ErG_D_Ac_far`, `NumAmideBonds` |
+| solubility-limited dissolution of planar lipophiles | processes combining: dissolution fails for flat high-logP solids; `max(MolLogP - 3, 0)` inert alone (0.090/0.146), so the limb needs an aromatic partner | Endpoint, coefficient_profile PERM_SPLIT | Relating two quantities / Splitting a range at k | `NumAromaticRings * MolLogP`, `n6aRing * max(MolLogP - 3, 0)`, `nAromAtom / HeavyAtomCount * MolLogP` |
+| salt / multi-component solid form | processes combining: oral drugs dosed as salts; `IsMultiComponent`, `LargestFragmentCharge` unused by every card | Endpoint | raw | `IsMultiComponent`, `LargestFragmentCharge` |
+| sulfur-based polar functionality | `Sulfonamide` 4.3/8.1, `Sulfide` 7.7/8.1, `nS` unused | chemistry_prior fragment Sulfonamide | raw | `Sulfonamide`, `nS` |
+| aryl-bound sp3 nitrogen | `Aniline` 18.8/32.2, β 0.150/0.040 | chemistry_prior fragment Aniline, FRAG_ONLY | Presence | `indicator(Aniline)`, `Aniline` |
+| saturated amine scaffold | `Piperidine_ring` 17.1/7.8, `N-dealkylation_substrate_type_2` 17.9/8.6 | chemistry_prior fragments | Presence | `indicator(Piperidine_ring)`, `NumSaturatedHeterocycles` |
+| halogen substitution | `nX` mean [0.171,0.461], β +0.43…+0.65 in every mixture; flag inert | coefficient_profile AROM_HALO, MID_DRUGLIKE | raw | `nX`, `nCl` |
+| aromatic π vs sp3 saturation | `nAromAtom / HeavyAtomCount` +0.577 against `NumAromaticRings` −0.359 - fraction, not count | coefficient_profile AROM_ONLY | Relating two quantities | `nAromAtom / HeavyAtomCount`, `NumAromaticRings` |
+
+## 7. Removals
+
+| descriptor | phenomenon | hypothesis_id | evidence |
+|---|---|---|---|
+| NumRotatableBonds | conformational flexibility | PERM_RO5, PERM_ION, NEUT_PART, PERM_POLYOL, MID_DRUGLIKE, SPAN_A | contribution sd ≤ 0.09; β −0.032/se 0.037, 0.018/0.028, −0.017/0.043, 0.080/0.060, −0.024/0.064, 0.085/0.133 - |β| ≤ se in five of six |
+| max(NumRotatableBonds - 10, 0) | conformational flexibility | PERM_SPLIT | phenomenon sd 0.088; β −0.104/0.092 |
+| max(MolLogP - 3, 0) | lipophilicity balance | PERM_SPLIT | β 0.090/0.146, sign_splits 3; the phenomenon's sd is carried by `max(1 - MolLogP, 0)` |
+| NumAromaticCarbocycles | aromatic π vs sp3 saturation | AROM_ONLY, AROM_HALO | β −0.0025/0.117 and −0.031/0.095 within sd 0.63/0.60; r 0.749 with NumAromaticRings |
+| indicator(Halogen_any) | halogen substitution | HALO_ONLY, AROM_HALO | β −0.051/0.120, −0.102/0.141 against `nX` +0.596/+0.652 at r 0.792 |
+| SlogP_VSA12 | halogen substitution | AROM_HALO | β −0.104/0.094 within sd 0.541 |
+| indicator(Aliphatic_alcohol) * FractionCSP3 | polyhydroxylated aliphatic character | PERM_POLYOL, SPAN_B | β 0.0039/0.097 (sign_splits 2) and 0.014/0.120 |
+| nCationPartial74 | ionisation at pH 7.4 | ION_ONLY | β 0.025/0.036 within sd 0.726 |
+| nAnionPartial74 | ionisation at pH 7.4 | SPAN_B | β 1.47/0.139 on 11 molecules all at b=1 (mean_by_Y_bin [0, 0.0278]) - perfect separation inside `train_val`, not a coefficient |
+| FpDensityMorgan2, NumBridgeheadAtoms, NumAtomStereoCenters / HeavyAtomCount, SPS, ln1p(BertzCT) / HeavyAtomCount | molecular complexity | PERM_CPLX | phenomenon sd 0.241; |β| 0.019-0.226 against se 0.040-0.149; increment over PERM_RO5 exactly 0.000 |
+| ln1p(BertzCT) | molecular complexity | SPAN_A | β −0.046/0.119, sign_splits 3; r 0.764 with MolWt whose se inflates to 0.442 |
+| NumHDonors | H-bond desolvation burden | SPAN_A | β −0.104/0.301, sign_splits 3 - degenerate beside `TPSA` (r 0.846) and `NumHAcceptors` |
+| Aliphatic_alcohol | polyhydroxylated aliphatic character | SPAN_A | β 0.899/0.405 opposing `Primary_or_secondary_aliphatic_alcohol` −1.68/0.492 at r 0.973 - a difference column with se ≈ 0.4-0.5 |
+| VMcGowan, HeavyAtomCount (as a pair) | molecular size | SPAN_B | β 1.02/1.64 and −2.51/1.63 at r 0.982; se exceeds |β| on one, single size column suffices (SIZE_VOL 0.655 with se 0.082) |
+| Diameter / Radius | conformational flexibility | SPAN_C | β −0.0015/0.067, sign_splits 3; n_distinct 16, p10 1.75 - near-constant |
+| FormalChargeAbs / HeavyAtomCount | ionisation at pH 7.4 | SPAN_C | p90 = 0 (non-zero in <10% of molecules); β −0.747/0.480 |
+| Aryl_methyl_group + Allylic_oxidation_site | first-pass metabolic lability | SPAN_C | β −0.025/0.076 - the merged column cancels the two opposite-signed sites (+0.216 and −0.267 in PERM_METAB) |
+
+## 8. Transfer
+
+| phenomenon | descriptors | transfer |
+|---|---|---|
+| lipophilicity balance | MolLogP | Atom-additive; every novel molecule has a value. Weak alone (0.551) but stable in mixtures (`beta_std` 0.62-1.47, 5/5 signs) - transfers |
+| lipophilicity balance | MolLogP, max(MolLogP - 3, 0), max(1 - MolLogP, 0) | Hinge at 1 transfers (`max(1 - MolLogP, 0)` β −0.785/0.223); hinge at 3 does not (0.090/0.146) - `session_descriptors` p90 4.55 puts k=3 inside the population but the slope is not identified |
+| H-bond desolvation burden | TPSA, NumHDonors | Donor counts are element-level, scaffold-independent; largest stable β in every card - best transfer in the batch |
+| H-bond desolvation burden | TPSA_ring, TPSA_chain | Framework/substituent split is a Murcko decomposition of a novel scaffold - defined, but `mean_by_Y_bin` [30.7,31.1] on the ring term shows no signal; chain term duplicates donors (r 0.847) |
+| H-bond desolvation burden | TPSA / MolWt, NHOHCount | Intensive; reproduces the sign pattern the fits build (size negative, polar surface positive) in one column, so no cancellation between two large opposed coefficients - expected to transfer better than the pair |
+| molecular size | MolWt / VMcGowan / sqrt(LabuteASA) | All three additive over atoms; the three arms differ by 0.031 AUROC, so the encoding is not the risk. Transfers |
+| conformational flexibility | NumRotatableBonds, Kappa2, Diameter / Radius | Defined for any graph, but `Q1_by_Y_bin`/`Q3_by_Y_bin` [3,7] vs [2,7] shows the classes coincide; nothing to transfer |
+| ionisation at pH 7.4 | nAnion74, nCation74 | pKa-rule SMARTS, group-level - a novel scaffold carrying an aliphatic amine or carboxylate is typed correctly. Transfers |
+| ionisation at pH 7.4 | indicator(Quaternary_nitrogen) | Chemistry is causal (permanent cation cannot cross a membrane) but the column is 9 `train_val` molecules; se 0.26-0.37. Keep for chemistry, expect little test variance |
+| ionisation at pH 7.4 | nAnionPartial74 | 11 molecules, all b=1 - a `train_val` feature, not chemistry |
+| neutral-species membrane partition | ifelse(nAnion74 + nCation74 == 0, MolLogP, 0) | Composed of two transferring operands; but on `train_val` it adds nothing over the additive PERM_ION (0.650 vs 0.683) |
+| polyhydroxylated aliphatic character | Primary_or_secondary_aliphatic_alcohol, max(Aliphatic_alcohol - 2, 0) | OH count is element-level; the saturating pair encodes sugar/macrolide chemistry that recurs across scaffold families (`chemistry_prior` 46.2/21.3). Transfers |
+| polyhydroxylated aliphatic character | ErG_D_D_near, sqrt(Aliphatic_alcohol * FractionCSP3) | Vicinal-donor pairing is scaffold-free and generalises to diols/aminosugars unseen in `train_val`; SPAN_C sd 1.009 |
+| first-pass metabolic lability | Ester + Lactone, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2, Phenol | Each is a *local* reaction site, invariant to scaffold - a novel core still carries a benzylic C-H or a methyl ester. Best-transferring fragment set (|β|/se 2.6-8.2, 5/5 signs, mutual |r| ≤ 0.24) |
+| first-pass metabolic lability | indicator(…) + indicator(…) merged counts | Merging opposite-signed sites cancels them (SPAN_C −0.025/0.076); a `train_val`-tuned lump, poorer transfer than separate sites |
+| aromatic π vs sp3 saturation | nAromAtom / HeavyAtomCount, NumAromaticRings | Size-free fraction; every molecule has one. Moderate, transfers |
+| halogen substitution | nX | Element count. β +0.43…+0.65 stable, but b=1 enrichment (27.8% vs 13.7%) plausibly marks modern synthetic series in `train_val` rather than absorption physics - transfers as a series marker at best |
+| molecular complexity | SPS, FpDensityMorgan2, NumAtomStereoCenters / HeavyAtomCount | Graph invariants, defined everywhere; but zero increment beside size+polyol means the column is a restatement, and restatements of collinear partners transfer worst |
+| aryl-bound sp3 nitrogen | indicator(Aniline) | Broad SMARTS (anilides, N,N-dialkyl included), 25% prevalence - recurs in novel chemistry. Transfers |
+| saturated amine scaffold | indicator(Piperidine_ring) | Ring-specific; a scaffold-novel test set may replace piperidine with azetidine/pyrrolidine, so coverage may drop - encode alongside `NumSaturatedHeterocycles` |
+| aza-heteroaromatic ring nitrogen | NumAromaticHeterocycles, Nitrogen_on_aromatic_ring, Pyridine_ring | Ring-class counts, not scaffold identities; `Nitrogen_on_aromatic_ring` at 30.8/40.3 has 38% prevalence. Transfers |
+| efflux-transporter recognition | ErG_Ac_Ac_far, ErG_Ac_Ar_far, ErG_D_Ac_far, NumAmideBonds | Pharmacophore pairs are explicitly scaffold-abstracted (properties at topological separation) - the strongest a-priori transfer form for a novel core; untested, so this is a prediction from Endpoint |
+| solubility-limited dissolution | NumAromaticRings * MolLogP, n6aRing * max(MolLogP - 3, 0) | Product of two transferring operands; the interaction is a physical mechanism (crystal packing of flat lipophiles), not a `train_val` coincidence |
+| salt / multi-component solid form | IsMultiComponent, LargestFragmentCharge | Reads the `.`-separated SMILES, i.e. a curation convention of the dataset rather than molecular chemistry - likely a `train_val` feature; must be tested, not assumed |
+| sulfur-based polar functionality | Sulfonamide, nS | Element and group counts, transfer freely; small prevalence gap (4.3/8.1) |
+
+## 9. Plan
+
+| investigation | draws on | research question | hypotheses |
+|---|---|---|---|
+| INV-INCREMENT-STACK | PERM_METAB, PERM_ION, PERM_POLYOL, PERM_RO5 | Do the three increments that each beat PERM_RO5 (metabolic lability +0.068, ionisation +0.033, polyol +0.011) stack additively on one backbone, or do they price the same molecules twice? METAB_ION adds ionisation to PERM_METAB; METAB_ION_POLYOL adds polyol on top; both read against PERM_METAB and PERM_ION | METAB_ION, METAB_ION_POLYOL |
+| INV-CAPACITY-FLOOR | PERM_METAB, FRAG_ONLY, MID_DRUGLIKE | What is the shortest `descriptors[]` that reaches the 0.71-0.73 band? LEAN10 carries only the phenomena **Intake** names as clearly governing, one or two descriptors each, dropping flexibility and complexity entirely - read against PERM_METAB (10, 0.718) and SPAN_A (23, 0.729) | LEAN10 |
+| INV-BUILD-DOWN | SPAN_A | Does SPAN_A's 0.729 survive removal of every **Removals** descriptor it carries (NumRotatableBonds, ln1p(BertzCT), NumHDonors, Aliphatic_alcohol, FractionCSP3)? SPAN_A_TRIM keeps each phenomenon but drops its degenerate and inert columns | SPAN_A_TRIM |
+| INV-AZA-AROMATIC | METAB_ION (this batch), AROM_ONLY, FRAG_ONLY | Does aza-heteroaromatic ring nitrogen - `Nitrogen_on_aromatic_ring` 30.8/40.3, `Pyridine_ring` 6.8/11.6, encoded by no `hypothesis_card` - add rank over a backbone that already counts total aromatic rings and acceptors? CORE_AZA against METAB_ION | CORE_AZA |
+| INV-EFFLUX | METAB_ION (this batch), PERM_SURF, HBOND_DECOMP | Is efflux-transporter recognition - spaced acceptors and amide backbone, `ErG_*_far` and `NumAmideBonds`, carried by no card - separable from bulk polarity and size? CORE_EFFLUX against METAB_ION | CORE_EFFLUX |
+| INV-DISSOLUTION | METAB_ION (this batch), PERM_SPLIT, AROM_ONLY | Is the high-logP limb only visible as an interaction with aromatic planarity? `max(MolLogP - 3, 0)` alone was inert (0.090/0.146); CORE_DISSOL carries `NumAromaticRings * MolLogP` and `n6aRing * max(MolLogP - 3, 0)` with both operands present, against METAB_ION | CORE_DISSOL |
+| INV-FORMULATION | METAB_ION (this batch), ION_ONLY | Does salt / multi-component solid form, unused by every card, carry rank - and is it chemistry or a curation artifact? CORE_SALT against METAB_ION; a null result closes the phenomenon | CORE_SALT |
+| INV-APOLAR-RATIO | METAB_ION (this batch), PERM_MIN, SIZE_MW, MID_DRUGLIKE | The fits build size-minus-polar-surface out of two large opposed coefficients (`TPSA` +1.2…+1.6, `MolWt` −0.8…−1.0). Written as one ratio column, does the same chemistry score as well with fewer coefficients? APOLAR_NORM re-encodes only that pair, phenomena held identical to METAB_ION | APOLAR_NORM |
+| INV-FRAGMENT-TRANSFER-STACK | FRAG_ONLY, METAB_ONLY, ION_ONLY | FRAG_ONLY reached 0.708 with seven flags and no continuous physicochemistry. Does a purely local-chemistry hypothesis (fragment flags + all soft spots + ionisation counts + aza rings, no MolWt/TPSA/MolLogP) match the backbone models? FRAG_STACK against FRAG_ONLY and METAB_ION - the arm least exposed to scaffold-novel extrapolation | FRAG_STACK |
+| INV-SPAN | every `hypothesis_card` + every phenomenon added this batch | Upper capacity arm carrying all 18 phenomena | SPAN_ASSEMBLE |
+
+## 10. Critique
+
+| step | critique | revision |
+|---|---|---|
+| **Endpoint** | Listed dissolution first but then let the Plan encode it only as an interaction product; also named "efflux recognition" and "H-bond burden" as separate phenomena while `ErG_D_Ac_far` is itself an acceptor count - risk of one aspect twice. Resolution: the efflux phenomenon is carried by *far-band spacing* and amide backbone only, never by a raw acceptor count, so CORE_EFFLUX keeps `TPSA`/`NumHDonors` for burden and reserves `ErG_Ac_Ac_far`, `ErG_Ac_Ar_far`, `ErG_D_Ac_far`, `NumAmideBonds` for recognition | no change |
+| **Ranking** | Reading "more phenomena = better" ignores that SPAN_A's 0.729 sits 0.011 above PERM_METAB with sd 0.0465 vs 0.0447 - paired splits show SPAN_A worse than PERM_METAB on split 0 (0.688 vs 0.669 → better) and split 4 (0.702 vs 0.788 → worse). The margin is not resolvable, so this batch must not narrow onto SPAN_A's exact composition; LEAN10 and FRAG_STACK deliberately test the other end | no change |
+| **Intake** | `TPSA`'s positive fitted sign was read as "apolar bulk". Alternative reading: `MolWt` absorbs polarity through r 0.584 and `TPSA` then corrects. Both readings predict the same ratio column, so APOLAR_NORM discriminates them - if the ratio matches, the two-column form is redundant; if it loses, the two coefficients carry genuinely separate directions. Also `indicator(Quaternary_nitrogen)` rests on 9 molecules; retained on mechanism, but no hypothesis may depend on it alone | no change |
+| **Census** | Complete over the 26 cards, but conflates "first-pass metabolic lability" encodings that merge opposite-signed sites with those that separate them; the merged forms are a different chemical claim (any soft spot is bad) and scored worse. Every hypothesis of this batch therefore uses separated sites | no change |
+| **Alternatives** | Offered `Phi` for flexibility - `Descriptor Reference` states `Phi` is a function of `Kappa1` and `Kappa2`, so it would repeat a column wherever `Kappa2` appears; and flexibility is inert anyway, so no hypothesis here carries a flexibility re-encoding except SPAN_ASSEMBLE | no change |
+| **Candidates** | `MolWt - 3 * TPSA` was listed: the literal 3 is arbitrary and, with `MolWt` also present, spans the same two columns, so it adds no direction. Re-composed per *Relating two quantities*: `TPSA / MolWt` (bounded, size-free) is the only form that is not a linear combination of columns already carried. `nAromAtom / HeavyAtomCount * MolLogP` dropped in favour of `NumAromaticRings * MolLogP` - the fraction × logP product is near-collinear with `MolLogP` itself (aromatic fraction has p10 0.0, so the product collapses to 0 for a tenth of molecules). `n6aRing * max(MolLogP - 3, 0)` is kept: `max(MolLogP - 3, 0)` has p90 1.55 so the product is non-zero for the top decile, exactly the dissolution-limited set, and the form holds across `n6aRing` 0-8 | APOLAR_NORM: re-encode `MolWt - 3 * TPSA` as `TPSA / MolWt`; CORE_DISSOL: remove `nAromAtom / HeavyAtomCount * MolLogP` |
+| **Removals** | Removing `NumHDonors` from SPAN_A risks stripping the phenomenon: in SPAN_A it was degenerate only because `NumHAcceptors` and `TPSA` were both present. SPAN_A_TRIM keeps `TPSA` + `NumHAcceptors` so the burden is still carried by two columns. Removing the `Aliphatic_alcohol` partner leaves `Primary_or_secondary_aliphatic_alcohol` alone, which in FRAG_ONLY scored β −0.592/se 0.037 - the strongest per-descriptor stability in the batch, so the removal is safe | no change |
+| **Transfer** | `nX` is flagged as a possible `train_val` series marker, yet it appears in most hypotheses with a positive coefficient. Since HALO_ONLY alone scored only 0.574, halogen cannot be carried as a lead phenomenon; it stays as a single column and LEAN10 omits it entirely, so the batch contains hypotheses with and without it. `IsMultiComponent` is likewise suspected curation - CORE_SALT isolates it against an otherwise identical METAB_ION | no change |
+| **Plan** | Two defects. (i) `nAnion74`/`nCation74` appear in nine of ten hypotheses - close to unablatable; LEAN10 carries ionisation only as `indicator(Quaternary_nitrogen)` and `nCation74`, and no anion term, so the anion contribution is separable across the batch. (ii) The metabolic-site block is in every hypothesis except none - it cannot be compared with its absence within this batch; but PERM_RO5, PERM_ION, MID_DRUGLIKE and the three `SPAN_*` cards of the previous batch supply the absent arm, and the paired split index is shared, so the comparison is available. (iii) CORE_* arms all extend METAB_ION, which is correct for pricing single additions but means the four new phenomena are never combined; SPAN_ASSEMBLE supplies the all-together arm | LEAN10: remove `nAnion74` (not proposed in it - confirmed absent) |
+| **Critique** | Self-check: every revision above names a `hypothesis_id` from the **Plan** table and is applied in **Authoring**; no revision cuts capacity for overfitting - SPAN_A_TRIM's removals are each backed by a `beta_std`-against-`se` row in **Removals**, and the batch spans lengths 10-32 upward as well as downward | no change |
+
+## 11. Authoring
+
+Authored below as NDJSON. Lengths: LEAN10 10, METAB_ION 13, APOLAR_NORM 13, FRAG_STACK 14, METAB_ION_POLYOL 15, CORE_DISSOL 15, CORE_SALT 15, CORE_AZA 16, CORE_EFFLUX 17, SPAN_A_TRIM 18, SPAN_ASSEMBLE 32.
+
+## 12. Span
+
+`SPAN_ASSEMBLE` carries all 11 phenomena the `hypothesis_card`s name (lipophilicity balance; hydrogen-bond desolvation burden; molecular size; conformational flexibility; ionisation at pH 7.4; neutral-species membrane partition; polyhydroxylated aliphatic character; first-pass metabolic lability; aromatic π against sp3 saturation; halogen substitution; molecular complexity) plus aryl-bound sp3 nitrogen and saturated amine scaffold from FRAG_ONLY, plus the five phenomena this batch adds (aza-heteroaromatic ring nitrogen; efflux-transporter recognition; solubility-limited dissolution of planar lipophiles; salt / multi-component solid form; sulfur-based polar functionality). **Removals** descriptors are excluded where another descriptor carries the phenomenon; conformational flexibility is retained (`NumRotatableBonds`) because no other descriptor carries it.
+
+## 13. Output
+
+`It2.ndjson`:
+
+```ndjson
+{"hypothesis_id": "METAB_ION", "hypothesis_note": "INV-INCREMENT-STACK, first arm. Adds ionisation state at physiological pH to the best-scoring backbone-plus-metabolism card. Phenomena: lipophilicity balance (MolLogP); hydrogen-bond desolvation burden (TPSA, NumHDonors); molecular size (MolWt); first-pass metabolic lability at its reaction sites (Ester + Lactone, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2, Phenol); ionisation state at pH 7.4 (nAnion74, nCation74, indicator(Quaternary_nitrogen)). Axes: add ionisation to PERM_METAB (0.718), add metabolic lability to PERM_ION (0.683), add Phenol back from METAB_ONLY, ablate conformational flexibility. Research question: metabolism +0.068 and ionisation +0.033 over PERM_RO5 - do they stack, or price the same molecules? Evidence: the six soft-spot columns are near-orthogonal (mutual |r| <= 0.24) with 5/5 stable signs and |beta_std|/se 2.6-8.2, contribution sd 0.58-0.70; ionisation contribution sd 0.66-0.77 with nAnion74 |beta_std|/se 5.7-7.0. Removals applied: NumRotatableBonds (|beta_std| <= se in five of six cards, phenomenon contribution sd <= 0.09) dropped.", "descriptors": ["MolLogP", "TPSA", "NumHDonors", "MolWt", "Ester + Lactone", "Allylic_oxidation_site", "Aryl_methyl_group", "Methoxy_group", "N-dealkylation_substrate_type_2", "Phenol", "nAnion74", "nCation74", "indicator(Quaternary_nitrogen)"]}
+{"hypothesis_id": "METAB_ION_POLYOL", "hypothesis_note": "INV-INCREMENT-STACK, second arm: the third increment on top of METAB_ION. Phenomena as METAB_ION, plus polyhydroxylated aliphatic character - the sugar, glycoside and polyhydroxy-macrolide chemistry that cannot be desolvated - as the count of primary and secondary aliphatic hydroxyls (Primary_or_secondary_aliphatic_alcohol) with the saturating excess past two (max(Aliphatic_alcohol - 2, 0)). Axes: add polyol to METAB_ION; lengthen 13 to 15. Research question: does polyol add over a backbone already carrying donors, polar surface and metabolic sites, given PERM_POLYOL added only +0.011 over PERM_RO5? Evidence: chemistry_prior Primary_or_secondary_aliphatic_alcohol 46.2% at b=0 against 21.3% at b=1; count fits negative (beta_std -0.592/se 0.037 in FRAG_ONLY) while the excess past two fits positive (+0.714/0.192 in PERM_POLYOL), i.e. the cost saturates. Removals applied: indicator(Aliphatic_alcohol) * FractionCSP3 (beta_std 0.0039/se 0.097, sign_splits 2) excluded.", "descriptors": ["MolLogP", "TPSA", "NumHDonors", "MolWt", "Ester + Lactone", "Allylic_oxidation_site", "Aryl_methyl_group", "Methoxy_group", "N-dealkylation_substrate_type_2", "Phenol", "nAnion74", "nCation74", "indicator(Quaternary_nitrogen)", "Primary_or_secondary_aliphatic_alcohol", "max(Aliphatic_alcohol - 2, 0)"]}
+{"hypothesis_id": "LEAN10", "hypothesis_note": "INV-CAPACITY-FLOOR. Shortest hypothesis carrying only phenomena the Evidence shows clearly govern the target, one or two descriptors each: lipophilicity balance (MolLogP); hydrogen-bond desolvation burden (TPSA, NumHDonors); molecular size (MolWt); first-pass metabolic lability (Ester + Lactone, Allylic_oxidation_site, Aryl_methyl_group, N-dealkylation_substrate_type_2); polyhydroxylated aliphatic character (Primary_or_secondary_aliphatic_alcohol); ionisation as the permanent cation that cannot cross a membrane (indicator(Quaternary_nitrogen)). Axes: ablate conformational flexibility, molecular complexity, aromatic content, halogen substitution and the neutral-partition interaction; shorten SPAN_A 23 to 10. Research question: what is the floor length reaching the 0.71-0.73 band? Read against PERM_METAB (10, 0.718), FRAG_ONLY (7, 0.708) and SPAN_A (23, 0.729). Plan critique applied: no nAnion74 and no nX here, so the anion term and halogen are separable across this batch.", "descriptors": ["MolLogP", "TPSA", "NumHDonors", "MolWt", "Ester + Lactone", "Allylic_oxidation_site", "Aryl_methyl_group", "N-dealkylation_substrate_type_2", "Primary_or_secondary_aliphatic_alcohol", "indicator(Quaternary_nitrogen)"]}
+{"hypothesis_id": "SPAN_A_TRIM", "hypothesis_note": "INV-BUILD-DOWN. SPAN_A (23, 0.729) with every Removals descriptor stripped, each phenomenon still carried. Kept: lipophilicity balance (MolLogP); hydrogen-bond desolvation burden (TPSA, NumHAcceptors); molecular size (MolWt); ionisation at pH 7.4 (nAnion74, nCation74, indicator(Quaternary_nitrogen)); polyhydroxylated aliphatic character (Primary_or_secondary_aliphatic_alcohol); first-pass metabolic lability (Ester, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2, Phenol); aromatic pi content (NumAromaticRings); halogen substitution (nX); molecular complexity as stereocentre density (NumAtomStereoCenters / HeavyAtomCount); membrane partitioning of the neutral species (ifelse(nAnion74 + nCation74 == 0, MolLogP, 0)). Dropped with evidence: NumRotatableBonds (beta_std 0.085/se 0.133, sign_splits 4), ln1p(BertzCT) (-0.046/0.119, r 0.764 with MolWt inflating its se to 0.442), NumHDonors (-0.104/0.301, sign_splits 3, r 0.846 with TPSA), Aliphatic_alcohol (0.899/0.405 opposing Primary_or_secondary_aliphatic_alcohol -1.68/0.492 at r 0.973), FractionCSP3 (-0.137/0.122). Transfer critique applied: NumAtomStereoCenters re-encoded as NumAtomStereoCenters / HeavyAtomCount so complexity is size-free and not a restatement of MolWt. Axes: shorten and re-encode from SPAN_A.", "descriptors": ["MolLogP", "TPSA", "NumHAcceptors", "MolWt", "nAnion74", "nCation74", "indicator(Quaternary_nitrogen)", "Primary_or_secondary_aliphatic_alcohol", "Ester", "Allylic_oxidation_site", "Aryl_methyl_group", "Methoxy_group", "N-dealkylation_substrate_type_2", "Phenol", "NumAromaticRings", "nX", "NumAtomStereoCenters / HeavyAtomCount", "ifelse(nAnion74 + nCation74 == 0, MolLogP, 0)"]}
+{"hypothesis_id": "CORE_AZA", "hypothesis_note": "INV-AZA-AROMATIC. METAB_ION plus a phenomenon no hypothesis_card carries: aza-heteroaromatic ring nitrogen, the weakly basic acceptor nitrogen built into an aromatic ring, encoded as NumAromaticHeterocycles, Nitrogen_on_aromatic_ring and Pyridine_ring. Distinct from aromatic pi content (which counted total and carbocyclic rings) and from aryl-bound sp3 nitrogen: this is the endocyclic ring N that accepts without donating and that medicinal chemistry installs to trade logP for solubility. Phenomena: lipophilicity balance (MolLogP); hydrogen-bond desolvation burden (TPSA, NumHDonors); molecular size (MolWt); first-pass metabolic lability (six sites); ionisation at pH 7.4 (nAnion74, nCation74, indicator(Quaternary_nitrogen)); aza-heteroaromatic ring nitrogen (three columns). Axes: add one new phenomenon to METAB_ION, lengthen 13 to 16. Research question: chemistry_prior gives Nitrogen_on_aromatic_ring 30.8% b=0 / 40.3% b=1, Pyridine_ring 6.8/11.6, Imidazole_ring 6.8/8.6 - does that separation survive beside a backbone already counting acceptors?", "descriptors": ["MolLogP", "TPSA", "NumHDonors", "MolWt", "Ester + Lactone", "Allylic_oxidation_site", "Aryl_methyl_group", "Methoxy_group", "N-dealkylation_substrate_type_2", "Phenol", "nAnion74", "nCation74", "indicator(Quaternary_nitrogen)", "NumAromaticHeterocycles", "Nitrogen_on_aromatic_ring", "Pyridine_ring"]}
+{"hypothesis_id": "CORE_EFFLUX", "hypothesis_note": "INV-EFFLUX. METAB_ION plus efflux-transporter recognition, a phenomenon no hypothesis_card carries: P-gp and BCRP read a pattern of hydrogen-bond acceptors spaced widely across a large scaffold, plus peptide-like amide backbone - encoded as far-band pharmacophore pairs ErG_Ac_Ac_far, ErG_Ac_Ar_far, ErG_D_Ac_far and the amide-bond count NumAmideBonds. Endpoint critique applied: recognition is carried only by far-band spacing and amide count, never by a raw acceptor total, so the phenomenon is not hydrogen-bond desolvation burden under another name - TPSA and NumHDonors continue to carry that. Phenomena: lipophilicity balance (MolLogP); hydrogen-bond desolvation burden (TPSA, NumHDonors); molecular size (MolWt); first-pass metabolic lability (six sites); ionisation at pH 7.4 (three columns); efflux-transporter recognition (four columns). Axes: add one new phenomenon to METAB_ION, lengthen 13 to 17. Research question: pharmacophore pairs are explicitly scaffold-abstracted, the best a-priori form for structurally novel test chemistry - does spacing add rank over bulk polarity?", "descriptors": ["MolLogP", "TPSA", "NumHDonors", "MolWt", "Ester + Lactone", "Allylic_oxidation_site", "Aryl_methyl_group", "Methoxy_group", "N-dealkylation_substrate_type_2", "Phenol", "nAnion74", "nCation74", "indicator(Quaternary_nitrogen)", "ErG_Ac_Ac_far", "ErG_Ac_Ar_far", "ErG_D_Ac_far", "NumAmideBonds"]}
+{"hypothesis_id": "CORE_DISSOL", "hypothesis_note": "INV-DISSOLUTION. METAB_ION plus solubility-limited dissolution of planar lipophiles, a phenomenon no hypothesis_card carries as an interaction: a flat, high-melting aromatic solid with high logP never dissolves in gut fluid, so neither aromatic count nor logP alone marks the failure - encoded as NumAromaticRings * MolLogP and n6aRing * max(MolLogP - 3, 0), with both operands present (NumAromaticRings, MolLogP) so the products are identified. Phenomena: lipophilicity balance (MolLogP); hydrogen-bond desolvation burden (TPSA, NumHDonors); molecular size (MolWt); first-pass metabolic lability (six sites); ionisation at pH 7.4 (three columns); aromatic pi content (NumAromaticRings); solubility-limited dissolution (two interaction columns). Axes: add one new phenomenon plus aromatic content to METAB_ION, lengthen 13 to 15. Evidence: max(MolLogP - 3, 0) was inert alone in PERM_SPLIT (beta_std 0.090/se 0.146, sign_splits 3) though p90 of MolLogP is 4.55, so the high limb needs an aromatic partner. Candidates critique applied: nAromAtom / HeavyAtomCount * MolLogP dropped as near-collinear with MolLogP (aromatic fraction p10 = 0.0 collapses the product for a tenth of molecules).", "descriptors": ["MolLogP", "TPSA", "NumHDonors", "MolWt", "Ester + Lactone", "Allylic_oxidation_site", "Aryl_methyl_group", "Methoxy_group", "N-dealkylation_substrate_type_2", "Phenol", "nAnion74", "nCation74", "NumAromaticRings", "NumAromaticRings * MolLogP", "n6aRing * max(MolLogP - 3, 0)"]}
+{"hypothesis_id": "CORE_SALT", "hypothesis_note": "INV-FORMULATION. METAB_ION plus salt / multi-component solid form, a phenomenon no hypothesis_card carries: oral drugs are commonly dosed as hydrochloride, mesylate or maleate salts, and the counter-ion is written in the SMILES - encoded as IsMultiComponent and LargestFragmentCharge, the formal charge of the drug fragment with counter-ions discarded. Phenomena otherwise as METAB_ION: lipophilicity balance (MolLogP); hydrogen-bond desolvation burden (TPSA, NumHDonors); molecular size (MolWt); first-pass metabolic lability (six sites); ionisation at pH 7.4 (nAnion74, nCation74, indicator(Quaternary_nitrogen)); salt form (two columns). Axes: add one new phenomenon to METAB_ION, lengthen 13 to 15. Research question: the Transfer reading is that a multi-component SMILES is a curation convention of this dataset rather than molecular chemistry, so a null result closes the phenomenon and a positive result is a train_val feature to be discounted. Candidates critique applied: FormalChargeAbs / HeavyAtomCount excluded - its p90 is 0.0 and SPAN_C fitted it at beta_std -0.747/se 0.480 off a handful of molecules.", "descriptors": ["MolLogP", "TPSA", "NumHDonors", "MolWt", "Ester + Lactone", "Allylic_oxidation_site", "Aryl_methyl_group", "Methoxy_group", "N-dealkylation_substrate_type_2", "Phenol", "nAnion74", "nCation74", "indicator(Quaternary_nitrogen)", "IsMultiComponent", "LargestFragmentCharge"]}
+{"hypothesis_id": "APOLAR_NORM", "hypothesis_note": "INV-APOLAR-RATIO. Same phenomena as METAB_ION, one encoding move: hydrogen-bond desolvation burden against molecular size re-encoded as the polar fraction of mass, TPSA / MolWt, with MolWt kept and donors counted as NHOHCount. Every backbone card builds size-minus-polar-surface out of two large opposed coefficients (TPSA +1.17 to +1.57, MolWt -0.79 to -1.65, r 0.584), while TPSA alone beside MolLogP fits negative (-0.376/0.049) - so the fitted direction is apolar bulk, and one bounded ratio column may carry it without the cancellation. Phenomena: lipophilicity balance (MolLogP); hydrogen-bond desolvation burden (TPSA / MolWt, NHOHCount); molecular size (MolWt); first-pass metabolic lability (six sites); ionisation at pH 7.4 (nAnion74, nCation74, indicator(Quaternary_nitrogen)). Axes: re-encode two descriptors of METAB_ION, phenomena and capacity held. Candidates critique applied: MolWt - 3 * TPSA rejected - with MolWt also carried it spans the same two columns and adds no direction; TPSA / MolWt composed instead per Relating two quantities.", "descriptors": ["MolLogP", "TPSA / MolWt", "NHOHCount", "MolWt", "Ester + Lactone", "Allylic_oxidation_site", "Aryl_methyl_group", "Methoxy_group", "N-dealkylation_substrate_type_2", "Phenol", "nAnion74", "nCation74", "indicator(Quaternary_nitrogen)"]}
+{"hypothesis_id": "FRAG_STACK", "hypothesis_note": "INV-FRAGMENT-TRANSFER-STACK. Local chemistry only - no molecular weight, no polar surface, no logP - so nothing in the hypothesis extrapolates off the train_val size and lipophilicity range. Phenomena: polyhydroxylated aliphatic character (Primary_or_secondary_aliphatic_alcohol, max(Aliphatic_alcohol - 2, 0)); first-pass metabolic lability at its reaction sites (Ester + Lactone, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2, Phenol); ionisation at pH 7.4 (nAnion74, nCation74, indicator(Quaternary_nitrogen)); aryl-bound sp3 nitrogen (indicator(Aniline)); saturated amine scaffold (indicator(Piperidine_ring)); halogen substitution (nX); aza-heteroaromatic ring nitrogen (NumAromaticHeterocycles). Axes: add metabolic sites, ionisation counts, polyol excess and aza rings to FRAG_ONLY (7, 0.708); lengthen to 14; re-encode indicator(Halogen_any) as nX (the flag fitted -0.051/0.120 against nX +0.596/0.183 at r 0.792). Research question: does purely local, scaffold-free chemistry match the backbone models - the arm least exposed to structurally novel test molecules?", "descriptors": ["Primary_or_secondary_aliphatic_alcohol", "max(Aliphatic_alcohol - 2, 0)", "Ester + Lactone", "Allylic_oxidation_site", "Aryl_methyl_group", "Methoxy_group", "N-dealkylation_substrate_type_2", "Phenol", "nAnion74", "nCation74", "indicator(Quaternary_nitrogen)", "indicator(Aniline)", "indicator(Piperidine_ring)", "nX", "NumAromaticHeterocycles"]}
+{"hypothesis_id": "SPAN_ASSEMBLE", "hypothesis_note": "Upper capacity arm, 32 descriptors, carrying every phenomenon this session's hypothesis_cards name plus every phenomenon this batch adds. Lipophilicity balance: MolLogP. Hydrogen-bond desolvation burden: TPSA, NumHDonors, NumHAcceptors. Molecular size: MolWt. Conformational flexibility: NumRotatableBonds (retained though inert - no other descriptor carries the phenomenon). Ionisation state at pH 7.4: nAnion74, nCation74, indicator(Quaternary_nitrogen). Membrane partitioning of the neutral species: ifelse(nAnion74 + nCation74 == 0, MolLogP, 0). Polyhydroxylated aliphatic character: Primary_or_secondary_aliphatic_alcohol, max(Aliphatic_alcohol - 2, 0). First-pass metabolic lability at its reaction sites: Ester + Lactone, Allylic_oxidation_site, Aryl_methyl_group, Methoxy_group, N-dealkylation_substrate_type_2, Phenol. Aromatic pi content against sp3 saturation: NumAromaticRings, nAromAtom / HeavyAtomCount. Halogen substitution: nX. Molecular complexity and natural-product character: NumAtomStereoCenters / HeavyAtomCount, ln1p(BertzCT) / HeavyAtomCount. Aryl-bound sp3 nitrogen: indicator(Aniline). Saturated amine scaffold: indicator(Piperidine_ring). Aza-heteroaromatic ring nitrogen: NumAromaticHeterocycles, Nitrogen_on_aromatic_ring. Efflux-transporter recognition: ErG_Ac_Ac_far, ErG_Ac_Ar_far, NumAmideBonds. Solubility-limited dissolution of planar lipophiles: NumAromaticRings * MolLogP. Salt / multi-component solid form: IsMultiComponent. Sulfur-based polar functionality: Sulfonamide. Removals applied where another descriptor carries the phenomenon: nAnionPartial74 excluded (11 molecules, all at b=1, beta_std 1.47/se 0.139 - perfect separation inside train_val), FormalChargeAbs / HeavyAtomCount excluded (p90 = 0.0), NumAromaticCarbocycles, indicator(Halogen_any), SlogP_VSA12, indicator(Aliphatic_alcohol) * FractionCSP3, nCationPartial74, Diameter / Radius, FpDensityMorgan2, NumBridgeheadAtoms and Aliphatic_alcohol excluded.", "descriptors": ["MolLogP", "TPSA", "NumHDonors", "NumHAcceptors", "MolWt", "NumRotatableBonds", "nAnion74", "nCation74", "indicator(Quaternary_nitrogen)", "ifelse(nAnion74 + nCation74 == 0, MolLogP, 0)", "Primary_or_secondary_aliphatic_alcohol", "max(Aliphatic_alcohol - 2, 0)", "Ester + Lactone", "Allylic_oxidation_site", "Aryl_methyl_group", "Methoxy_group", "N-dealkylation_substrate_type_2", "Phenol", "NumAromaticRings", "nAromAtom / HeavyAtomCount", "nX", "NumAtomStereoCenters / HeavyAtomCount", "ln1p(BertzCT) / HeavyAtomCount", "indicator(Aniline)", "indicator(Piperidine_ring)", "NumAromaticHeterocycles", "Nitrogen_on_aromatic_ring", "ErG_Ac_Ac_far", "ErG_Ac_Ar_far", "NumAmideBonds", "NumAromaticRings * MolLogP", "IsMultiComponent", "Sulfonamide"]}
+```

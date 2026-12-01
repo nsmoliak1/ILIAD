@@ -1,0 +1,104 @@
+{
+ "run_timestamp": "1001_1828",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "H10_atom_counts",
+ "ranked": [
+  {
+   "hypothesis_id": "H10_atom_counts",
+   "val_mean": 0.86,
+   "n_descriptors": 17,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "H01_lipo_size",
+   "val_mean": 0.849,
+   "n_descriptors": 8,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "H05_lipo_split_polar",
+   "val_mean": 0.848,
+   "n_descriptors": 9,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "H04_physchem_plus_alerts",
+   "val_mean": 0.844,
+   "n_descriptors": 20,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "H16_broad_consensus",
+   "val_mean": 0.833,
+   "n_descriptors": 30,
+   "card_order": 15
+  },
+  {
+   "hypothesis_id": "H11_acid_base_ionisation",
+   "val_mean": 0.829,
+   "n_descriptors": 16,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "H09_topology_complexity",
+   "val_mean": 0.821,
+   "n_descriptors": 15,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "H15_fp_density_hybrid",
+   "val_mean": 0.818,
+   "n_descriptors": 14,
+   "card_order": 14
+  },
+  {
+   "hypothesis_id": "H12_ring_scaffold",
+   "val_mean": 0.807,
+   "n_descriptors": 22,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "H08_peoe_charge_vsa",
+   "val_mean": 0.775,
+   "n_descriptors": 14,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "H02_minimal_rule2",
+   "val_mean": 0.77,
+   "n_descriptors": 3,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "H06_electronic_estate",
+   "val_mean": 0.766,
+   "n_descriptors": 12,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "H07_slogp_vsa",
+   "val_mean": 0.764,
+   "n_descriptors": 13,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "H14_erg_pharmacophore",
+   "val_mean": 0.727,
+   "n_descriptors": 15,
+   "card_order": 13
+  },
+  {
+   "hypothesis_id": "H03_reactive_alerts",
+   "val_mean": 0.718,
+   "n_descriptors": 18,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "H13_metab_liability",
+   "val_mean": 0.712,
+   "n_descriptors": 16,
+   "card_order": 12
+  }
+ ]
+}

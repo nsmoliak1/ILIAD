@@ -1,0 +1,16 @@
+{
+  "endpoint": "ppbr_az",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 42,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 7.468,
+    "sd": 0.036
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 7.228,
+    "sd": 0.035
+  }
+}

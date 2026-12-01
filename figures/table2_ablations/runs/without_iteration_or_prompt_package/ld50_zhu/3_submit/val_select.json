@@ -1,0 +1,74 @@
+{
+ "run_timestamp": "1001_1849",
+ "val_key": "val_MAE",
+ "direction": "lower_is_better",
+ "chosen": "H11_kitchen_sink",
+ "ranked": [
+  {
+   "hypothesis_id": "H11_kitchen_sink",
+   "val_mean": 0.537,
+   "n_descriptors": 244,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "H10_combo_balanced",
+   "val_mean": 0.561,
+   "n_descriptors": 99,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "H08_toxicophores",
+   "val_mean": 0.576,
+   "n_descriptors": 55,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "H04_atom_hybrid",
+   "val_mean": 0.583,
+   "n_descriptors": 27,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "H03_split_polarity",
+   "val_mean": 0.588,
+   "n_descriptors": 17,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "H09_erg_pharmacophore",
+   "val_mean": 0.596,
+   "n_descriptors": 47,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "H06_vsa_full",
+   "val_mean": 0.598,
+   "n_descriptors": 50,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "H02_physchem_core",
+   "val_mean": 0.606,
+   "n_descriptors": 14,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "H07_estate_charge",
+   "val_mean": 0.616,
+   "n_descriptors": 32,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "H05_topology",
+   "val_mean": 0.625,
+   "n_descriptors": 31,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "H01_min_lipo",
+   "val_mean": 0.666,
+   "n_descriptors": 5,
+   "card_order": 0
+  }
+ ]
+}

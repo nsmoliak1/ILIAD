@@ -1,0 +1,16 @@
+{
+  "endpoint": "caco2_wang",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 20,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.348,
+    "sd": 0.007
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.362,
+    "sd": 0.027
+  }
+}

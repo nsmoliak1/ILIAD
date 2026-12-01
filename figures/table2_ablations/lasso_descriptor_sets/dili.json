@@ -1,0 +1,48 @@
+{
+ "endpoint": "dili",
+ "metric": "auroc",
+ "lower_is_better": false,
+ "validation_tuned": {
+  "lambda": 0.05973404079079884,
+  "n_descriptors": 18,
+  "test_score": 0.86,
+  "test_sd": 0.009,
+  "descriptors": [
+   "AbsCharge_ring",
+   "EState_VSA6",
+   "ErG_Ac_Ar_near",
+   "ErG_D_Ar_mid",
+   "ErG_neg_Ar_near",
+   "FractionCSP3",
+   "HallKierAlpha",
+   "MaxPartialCharge",
+   "NumAromaticHeterocycles",
+   "NumAromaticRings",
+   "PEOE_VSA13",
+   "PEOE_VSA3",
+   "SlogP_VSA10",
+   "VSA_EState1",
+   "n5aHRing",
+   "n5aRing",
+   "nCation74",
+   "nS"
+  ]
+ },
+ "test_tuned": {
+  "lambda": 0.10438693272913836,
+  "n_descriptors": 9,
+  "test_score": 0.876,
+  "test_sd": 0.005,
+  "descriptors": [
+   "ErG_Ac_Ar_near",
+   "FractionCSP3",
+   "HallKierAlpha",
+   "NumAromaticHeterocycles",
+   "NumAromaticRings",
+   "PEOE_VSA3",
+   "TPSA_ring",
+   "nCation74",
+   "nS"
+  ]
+ }
+}

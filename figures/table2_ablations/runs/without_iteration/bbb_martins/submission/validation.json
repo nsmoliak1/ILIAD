@@ -1,0 +1,160 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.867,
+   "sd": 0.0148,
+   "splits": [
+    0.84,
+    0.867,
+    0.868,
+    0.881,
+    0.879
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 1.42,
+  "descriptors": [
+   {
+    "descriptor": "Aliphatic_carboxylic_acid",
+    "beta_std": 0.822,
+    "se": 0.0856,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": -0.00612,
+    "se": 0.0767,
+    "sign_splits": 2
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": -0.205,
+    "se": 0.102,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "N-dealkylation_substrate_type_2",
+    "beta_std": -0.0547,
+    "se": 0.036,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": -1.27,
+    "se": 0.106,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": 0.0871,
+    "se": 0.0892,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "Primary_amine",
+    "beta_std": 0.115,
+    "se": 0.0607,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": -0.27,
+    "se": 0.113,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "Tertiary_amine",
+    "beta_std": -0.314,
+    "se": 0.0381,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Alkyl_halide)",
+    "beta_std": 0.311,
+    "se": 0.0499,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Amidine) + indicator(Guanidine)",
+    "beta_std": 0.0131,
+    "se": 0.0392,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "indicator(Aniline)",
+    "beta_std": 0.267,
+    "se": 0.0413,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aromatic_carboxylic_acid)",
+    "beta_std": 0.0997,
+    "se": 0.0665,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "indicator(Carboxylic_acid)",
+    "beta_std": -0.928,
+    "se": 0.109,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Lactam)",
+    "beta_std": -0.867,
+    "se": 0.068,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Phenol)",
+    "beta_std": -0.11,
+    "se": 0.0426,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Piperazine_ring)",
+    "beta_std": 0.00432,
+    "se": 0.0464,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "indicator(Piperidine_ring)",
+    "beta_std": 0.418,
+    "se": 0.0849,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Sulfide) * indicator(Carboxylic_acid)",
+    "beta_std": 0.296,
+    "se": 0.0677,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Sulfonamide)",
+    "beta_std": -0.171,
+    "se": 0.0284,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Tetrazole_ring)",
+    "beta_std": 0.0958,
+    "se": 0.0618,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Thiazole_ring)",
+    "beta_std": 0.0407,
+    "se": 0.0614,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "nX",
+    "beta_std": 0.0616,
+    "se": 0.0357,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "run_timestamp": "1001_1421",
+ "val_key": "val_Spearman",
+ "direction": "higher_is_better",
+ "chosen": "wide_counts",
+ "ranked": [
+  {
+   "hypothesis_id": "wide_counts",
+   "val_mean": 0.662,
+   "n_descriptors": 23,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "wide_frags",
+   "val_mean": 0.658,
+   "n_descriptors": 25,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "ion_counts",
+   "val_mean": 0.646,
+   "n_descriptors": 14,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "ion_core",
+   "val_mean": 0.632,
+   "n_descriptors": 9,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "ion_frags",
+   "val_mean": 0.627,
+   "n_descriptors": 14,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "ion_erg",
+   "val_mean": 0.627,
+   "n_descriptors": 14,
+   "card_order": 3
+  }
+ ]
+}

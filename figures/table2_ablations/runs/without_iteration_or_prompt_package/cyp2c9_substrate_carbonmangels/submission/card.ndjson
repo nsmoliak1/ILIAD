@@ -1,0 +1,1 @@
+{"hypothesis_id": "SUBMIT", "hypothesis_note": "H02_acid_anion: 2C9 prefers anionic/acidic substrates (NSAIDs, sartans, warfarin); encode ionisation state plus lipophilicity.", "descriptors": ["nAcid", "nAnion74", "nAnionPartial74", "Carboxylic_acid", "Aliphatic_carboxylic_acid", "Aromatic_carboxylic_acid", "nBase", "nCation74", "MolLogP", "TPSA"]}

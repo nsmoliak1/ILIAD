@@ -1,0 +1,38 @@
+{
+ "run_timestamp": "1001_1429",
+ "val_key": "val_AUPRC",
+ "direction": "higher_is_better",
+ "chosen": "full_account",
+ "ranked": [
+  {
+   "hypothesis_id": "full_account",
+   "val_mean": 0.743,
+   "n_descriptors": 30,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "heme_ligation",
+   "val_mean": 0.728,
+   "n_descriptors": 17,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "surface_partition",
+   "val_mean": 0.709,
+   "n_descriptors": 21,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "gated_partition",
+   "val_mean": 0.701,
+   "n_descriptors": 15,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "lipo_acid_core",
+   "val_mean": 0.694,
+   "n_descriptors": 12,
+   "card_order": 0
+  }
+ ]
+}

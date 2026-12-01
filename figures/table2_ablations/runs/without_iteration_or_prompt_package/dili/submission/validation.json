@@ -1,0 +1,124 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.86,
+   "sd": 0.0538,
+   "splits": [
+    0.911,
+    0.85,
+    0.93,
+    0.819,
+    0.788
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 0.027,
+  "descriptors": [
+   {
+    "descriptor": "C1SP3",
+    "beta_std": 0.759,
+    "se": 0.416,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "C2SP2",
+    "beta_std": -1.15,
+    "se": 0.27,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "C2SP3",
+    "beta_std": 0.751,
+    "se": 0.675,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "C3SP2",
+    "beta_std": 0.0641,
+    "se": 0.147,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "C3SP3",
+    "beta_std": 0.892,
+    "se": 0.232,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 1.54,
+    "se": 0.4,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumValenceElectrons",
+    "beta_std": -3.17,
+    "se": 8.47,
+    "sign_splits": 2
+   },
+   {
+    "descriptor": "nAcid",
+    "beta_std": -0.383,
+    "se": 0.137,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAromAtom",
+    "beta_std": 1.53,
+    "se": 0.369,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nBase",
+    "beta_std": -0.145,
+    "se": 0.172,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "nC",
+    "beta_std": 3.95,
+    "se": 3.9,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "nH",
+    "beta_std": -4.9,
+    "se": 1.95,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nN",
+    "beta_std": 1.82,
+    "se": 1.49,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "nO",
+    "beta_std": 3.14,
+    "se": 2.79,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nRing",
+    "beta_std": -0.399,
+    "se": 0.389,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "nS",
+    "beta_std": 0.989,
+    "se": 0.474,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nX",
+    "beta_std": -0.286,
+    "se": 0.79,
+    "sign_splits": 4
+   }
+  ]
+ }
+}

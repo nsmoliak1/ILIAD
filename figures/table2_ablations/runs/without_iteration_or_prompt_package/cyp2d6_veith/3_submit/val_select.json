@@ -1,0 +1,80 @@
+{
+ "run_timestamp": "1001_1834",
+ "val_key": "val_AUPRC",
+ "direction": "higher_is_better",
+ "chosen": "H11_combined_wide",
+ "ranked": [
+  {
+   "hypothesis_id": "H11_combined_wide",
+   "val_mean": 0.591,
+   "n_descriptors": 136,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "H07_topology_shape",
+   "val_mean": 0.525,
+   "n_descriptors": 44,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "H10_physchem_vsa",
+   "val_mean": 0.521,
+   "n_descriptors": 71,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "H09_lipo_base_core",
+   "val_mean": 0.493,
+   "n_descriptors": 38,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "H12_erg_vsa",
+   "val_mean": 0.488,
+   "n_descriptors": 49,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "H04_erg_pharmacophore",
+   "val_mean": 0.478,
+   "n_descriptors": 45,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "H05_vsa_surface",
+   "val_mean": 0.475,
+   "n_descriptors": 57,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "H03_basic_amine",
+   "val_mean": 0.457,
+   "n_descriptors": 31,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "H08_fragments",
+   "val_mean": 0.456,
+   "n_descriptors": 64,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "H06_estate_charge",
+   "val_mean": 0.455,
+   "n_descriptors": 33,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "H02_physchem",
+   "val_mean": 0.45,
+   "n_descriptors": 15,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "H01_minimal",
+   "val_mean": 0.393,
+   "n_descriptors": 5,
+   "card_order": 0
+  }
+ ]
+}

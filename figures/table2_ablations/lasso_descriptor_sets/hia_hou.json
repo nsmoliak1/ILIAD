@@ -1,0 +1,60 @@
+{
+ "endpoint": "hia_hou",
+ "metric": "auroc",
+ "lower_is_better": false,
+ "validation_tuned": {
+  "lambda": 0.010820919930707969,
+  "n_descriptors": 30,
+  "test_score": 0.974,
+  "test_sd": 0.006,
+  "descriptors": [
+   "Amidine",
+   "ErG_Ac_neg_mid",
+   "ErG_D_Ac_mid",
+   "ErG_D_Ac_near",
+   "ErG_D_D_near",
+   "ErG_D_Hf_mid",
+   "ErG_D_Hf_near",
+   "ErG_D_neg_far",
+   "ErG_D_neg_near",
+   "ErG_F_Hal_near",
+   "ErG_neg_neg_far",
+   "ErG_neg_neg_mid",
+   "ErG_pos_neg_mid",
+   "ErG_pos_pos_mid",
+   "FormalChargeAbs",
+   "FormalChargeTotal",
+   "FpDensityMorgan3",
+   "LargestFragmentCharge",
+   "MolLogP",
+   "Nitroso_group",
+   "Primary_or_secondary_aliphatic_alcohol",
+   "SlogP_VSA2",
+   "Sulfide",
+   "Thiazole_ring",
+   "TopoPSA",
+   "n7FAHRing",
+   "n7FHRing",
+   "nAcid",
+   "nAnionPartial74",
+   "nI"
+  ]
+ },
+ "test_tuned": {
+  "lambda": 0.08185629097985557,
+  "n_descriptors": 9,
+  "test_score": 0.987,
+  "test_sd": 0.001,
+  "descriptors": [
+   "ErG_Ac_neg_mid",
+   "ErG_D_D_near",
+   "ErG_D_neg_far",
+   "FormalChargeAbs",
+   "FormalChargeTotal",
+   "LargestFragmentCharge",
+   "SlogP_VSA2",
+   "TopoPSA",
+   "nAcid"
+  ]
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.875,
+   "sd": 0.0543,
+   "splits": [
+    0.907,
+    0.863,
+    0.951,
+    0.867,
+    0.787
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": -0.226,
+  "descriptors": [
+   {
+    "descriptor": "(indicator(Aniline) + indicator(Aromatic_amine)) * max(MolLogP - 2, 0)",
+    "beta_std": 0.11,
+    "se": 0.0488,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "(indicator(Furan_ring) + indicator(Thiophene_ring) + indicator(Thiazole_ring) + indicator(Oxazole_ring) + indicator(Pyrrole-type_NH) + indicator(Imidazole_ring)) * max(MolLogP - 2, 0)",
+    "beta_std": -0.192,
+    "se": 0.107,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "FractionCSP3",
+    "beta_std": -0.234,
+    "se": 0.315,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": -0.179,
+    "se": 0.182,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "NHOHCount",
+    "beta_std": -0.517,
+    "se": 0.118,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumAromaticRings",
+    "beta_std": 0.744,
+    "se": 0.337,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA / VMcGowan",
+    "beta_std": 0.504,
+    "se": 0.158,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aliphatic_alcohol) + indicator(Phenol)",
+    "beta_std": -0.29,
+    "se": 0.101,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aniline) + indicator(Aromatic_amine)",
+    "beta_std": 0.0925,
+    "se": 0.115,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "indicator(Bicyclic_ring_system)",
+    "beta_std": 0.409,
+    "se": 0.0649,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Furan_ring) + indicator(Thiophene_ring) + indicator(Thiazole_ring) + indicator(Oxazole_ring) + indicator(Pyrrole-type_NH) + indicator(Imidazole_ring)",
+    "beta_std": 0.752,
+    "se": 0.162,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Nitro_group) + indicator(Hydrazine) + indicator(Hydrazone) + indicator(Azo_group) + indicator(Nitroso_group)",
+    "beta_std": 0.131,
+    "se": 0.111,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Nitrogen_on_aromatic_ring)",
+    "beta_std": 0.56,
+    "se": 0.152,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Nitrogen_on_aromatic_ring) * max(MolLogP - 2, 0)",
+    "beta_std": -0.856,
+    "se": 0.164,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Quaternary_nitrogen)",
+    "beta_std": -2.02,
+    "se": 0.315,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Sulfonamide)",
+    "beta_std": 0.944,
+    "se": 0.765,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(nAnion74) * max(MolLogP - 3, 0)",
+    "beta_std": 0.126,
+    "se": 0.0214,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ln1p(MolWt)",
+    "beta_std": 1.04,
+    "se": 0.22,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "max(MolLogP - 3, 0)",
+    "beta_std": -0.0463,
+    "se": 0.149,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": -1.02,
+    "se": 0.157,
+    "sign_splits": 5
+   }
+  ]
+ }
+}

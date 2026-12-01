@@ -1,0 +1,11 @@
+{
+  "endpoint": "ppbr_az",
+  "command": "run",
+  "family": "glm",
+  "arc": "iterative",
+  "llm": {
+    "model": "claude-opus-5",
+    "effort": "high",
+    "max_output_tokens": 64000
+  }
+}

@@ -1,0 +1,80 @@
+{
+ "run_timestamp": "1001_1848",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "H09_wide_union",
+ "ranked": [
+  {
+   "hypothesis_id": "H09_wide_union",
+   "val_mean": 0.838,
+   "n_descriptors": 112,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "H08_alerts_plus_physchem",
+   "val_mean": 0.818,
+   "n_descriptors": 54,
+   "card_order": 7
+  },
+  {
+   "hypothesis_id": "H10_alerts_vsa_hybrid",
+   "val_mean": 0.818,
+   "n_descriptors": 68,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "H12_alerts_erg_topology",
+   "val_mean": 0.808,
+   "n_descriptors": 42,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "H02_alert_broad",
+   "val_mean": 0.783,
+   "n_descriptors": 54,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "H03_physchem_global",
+   "val_mean": 0.781,
+   "n_descriptors": 33,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "H06_vsa_panel",
+   "val_mean": 0.781,
+   "n_descriptors": 38,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "H05_estate_charge",
+   "val_mean": 0.764,
+   "n_descriptors": 35,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "H11_parsimonious",
+   "val_mean": 0.75,
+   "n_descriptors": 16,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "H07_erg_pharmacophore",
+   "val_mean": 0.74,
+   "n_descriptors": 36,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "H01_alert_core",
+   "val_mean": 0.714,
+   "n_descriptors": 22,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "H04_aromatic_topology",
+   "val_mean": 0.706,
+   "n_descriptors": 38,
+   "card_order": 3
+  }
+ ]
+}

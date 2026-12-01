@@ -1,0 +1,98 @@
+{
+ "run_timestamp": "1001_1828",
+ "val_key": "val_AUPRC",
+ "direction": "higher_is_better",
+ "chosen": "h01_base_lipo_core",
+ "ranked": [
+  {
+   "hypothesis_id": "h01_base_lipo_core",
+   "val_mean": 0.597,
+   "n_descriptors": 6,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "h12_consensus_compact",
+   "val_mean": 0.576,
+   "n_descriptors": 12,
+   "card_order": 11
+  },
+  {
+   "hypothesis_id": "h13_antitarget_acidic",
+   "val_mean": 0.572,
+   "n_descriptors": 11,
+   "card_order": 12
+  },
+  {
+   "hypothesis_id": "h06_softspot_plus_base",
+   "val_mean": 0.569,
+   "n_descriptors": 11,
+   "card_order": 5
+  },
+  {
+   "hypothesis_id": "h11_lipo_polar_split",
+   "val_mean": 0.56,
+   "n_descriptors": 11,
+   "card_order": 10
+  },
+  {
+   "hypothesis_id": "h15_broad_union",
+   "val_mean": 0.549,
+   "n_descriptors": 20,
+   "card_order": 14
+  },
+  {
+   "hypothesis_id": "h14_complexity_topology",
+   "val_mean": 0.529,
+   "n_descriptors": 12,
+   "card_order": 13
+  },
+  {
+   "hypothesis_id": "h02_amine_subtype",
+   "val_mean": 0.514,
+   "n_descriptors": 9,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "h10_vsa_lipophilic_surface",
+   "val_mean": 0.512,
+   "n_descriptors": 11,
+   "card_order": 9
+  },
+  {
+   "hypothesis_id": "h04_erg_full_pharmacophore",
+   "val_mean": 0.511,
+   "n_descriptors": 10,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "h03_erg_pos_aromatic",
+   "val_mean": 0.506,
+   "n_descriptors": 8,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "h09_partial_charge_estate",
+   "val_mean": 0.503,
+   "n_descriptors": 11,
+   "card_order": 8
+  },
+  {
+   "hypothesis_id": "h07_ring_scaffolds",
+   "val_mean": 0.48,
+   "n_descriptors": 11,
+   "card_order": 6
+  },
+  {
+   "hypothesis_id": "h05_soft_spots",
+   "val_mean": 0.433,
+   "n_descriptors": 9,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "h08_size_shape_flex",
+   "val_mean": 0.403,
+   "n_descriptors": 10,
+   "card_order": 7
+  }
+ ]
+}

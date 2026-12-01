@@ -1,0 +1,44 @@
+{
+ "run_timestamp": "1001_1426",
+ "val_key": "val_AUROC",
+ "direction": "higher_is_better",
+ "chosen": "full_profile",
+ "ranked": [
+  {
+   "hypothesis_id": "full_profile",
+   "val_mean": 0.859,
+   "n_descriptors": 21,
+   "card_order": 4
+  },
+  {
+   "hypothesis_id": "cation_lipo_core",
+   "val_mean": 0.858,
+   "n_descriptors": 8,
+   "card_order": 0
+  },
+  {
+   "hypothesis_id": "surface_partition",
+   "val_mean": 0.852,
+   "n_descriptors": 16,
+   "card_order": 2
+  },
+  {
+   "hypothesis_id": "erg_geometry",
+   "val_mean": 0.851,
+   "n_descriptors": 15,
+   "card_order": 1
+  },
+  {
+   "hypothesis_id": "amine_classes",
+   "val_mean": 0.846,
+   "n_descriptors": 13,
+   "card_order": 3
+  },
+  {
+   "hypothesis_id": "size_free",
+   "val_mean": 0.835,
+   "n_descriptors": 11,
+   "card_order": 5
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+  "endpoint": "cyp2d6_veith",
+  "family": "glm",
+  "hypothesis_id": "SUBMIT",
+  "n_descriptors": 136,
+  "glm": {
+    "runs": "random_stratified_kfold",
+    "mean": 0.602,
+    "sd": 0.006
+  },
+  "catboost": {
+    "runs": "full_train_val_5seed",
+    "mean": 0.704,
+    "sd": 0.002
+  }
+}

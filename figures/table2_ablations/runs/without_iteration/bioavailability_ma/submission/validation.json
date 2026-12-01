@@ -1,0 +1,136 @@
+{
+ "model_card": {
+  "hypothesis_id": "SUBMIT",
+  "val_AUROC": {
+   "mean": 0.715,
+   "sd": 0.0161,
+   "splits": [
+    0.731,
+    0.722,
+    0.69,
+    0.73,
+    0.704
+   ]
+  }
+ },
+ "coefficient_profile": {
+  "hypothesis_id": "SUBMIT",
+  "intercept": 1.41,
+  "descriptors": [
+   {
+    "descriptor": "Aliphatic_alcohol",
+    "beta_std": 0.06,
+    "se": 0.195,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "FractionCSP3",
+    "beta_std": 0.0105,
+    "se": 0.0914,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "MolLogP",
+    "beta_std": 0.713,
+    "se": 0.336,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "MolWt",
+    "beta_std": -1.45,
+    "se": 0.12,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors",
+    "beta_std": -3.94,
+    "se": 1.68,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumHDonors * ln1p(MolWt)",
+    "beta_std": 3.7,
+    "se": 1.7,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "NumRotatableBonds",
+    "beta_std": 0.00926,
+    "se": 0.0703,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "Phenol",
+    "beta_std": -0.215,
+    "se": 0.106,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "TPSA",
+    "beta_std": 1.54,
+    "se": 0.209,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "ifelse(FormalChargeAbs > 0, 1, 0)",
+    "beta_std": -0.641,
+    "se": 0.362,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Aryl_methyl_group)",
+    "beta_std": 0.341,
+    "se": 0.0724,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "indicator(Ester) + indicator(Lactone)",
+    "beta_std": 0.0554,
+    "se": 0.0418,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "max(MolLogP - 5, 0)",
+    "beta_std": -0.133,
+    "se": 0.115,
+    "sign_splits": 4
+   },
+   {
+    "descriptor": "max(NumHDonors - 5, 0)",
+    "beta_std": -0.862,
+    "se": 0.187,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAnion74",
+    "beta_std": -0.242,
+    "se": 0.0655,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nAromAtom / HeavyAtomCount",
+    "beta_std": 0.0277,
+    "se": 0.0971,
+    "sign_splits": 3
+   },
+   {
+    "descriptor": "nCation74",
+    "beta_std": -0.164,
+    "se": 0.122,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nO / (1 + nC)",
+    "beta_std": -0.275,
+    "se": 0.0381,
+    "sign_splits": 5
+   },
+   {
+    "descriptor": "nX",
+    "beta_std": 0.516,
+    "se": 0.113,
+    "sign_splits": 5
+   }
+  ]
+ }
+}
